@@ -2,7 +2,7 @@
 services:
   krake:
     build: .
-    image: krake:2.3.1
+    image: krake:2.3.2
     container_name: krake
     restart: unless-stopped
     ports:

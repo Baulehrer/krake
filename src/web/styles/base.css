@@ -74,9 +74,13 @@ button:disabled { cursor: not-allowed; }
 }
 
 /* Scrollbalken: schmal, ohne Pfeile, in Theme-Farben – nie die klassische Systemleiste */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-text-muted) 38%, transparent) transparent;
+/* Chrome/Safari: ::-webkit-scrollbar (ohne Pfeile). Die Standard-Eigenschaften nur für Firefox –
+   Chrome würde sonst die ::-webkit-Stile ignorieren und wieder Pfeile zeigen. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--color-text-muted) 38%, transparent) transparent;
+  }
 }
 ::-webkit-scrollbar { width: 8px; height: 8px; background: transparent; }
 ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }

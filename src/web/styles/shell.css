@@ -234,7 +234,7 @@ button.such-zeile .such-info { margin-left: auto; }
 .radio-umschalter button { display: inline-flex; align-items: center; gap: var(--space-2); }
 .radio-umschalter button[aria-selected="true"] .icon-sm { color: var(--color-primary); }
 /* Die Ansichten unter dem Umschalter füllen den Rest der Bühne */
-.radio-umschalter:not([style*="display: none"]) ~ .vinyl-ansicht { min-height: calc(100% - var(--umschalter-hoehe)); }
+.radio-umschalter:not([style*="display: none"]) ~ .vinyl-ansicht { height: calc(100% - var(--umschalter-hoehe)); }
 
 /* ---------- Transport ---------- */
 .transport {
@@ -338,7 +338,6 @@ button.such-zeile .such-info { margin-left: auto; }
   .umschalter-label { display: none; }
   .radio-umschalter button { padding: 0 var(--space-4); }
   .transport-modus-klein { display: block; }
-  .karussell { height: clamp(200px, 40vh, 400px); }
   .dislike-pop { left: auto; right: 0; transform: none; }
 }
 

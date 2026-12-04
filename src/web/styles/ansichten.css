@@ -62,10 +62,12 @@
 @keyframes blase { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.9; } 100% { transform: translateY(-120px); opacity: 0; } }
 
 /* ---------- Vinyl ---------- */
-.vinyl-ansicht { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-5); }
-.karussell { position: relative; width: 100%; height: clamp(240px, 46vh, 460px); perspective: 1400px; }
+/* Vinyl füllt genau die Bühne: die Platte nimmt sich, was neben Titel & Co. übrig bleibt (kein Scrollen) */
+.vinyl-ansicht { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2.2vh, var(--space-5)); }
+.karussell { position: relative; width: 100%; flex: 1 1 0; min-height: 150px; max-height: 470px; perspective: 1400px; container-type: size; }
+.jetzt { flex: none; }
 .platte {
-  --groesse: clamp(220px, 42vh, 430px);
+  --groesse: min(430px, 92cqh, 60cqw);
   position: absolute; left: 50%; top: 50%; width: var(--groesse); height: var(--groesse); padding: 0; border: 0; border-radius: 50%; background: none;
   transform: translate(-50%, -50%) translateX(calc(var(--pos) * var(--groesse) * 0.62)) scale(calc(1 - var(--abstand) * 0.24)) rotateY(calc(var(--pos) * -18deg));
   opacity: calc(1 - var(--abstand) * 0.42); z-index: calc(10 - var(--abstand));
