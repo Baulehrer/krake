@@ -1,0 +1,38 @@
+<!-- Vinyl: Plattenkarussell aus Verlauf, aktuellem Titel und Warteschlange -->
+<div class="vinyl-ansicht" x-show="aktuell && ansicht === 'vinyl'">
+  <div class="karussell" x-show="video !== 'gross'"
+    @touchstart.passive="$el._x = $event.touches[0].clientX"
+    @touchend.passive="($event.changedTouches[0].clientX - ($el._x ?? 0)) < -60 && weiter()">
+    <template x-for="s in vinylScheiben()" :key="s.e.id">
+      <button type="button" class="platte" :class="{ 'ist-aktuell': s.pos === 0, 'dreht': s.pos === 0 && spielt, 'ist-gem': s.e.geheimtipp }"
+        :style="{ '--pos': s.pos, '--abstand': Math.abs(s.pos) }"
+        @click="s.pos > 0 ? jetztSpielen(s.e.id) : s.pos === 0 ? playPause() : oeffneArchiv(s.e.titel.maId)"
+        :title="s.e.titel.artist + ' – ' + s.e.titel.title">
+        <span class="platte-scheibe">
+          <span class="platte-label" :style="{ background: labelFarbe(s.e) }">
+            <img x-show="s.e.titel.coverUrl" :src="bild(s.e.titel.coverUrl)" alt="" @error="$el.style.display = 'none'" />
+            <span class="label-text" x-show="!s.e.titel.coverUrl" x-text="s.e.titel.artist"></span>
+          </span>
+          <span class="platte-loch"></span>
+        </span>
+      </button>
+    </template>
+  </div>
+  <div class="jetzt">
+    <p class="jetzt-slot" :class="{ gem: aktuell?.geheimtipp }" x-text="aktuell ? slotText(aktuell) : ''"></p>
+    <h2 class="jetzt-titel" x-text="aktuell?.titel.title"></h2>
+    <button type="button" class="jetzt-band" @click="oeffneArchiv(aktuell.titel.maId)" x-text="aktuell?.titel.artist"></button>
+    <p class="jetzt-meta muted">
+      <span x-text="aktuell?.titel.album"></span><span x-show="aktuell?.titel.year" x-text="' · ' + aktuell?.titel.year"></span><span x-show="aktuell?.country" x-text="' · ' + aktuell?.country"></span>
+    </p>
+    <p class="jetzt-stil">
+      <span class="tag" x-show="aktuell?.genre" x-text="stil(aktuell?.genre ?? '')"></span>
+      <span class="tag" x-show="aktuell?.titel.albumRating" :title="aktuell?.titel.albumReviews + ' ' + t('reviews')">★ <span x-text="aktuell?.titel.albumRating + ' %'"></span></span>
+    </p>
+    <div class="kette" x-show="aktuell?.erklaerung.kette.length > 1">
+      <template x-for="(k, i) in aktuell?.erklaerung.kette ?? []" :key="i">
+        <span class="kette-glied"><span x-show="i > 0" class="kette-pfeil">→</span><b x-text="k"></b></span>
+      </template>
+    </div>
+  </div>
+</div>

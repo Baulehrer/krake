@@ -1,0 +1,46 @@
+<!-- Startbildschirm (noch kein Titel) und „Krake taucht ab“ -->
+<div class="start" x-show="!aktuell && ansicht !== 'archiv' && ansicht !== 'entdeckungen'">
+  <template x-if="status === 'sucht'">
+    <div class="tauchen">
+      <div class="tauch-krake" aria-hidden="true">
+        <span class="blase b1"></span><span class="blase b2"></span><span class="blase b3"></span>
+        <svg class="tauch-platte" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" style="fill: var(--vinyl)" /><circle cx="50" cy="50" r="40" fill="none" style="stroke: var(--vinyl-rille)" stroke-width="6" /><circle cx="50" cy="50" r="17" style="fill: var(--color-primary)" /><circle cx="50" cy="50" r="2.5" style="fill: var(--color-bg)" /></svg>
+      </div>
+      <h2 x-text="t('taucht')"></h2>
+      <p class="muted" x-text="t('tauchtText')"></p>
+      <p class="muted small tabular" x-show="statistik.kandidaten" x-text="statistik.passend + ' / ' + statistik.kandidaten + ' ' + t('bandsPassen')"></p>
+    </div>
+  </template>
+  <template x-if="status !== 'sucht'">
+    <div class="hero">
+      <h1 x-text="t('heroTitel')"></h1>
+      <p class="hero-text" x-text="t('heroText')"></p>
+      <div class="hero-weiter" x-show="gespeicherterSender">
+        <button type="button" class="btn btn-primary btn-lg" @click="weiterhoeren()">
+          <svg class="icon"><use href="#i-play" /></svg>
+          <span x-text="t('weiterhoeren') + ': ' + (gespeicherterSender?.name ?? '')"></span>
+        </button>
+      </div>
+      <div class="hero-suche">
+        <button type="button" class="btn btn-lg" @click="document.querySelector('.suchfeld input').focus()">
+          <svg class="icon"><use href="#i-search" /></svg> <span x-text="t('sucheFeld')"></span>
+        </button>
+        <div class="hero-beispiele">
+          <template x-for="b in [{maId:163,name:'Dio',genre:'Heavy Metal',country:'United States'},{maId:108,name:'Rainbow',genre:'Hard Rock/Heavy Metal',country:'United States'},{maId:99,name:'Black Sabbath',genre:'Heavy/Doom Metal',country:'United Kingdom'},{maId:25,name:'Iron Maiden',genre:'Heavy Metal, NWOBHM',country:'United Kingdom'}]" :key="b.maId">
+            <button type="button" class="chip" @click="starteBand(b)" x-text="b.name"></button>
+          </template>
+        </div>
+      </div>
+      <p class="hero-oder muted" x-text="t('oderGenre')"></p>
+      <div class="genre-raster">
+        <template x-for="g in genreSender" :key="g.id">
+          <button type="button" class="genre-karte" @click="starteGenre(g)">
+            <span class="genre-name" x-text="sprache === 'de' ? g.name : g.en"></span>
+            <span class="genre-bands" x-text="g.bands.slice(0, 3).join(' · ')"></span>
+          </button>
+        </template>
+      </div>
+      <p class="notice small" x-show="serverFehler" x-text="t('serverWeg')"></p>
+    </div>
+  </template>
+</div>

@@ -1,0 +1,83 @@
+<!-- Archiv: Metal-Archives-Browser -->
+<div class="archiv-ansicht" x-show="ansicht === 'archiv'">
+  <p class="muted" x-show="!archiv.id" x-text="sprache === 'de' ? 'Such eine Band oder klick auf einen Bandnamen.' : 'Search a band or click a band name.'"></p>
+  <p class="muted" x-show="archiv.laedt">…</p>
+  <p class="notice small" x-show="archiv.fehler" x-text="archiv.fehler"></p>
+  <template x-if="archiv.daten && !archiv.laedt">
+    <div>
+      <div class="archiv-kopf">
+        <button type="button" class="icon-btn" x-show="archiv.stapel.length" @click="archivZurueck()" :aria-label="t('zurueck')"><svg class="icon"><use href="#i-back" /></svg></button>
+        <img class="archiv-logo" x-show="archiv.daten.band?.logoUrl" :src="bild(archiv.daten.band?.logoUrl)" alt="" @error="$el.style.display = 'none'" />
+        <div class="archiv-name">
+          <h2 x-text="archiv.daten.band?.name"></h2>
+          <p class="muted" x-text="[archiv.daten.band?.genre, archiv.daten.band?.country].filter(Boolean).join(' · ')"></p>
+        </div>
+        <div class="knopf-reihe">
+          <button type="button" class="btn btn-primary btn-sm" @click="archivAlsSender()">🤘 <span x-text="t('alsSender')"></span></button>
+          <button type="button" class="btn btn-sm" x-show="sender" @click="archivEinreihen()"><svg class="icon-sm"><use href="#i-plus" /></svg> <span x-text="t('einreihen')"></span></button>
+        </div>
+      </div>
+      <div class="archiv-raster">
+        <div class="karte archiv-fakten">
+          <img class="archiv-foto" x-show="archiv.daten.band?.photoUrl" :src="bild(archiv.daten.band?.photoUrl)" alt="" loading="lazy" @error="$el.style.display = 'none'" />
+          <dl>
+            <div><dt x-text="sprache === 'de' ? 'Herkunft' : 'Origin'"></dt><dd x-text="archiv.daten.band?.location || '–'"></dd></div>
+            <div><dt x-text="sprache === 'de' ? 'Gegründet' : 'Formed'"></dt><dd x-text="archiv.daten.band?.formedIn || '–'"></dd></div>
+            <div><dt>Status</dt><dd x-text="archiv.daten.band?.status || '–'"></dd></div>
+            <div><dt x-text="sprache === 'de' ? 'Aktiv' : 'Active'"></dt><dd x-text="archiv.daten.band?.yearsActive || '–'"></dd></div>
+            <div class="breit"><dt x-text="sprache === 'de' ? 'Themen' : 'Themes'"></dt><dd x-text="archiv.daten.band?.themes || '–'"></dd></div>
+            <div><dt>Label</dt><dd x-text="archiv.daten.band?.label || '–'"></dd></div>
+            <div><dt x-text="sprache === 'de' ? 'Wertung' : 'Rating'"></dt><dd x-text="archiv.daten.qualitaet?.wert ? ('Ø ' + archiv.daten.qualitaet.wert + ' % · ' + archiv.daten.qualitaet.reviews + ' ' + t('reviews')) : '–'"></dd></div>
+            <div><dt>Deezer</dt><dd x-text="archiv.daten.fans !== null ? zahl(archiv.daten.fans) + ' ' + t('fans') : '–'"></dd></div>
+          </dl>
+          <a class="small" :href="'https://www.metal-archives.com/bands/_/' + archiv.id" target="_blank" rel="noopener">Metal Archives <svg class="icon-sm"><use href="#i-external" /></svg></a>
+        </div>
+        <div class="karte">
+          <h3 class="abschnitt" x-text="t('diskografie')"></h3>
+          <template x-for="r in studioAlben().concat(andereReleases().filter(r => ['EP','Single','Live album'].includes(r.type)))" :key="r.albumId">
+            <div class="release">
+              <button type="button" class="release-kopf" @click="oeffneRelease(r.albumId)">
+                <span class="release-jahr tabular" x-text="r.year ?? ''"></span>
+                <span class="release-titel" x-text="r.title"></span>
+                <span class="release-typ muted small" x-text="r.type"></span>
+                <span class="release-wertung small" x-show="r.rating !== null" :class="{ hoch: r.rating >= 85 }" x-text="r.rating + ' % (' + r.reviews + ')'"></span>
+              </button>
+              <template x-if="archiv.release?.release?.albumId === r.albumId">
+                <div class="release-inhalt">
+                  <img class="release-cover" x-show="archiv.release.release.coverUrl" :src="bild(archiv.release.release.coverUrl)" alt="" loading="lazy" />
+                  <ol class="trackliste">
+                    <template x-for="tr in archiv.release.tracks" :key="tr.pos">
+                      <li><span x-text="tr.title"></span> <span class="muted tabular" x-text="fmt(tr.duration)"></span></li>
+                    </template>
+                  </ol>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+        <div class="karte">
+          <h3 class="abschnitt" x-show="(archiv.daten.band?.members ?? []).length" x-text="t('mitglieder')"></h3>
+          <ul class="mitglieder">
+            <template x-for="m in (archiv.daten.band?.members ?? []).filter(m => m.kind === 'current')" :key="m.name + m.role">
+              <li><b x-text="m.name"></b> <span class="muted small" x-text="m.role"></span></li>
+            </template>
+          </ul>
+          <details x-show="(archiv.daten.band?.members ?? []).some(m => m.kind === 'past')">
+            <summary class="small muted" x-text="sprache === 'de' ? 'Ehemalige' : 'Past members'"></summary>
+            <ul class="mitglieder">
+              <template x-for="m in (archiv.daten.band?.members ?? []).filter(m => m.kind === 'past')" :key="m.name + m.role">
+                <li><span x-text="m.name"></span> <span class="muted small" x-text="m.role"></span></li>
+              </template>
+            </ul>
+          </details>
+          <h3 class="abschnitt" x-text="t('aehnlich')"></h3>
+          <div class="chips">
+            <template x-for="a in archiv.daten.aehnlich.slice(0, 24)" :key="a.maId">
+              <button type="button" class="chip" @click="oeffneArchiv(a.maId)" :title="a.genre + ' · ' + a.country"><span x-text="a.name"></span></button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>

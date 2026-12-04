@@ -1,0 +1,36 @@
+# Hinter Caddy (Netz „webproxy“, wie kuh-web). Kein offener Port – Caddy spricht krake:3000 an.
+# Start: docker compose -f docker-compose.proxy.yml up -d --build
+services:
+  krake:
+    build: .
+    image: krake:2.0.0-alpha.1
+    container_name: krake
+    restart: unless-stopped
+    expose:
+      - "3000"
+    volumes:
+      - ./data:/data
+    environment:
+      KRAKE_MA_ABSTAND_MS: "2500"
+      KRAKE_AUFWAERMEN: "1"
+      # auto (Standard: curl, bei Sperre Scrapling – das läuft nur mit --profile scrapling), curl oder scrapling
+      KRAKE_MA_TRANSPORT: "${KRAKE_MA_TRANSPORT:-auto}"
+      KRAKE_SCRAPLING_URL: "http://krake-scrapling:3100"
+    networks:
+      - webproxy
+
+  # Optional: Chrome-Fingerabdruck über Scrapling (curl_cffi), ~700 MB
+  krake-scrapling:
+    build: ./scrapling
+    image: krake-scrapling:0.5.2
+    container_name: krake-scrapling
+    restart: unless-stopped
+    profiles: ["scrapling"]
+    expose:
+      - "3100"
+    networks:
+      - webproxy
+
+networks:
+  webproxy:
+    external: true

@@ -1,0 +1,23 @@
+<!-- Lyrics: synchron mit Hervorhebung, Versatz ±, Klick springt -->
+<div class="lyrics-ansicht" x-show="aktuell && ansicht === 'lyrics'">
+  <div class="lyrics-kopf">
+    <div>
+      <h2 x-text="aktuell?.titel.title"></h2>
+      <p class="muted" x-text="aktuell?.titel.artist"></p>
+    </div>
+    <div class="lyrics-versatz" x-show="lyr.art === 'synced'">
+      <button type="button" class="btn btn-sm" @click="lyr.versatz -= 500" :title="sprache === 'de' ? 'Text kommt zu früh' : 'Lyrics too early'">−</button>
+      <span class="tabular small" x-text="(lyr.versatz > 0 ? '+' : '') + (lyr.versatz / 1000).toFixed(1) + ' s'"></span>
+      <button type="button" class="btn btn-sm" @click="lyr.versatz += 500" :title="sprache === 'de' ? 'Text kommt zu spät' : 'Lyrics too late'">+</button>
+    </div>
+  </div>
+  <p class="muted" x-show="lyr.laedt" x-text="t('ladeLyrics')"></p>
+  <p class="muted" x-show="!lyr.laedt && lyr.art === 'missing'" x-text="t('keineLyrics')"></p>
+  <div class="lyrics-zeilen" x-show="lyr.art === 'synced'">
+    <template x-for="(z, i) in lyr.zeilen" :key="i">
+      <button type="button" class="lyrics-zeile" :data-zeile="i" :class="{ aktiv: i === lyr.aktiv, vorbei: i < lyr.aktiv }" @click="lyricsSpringe(z)" x-text="z.text"></button>
+    </template>
+  </div>
+  <pre class="lyrics-text" x-show="lyr.art === 'plain'" x-text="lyr.text"></pre>
+  <p class="muted small lyrics-quelle" x-show="lyr.art !== 'missing'">Songtext: LRCLIB</p>
+</div>

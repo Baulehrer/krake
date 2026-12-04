@@ -1,0 +1,29 @@
+<!-- Seitenleiste: Als Nächstes + Warum? -->
+<aside class="seite" x-show="aktuell" :aria-label="t('alsNaechstes')">
+  <section class="karte warum-karte" x-show="aktuell">
+    <p class="eyebrow" x-text="t('warum')"></p>
+    <div class="kette">
+      <template x-for="(k, i) in aktuell?.erklaerung.kette ?? []" :key="i">
+        <span class="kette-glied"><span x-show="i > 0" class="kette-pfeil">→</span><b x-text="k"></b></span>
+      </template>
+    </div>
+    <ul class="warum-punkte">
+      <template x-for="(p, i) in aktuell?.erklaerung.punkte ?? []" :key="i"><li x-text="p"></li></template>
+    </ul>
+  </section>
+  <section class="naechste">
+    <p class="eyebrow"><span x-text="t('alsNaechstes')"></span> <span class="muted tabular" x-show="statistik.passend" x-text="'· ' + statistik.passend + ' ' + t('bandsPassen')"></span></p>
+    <template x-for="e in warteschlange" :key="e.id">
+      <div class="naechster">
+        <img :src="cover(e)" alt="" loading="lazy" />
+        <div class="naechster-text">
+          <span class="naechster-titel" x-text="e.titel.title"></span>
+          <span class="naechster-band"><span x-text="e.titel.artist"></span><span x-show="e.geheimtipp"> 💎</span></span>
+        </div>
+        <button type="button" class="icon-btn icon-btn-sm" @click="jetztSpielen(e.id)"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+        <button type="button" class="icon-btn icon-btn-sm" @click="eintragDislike(e)" :title="t('nurSong')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+      </div>
+    </template>
+    <div class="naechster platzhalter" x-show="warteschlange.length < 3"><span class="such-lade"></span><span class="muted small" x-text="t('taucht')"></span></div>
+  </section>
+</aside>

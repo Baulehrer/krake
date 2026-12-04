@@ -1,0 +1,584 @@
+/**
+ * KRAKE – Oberfläche (Alpine.js). Verbindet DJ, Player, Lyrics, Archiv und lokale Speicherung.
+ */
+import Alpine from "alpinejs"
+import "./styles/tokens.css"
+import "./styles/themes.css"
+import "./styles/base.css"
+import "./styles/components.css"
+import "./styles/shell.css"
+import "./styles/ansichten.css"
+import { DJ, type Eintrag } from "../dj/dj"
+import type { DislikeArt } from "../dj/geschmack"
+import { entsperreBand, setzeBandFaktor } from "../dj/geschmack"
+import { STANDARD_SENDER, type Sender } from "../dj/sender"
+import { GENRE_SENDER, type GenreSender } from "../shared/sender"
+import { stilEtikett } from "../shared/stil"
+import type { BandRef, MaTreffer, ReleaseGruppe, Titel } from "../shared/types"
+import { api, djApi, serverAdresse, setzeServer } from "./api"
+import { t, type Sprache, type TextKey } from "./i18n"
+import { aktiveZeile, holeLyrics, type Zeile } from "./lyrics"
+import { Player } from "./player"
+import { spaeter, speicher } from "./speicher"
+
+declare const __KRAKE_VERSION__: string
+
+export const THEMES = [
+  { id: "classic", label: "Classic Metal", hint: "Schwarz · Signalrot", farbe: "#0b0b0c", swatch: ["#0b0b0c", "#1d1d21", "#d6202f"] },
+  { id: "black", label: "Black Metal", hint: "Corpsepaint", farbe: "#040404", swatch: ["#040404", "#161616", "#e9e3d4"] },
+  { id: "frost", label: "Frostbite", hint: "Eisblau", farbe: "#060c15", swatch: ["#060c15", "#122038", "#7cc6ff"] },
+  { id: "doom", label: "Doom", hint: "Violett · Rauch", farbe: "#0e0a13", swatch: ["#0e0a13", "#21182b", "#a679d8"] },
+  { id: "stoner", label: "Stoner Desert", hint: "Wüstenorange", farbe: "#150c06", swatch: ["#150c06", "#2b1a0f", "#f08a24"] },
+  { id: "pagan", label: "Pagan Forest", hint: "Moos · Bronze", farbe: "#0a100b", swatch: ["#0a100b", "#18241a", "#c79c4b"] },
+  { id: "hair", label: "Hair Metal '84", hint: "Neon-Pink · Cyan", farbe: "#11051d", swatch: ["#11051d", "#ff3ea5", "#2ee6ff"] },
+  { id: "gold", label: "Gold Record", hint: "Schwarz · Gold", farbe: "#0b0905", swatch: ["#0b0905", "#1d190f", "#d6b13c"] },
+  { id: "huelle", label: "Plattenhülle", hint: "Hell, für Tageslicht", farbe: "#f2ede1", swatch: ["#f2ede1", "#2b2620", "#b5302a"] },
+]
+
+const JAHRZEHNTE = [1970, 1980, 1990, 2000, 2010, 2020]
+const GRUPPEN: ReleaseGruppe[] = ["studio", "ep", "single", "live", "demo", "other"]
+const GRUPPEN_NAME: Record<ReleaseGruppe, [string, string]> = {
+  studio: ["Studioalben", "Albums"], ep: ["EPs", "EPs"], single: ["Singles", "Singles"], live: ["Live", "Live"], demo: ["Demos", "Demos"], other: ["Sonstige", "Other"],
+}
+
+type Ansicht = "vinyl" | "liste" | "lyrics" | "archiv" | "entdeckungen"
+type VideoModus = "aus" | "gross" | "mini"
+
+const dj = new DJ(djApi)
+let player: Player
+
+function fmtZeit(s: number): string {
+  if (!Number.isFinite(s) || s < 0) s = 0
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
+}
+
+function krake() {
+  return {
+    version: __KRAKE_VERSION__,
+    themes: THEMES,
+    theme: document.documentElement.dataset.theme || "classic",
+    sprache: "de" as Sprache,
+    genreSender: GENRE_SENDER,
+    jahrzehnte: JAHRZEHNTE,
+    gruppen: GRUPPEN,
+
+    ansicht: "vinyl" as Ansicht,
+    video: "aus" as VideoModus,
+    popover: null as null | "sender" | "einstellungen" | "dislike" | "warum",
+    muh: false,
+    seiteOffen: false,
+    toastText: "",
+    loeschStufe: 0,
+    serverEingabe: "",
+    serverFehler: false,
+
+    suche: { text: "", offen: false, laedt: false, bands: [] as MaTreffer[], genres: [] as GenreSender[], fehler: "" },
+    sender: null as Sender | null,
+    entwurf: null as Sender | null,
+    gespeicherterSender: null as Sender | null,
+
+    aktuell: null as Eintrag | null,
+    warteschlange: [] as Eintrag[],
+    verlauf: [] as Eintrag[],
+    status: "leer" as DJ["status"],
+    statistik: { kandidaten: 0, passend: 0, offen: 0 },
+    fokus: null as BandRef | null,
+    merkliste: [] as Array<{ titel: Titel; wann: number; geheimtipp?: boolean }>,
+    bandListe: [] as Array<{ maId: number; name: string; faktor: number; likes: number; dislikes: number; gesperrt: boolean }>,
+    geheimListe: [] as Eintrag[],
+    entdeckTab: "merkliste" as "merkliste" | "geheim" | "bands",
+
+    spielt: false,
+    zeit: 0,
+    dauer: 0,
+    lautstaerke: 80,
+    angleichen: true,
+
+    lyr: { laedt: false, art: "missing" as "synced" | "plain" | "missing", zeilen: [] as Zeile[], text: "", aktiv: -1, versatz: 0, fuer: "" },
+    archiv: { laedt: false, id: 0, daten: null as any, release: null as any, releaseLaedt: false, stapel: [] as number[], fehler: "" },
+
+    // ---------- Grundlagen ----------
+    t(key: TextKey) { return t(key, this.sprache) },
+    fmt: fmtZeit,
+    stil: stilEtikett,
+    bild: api.bild,
+    gruppeName(g: ReleaseGruppe) { return GRUPPEN_NAME[g][this.sprache === "de" ? 0 : 1] },
+    zahl(n: number | null | undefined) { return n === null || n === undefined ? "–" : n.toLocaleString(this.sprache === "de" ? "de-DE" : "en-US") },
+
+    async init() {
+      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: VideoModus; ansicht?: Ansicht }>("einstellungen")) ?? {}
+      if (e.theme) this.setzeTheme(e.theme, false)
+      if (e.sprache) this.sprache = e.sprache
+      if (typeof e.lautstaerke === "number") this.lautstaerke = e.lautstaerke
+      if (typeof e.angleichen === "boolean") this.angleichen = e.angleichen
+      if (e.server) { setzeServer(e.server); this.serverEingabe = e.server }
+      if (e.video) this.video = e.video
+      dj.sprache = this.sprache
+      dj.laden((await speicher.lies("dj")) ?? {})
+      this.gespeicherterSender = (await speicher.lies<Sender>("sender")) ?? null
+
+      player = new Player("yt-player", {
+        ende: () => void this.weiter(true),
+        fehler: (code) => this.playerFehler(code),
+        zustand: (s) => { this.spielt = s; this.mediaZustand() },
+        bereit: () => {},
+      })
+      player.lautstaerke = this.lautstaerke
+
+      const speichern = spaeter(() => { void speicher.schreib("dj", dj.zustand()) })
+      dj.beobachte(() => { this.sync(); speichern() })
+      this.sync()
+
+      setInterval(() => this.takt(), 250)
+      document.addEventListener("keydown", (ev) => this.taste(ev))
+      this.mediaSession()
+      api.health().then(() => (this.serverFehler = false)).catch(() => (this.serverFehler = true))
+      const beobachter = (this as any).$watch as (feld: string, fn: (wert: any) => void) => void
+      beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); this.speichereEinstellungen() })
+      beobachter("video", () => this.speichereEinstellungen())
+    },
+
+    speichereEinstellungen() {
+      void speicher.schreib("einstellungen", { theme: this.theme, sprache: this.sprache, lautstaerke: this.lautstaerke, angleichen: this.angleichen, server: this.serverEingabe, video: this.video, ansicht: this.ansicht })
+    },
+
+    /** DJ-Zustand in die reaktiven Felder spiegeln (der DJ selbst bleibt nicht-reaktiv). */
+    sync() {
+      this.aktuell = dj.aktuell
+      this.warteschlange = [...dj.warteschlange]
+      this.verlauf = dj.verlauf.slice(-60).reverse()
+      this.status = dj.status
+      this.statistik = { ...dj.statistik }
+      this.fokus = dj.fokus
+      const g = dj.geschmack
+      this.merkliste = Object.values(g.merkliste).sort((a, b) => b.wann - a.wann)
+      this.bandListe = Object.entries(g.bands)
+        .filter(([, b]) => b.likes || b.dislikes || b.gesperrt || Math.abs(b.faktor - 1) > 0.05)
+        .map(([id, b]) => ({ maId: Number(id), name: b.name, faktor: b.faktor, likes: b.likes, dislikes: b.dislikes, gesperrt: b.gesperrt }))
+        .sort((a, b) => Number(b.gesperrt) - Number(a.gesperrt) || b.faktor - a.faktor)
+      const gems = new Map<number, Eintrag>()
+      for (const e of dj.verlauf) if (e.geheimtipp) gems.set(e.titel.maId, e)
+      this.geheimListe = [...gems.values()].reverse()
+    },
+
+    toast(text: string) {
+      this.toastText = text
+      setTimeout(() => { if (this.toastText === text) this.toastText = "" }, 3200)
+    },
+
+    // ---------- Theme & Sprache ----------
+    setzeTheme(id: string, speichern = true) {
+      this.theme = id
+      document.documentElement.dataset.theme = id
+      try { localStorage.setItem("krake.theme", id) } catch {}
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((x) => x.id === id)?.farbe ?? "#0b0b0c")
+      if (speichern) this.speichereEinstellungen()
+    },
+    setzeSprache(s: Sprache) {
+      this.sprache = s
+      dj.sprache = s
+      document.documentElement.lang = s
+      this.speichereEinstellungen()
+    },
+    uebernehmeServer() {
+      setzeServer(this.serverEingabe)
+      this.speichereEinstellungen()
+      api.health().then(() => { this.serverFehler = false; this.toast("✔ Server erreichbar") }).catch(() => { this.serverFehler = true; this.toast(this.t("serverWeg")) })
+    },
+
+    klickLogo() {
+      this.muh = false
+      requestAnimationFrame(() => (this.muh = true))
+      setTimeout(() => (this.muh = false), 1000)
+    },
+
+    // ---------- Suche ----------
+    _suchTimer: 0 as any,
+    _suchAbbruch: null as AbortController | null,
+    sucheEingabe() {
+      clearTimeout(this._suchTimer)
+      const q = this.suche.text.trim()
+      const k = q.toLowerCase()
+      this.suche.genres = q.length >= 2 ? GENRE_SENDER.filter((g) => g.name.toLowerCase().includes(k) || g.en.toLowerCase().includes(k)) : []
+      if (q.length < 2) { this.suche.bands = []; this.suche.laedt = false; return }
+      this.suche.offen = true
+      this._suchTimer = setTimeout(async () => {
+        this._suchAbbruch?.abort()
+        this._suchAbbruch = new AbortController()
+        this.suche.laedt = true
+        this.suche.fehler = ""
+        try {
+          const r = await api.suche(q, this._suchAbbruch.signal)
+          if (this.suche.text.trim() !== q) return
+          this.suche.bands = r.bands
+          for (const g of r.genres) if (!this.suche.genres.some((x) => x.id === g.id)) this.suche.genres.push(g)
+        } catch (err) {
+          if ((err as Error).name !== "AbortError") this.suche.fehler = this.t("serverWeg")
+        } finally {
+          this.suche.laedt = false
+        }
+      }, 350)
+    },
+    sucheSchliessen() { this.suche.offen = false },
+    trefferInfo(b: MaTreffer) { return [b.genre, b.country, b.formedIn].filter(Boolean).join(" · ") },
+
+    // ---------- Sender ----------
+    neuerSender(teil: Partial<Sender> & Pick<Sender, "art" | "name" | "seeds">): Sender {
+      const alt = this.sender ?? this.gespeicherterSender
+      const basis = alt ? { treue: alt.treue, entdecker: alt.entdecker, seedAnteil: alt.seedAnteil, jahrzehnte: alt.jahrzehnte, laender: [], gruppen: alt.gruppen } : {}
+      return { ...STANDARD_SENDER, ...basis, ...teil }
+    },
+    async starteBand(b: BandRef) {
+      this.suche.offen = false
+      this.suche.text = ""
+      await this.starte(this.neuerSender({ art: "band", name: b.name, seeds: [{ maId: b.maId, name: b.name, genre: b.genre, country: b.country, formedIn: b.formedIn ?? null }] }))
+    },
+    async bandDazu(b: BandRef) {
+      if (!this.sender) return this.starteBand(b)
+      if (this.sender.seeds.some((s) => s.maId === b.maId)) return
+      this.suche.offen = false
+      this.suche.text = ""
+      const seeds = [...this.sender.seeds, { maId: b.maId, name: b.name, genre: b.genre, country: b.country }].slice(0, 6)
+      await this.starte({ ...this.sender, art: "band", seeds, name: seeds.map((s) => s.name).join(" + ") })
+    },
+    async starteGenre(g: GenreSender) {
+      this.suche.offen = false
+      this.suche.text = ""
+      this.status = "sucht"
+      try {
+        const { seeds } = await api.genre(g.id)
+        if (seeds.length === 0) throw new Error("leer")
+        await this.starte(this.neuerSender({ art: "genre", name: this.sprache === "de" ? g.name : g.en, seeds, genreId: g.id, genre: g.genre, seedAnteil: 0 }))
+      } catch {
+        this.status = "leer"
+        this.toast(this.t("serverWeg"))
+      }
+    },
+    async starte(s: Sender) {
+      this.sender = s
+      this.gespeicherterSender = s
+      void speicher.schreib("sender", s)
+      player.init()
+      this.aktuell = null
+      this.status = "sucht"
+      try {
+        await dj.starte(s)
+        if (!dj.aktuell || dj.warteschlange.length) await this.weiter()
+        if (!dj.aktuell) this.toast(this.t("nichtsGefunden"))
+      } catch (err) {
+        this.status = "leer"
+        this.toast(`${this.t("serverWeg")} (${(err as Error).message})`)
+      }
+    },
+    async weiterhoeren() {
+      if (this.gespeicherterSender) await this.starte(this.gespeicherterSender)
+    },
+    senderOeffnen() {
+      this.entwurf = JSON.parse(JSON.stringify(this.sender ?? this.gespeicherterSender ?? this.neuerSender({ art: "band", name: "", seeds: [] })))
+      this.popover = this.popover === "sender" ? null : "sender"
+    },
+    umschalten<T>(liste: T[], wert: T) {
+      const i = liste.indexOf(wert)
+      if (i >= 0) liste.splice(i, 1)
+      else liste.push(wert)
+    },
+    async senderUebernehmen() {
+      const e = this.entwurf
+      this.popover = null
+      if (!e || e.seeds.length === 0) return
+      if (e.gruppen.length === 0) e.gruppen = ["studio", "ep"]
+      this.sender = JSON.parse(JSON.stringify(e))
+      void speicher.schreib("sender", this.sender)
+      await dj.aendereSender(this.sender!)
+      if (!this.aktuell) await this.weiter()
+    },
+    seedEntfernen(maId: number) {
+      if (!this.entwurf || this.entwurf.seeds.length <= 1) return
+      this.entwurf.seeds = this.entwurf.seeds.filter((s) => s.maId !== maId)
+      this.entwurf.name = this.entwurf.seeds.map((s) => s.name).join(" + ")
+    },
+    entdeckerText(v: number) {
+      const de = this.sprache === "de"
+      return v < 0.25 ? (de ? "Klassiker" : "Classics") : v < 0.45 ? (de ? "Eher bekannt" : "Mostly known") : v < 0.65 ? (de ? "Gute Mischung" : "Good mix") : v < 0.85 ? (de ? "Eher Untergrund" : "Mostly underground") : (de ? "Geheimtipps!" : "Hidden gems!")
+    },
+    laenderImPool(): string[] {
+      const zaehl = new Map<string, number>()
+      for (const b of dj.pool()) zaehl.set(b.k.country, (zaehl.get(b.k.country) ?? 0) + 1)
+      for (const l of this.entwurf?.laender ?? []) zaehl.set(l, 999)
+      return [...zaehl].filter(([l]) => l).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([l]) => l)
+    },
+
+    // ---------- Wiedergabe ----------
+    async weiter(automatisch = false) {
+      const gehoert = this.aktuell ? (automatisch ? this.aktuell.titel.duration : player.zeit()) : undefined
+      this.lyr.versatz = 0
+      const e = await dj.naechster(gehoert)
+      if (!e) { this.sync(); return }
+      this.spiele(e)
+    },
+    spiele(e: Eintrag) {
+      player.ausgleichDb = 0
+      player.lade(e.titel.videoId)
+      this.zeit = 0
+      this.dauer = e.titel.duration
+      this.sync()
+      this.mediaMeta(e)
+      if (this.ansicht === "lyrics" || this.lyr.fuer) void this.ladeLyrics()
+      if (this.angleichen) api.lautheit(e.titel.videoId).then((r) => { if (dj.aktuell?.id === e.id && r.db !== null) { player.ausgleichDb = r.db; player.setzeLautstaerke(this.lautstaerke) } }).catch(() => {})
+      document.title = `${e.titel.artist} – ${e.titel.title} · KRAKE`
+    },
+    zurueckSpulen() {
+      if (player.zeit() > 5 || dj.verlauf.length < 2) { player.springe(0); return }
+      const vorher = dj.verlauf[dj.verlauf.length - 2]!
+      dj.einreihen(vorher.titel, vorher.genre, vorher.country)
+      void this.weiter()
+    },
+    playPause() {
+      if (!this.aktuell) { if (this.gespeicherterSender) void this.weiterhoeren(); return }
+      if (this.spielt) player.pause()
+      else player.spielen()
+    },
+    springeProzent(ev: MouseEvent) {
+      const el = ev.currentTarget as HTMLElement
+      const r = el.getBoundingClientRect()
+      player.springe(((ev.clientX - r.left) / r.width) * (this.dauer || 0))
+    },
+    setzeLautstaerke(v: number) {
+      this.lautstaerke = Number(v)
+      player?.setzeLautstaerke(this.lautstaerke)
+      this.speichereEinstellungen()
+    },
+    playerFehler(code: number) {
+      // 100 = gelöscht, 101/150 = Einbetten verboten → melden und weiter
+      if (this.aktuell && [100, 101, 150].includes(code)) void api.defekt(this.aktuell.titel.videoId)
+      this.toast(this.sprache === "de" ? "Video nicht verfügbar – nächster Titel" : "Video unavailable – next track")
+      void this.weiter()
+    },
+    takt() {
+      if (!player || !this.aktuell) return
+      this.zeit = player.zeit()
+      const d = player.dauer()
+      if (d > 0) this.dauer = d
+      if (this.lyr.zeilen.length) {
+        const i = aktiveZeile(this.lyr.zeilen, this.zeit * 1000 + this.lyr.versatz)
+        if (i !== this.lyr.aktiv) {
+          this.lyr.aktiv = i
+          if (this.ansicht === "lyrics") document.querySelector(`[data-zeile="${i}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" })
+        }
+      }
+      if ("mediaSession" in navigator && this.dauer > 0 && this.spielt) {
+        try { navigator.mediaSession.setPositionState({ duration: this.dauer, position: Math.min(this.zeit, this.dauer), playbackRate: 1 }) } catch {}
+      }
+    },
+
+    // ---------- Feedback ----------
+    istGemerkt(e: Eintrag | null) { return !!e && !!dj.geschmack.merkliste[e.titel.videoId] },
+    like() {
+      const e = dj.aktuell
+      if (!e) return
+      if (this.istGemerkt(e)) { dj.likeZurueck(e); return }
+      dj.like(e)
+      this.toast(this.sprache === "de" ? `👍 ${e.titel.artist} kommt öfter – Song gemerkt` : `👍 More ${e.titel.artist} – song saved`)
+    },
+    dislike(art: DislikeArt) {
+      const e = dj.aktuell
+      this.popover = null
+      if (!e) return
+      dj.dislike(e, art)
+      const de = this.sprache === "de"
+      this.toast(art === "nie" ? (de ? `🚫 ${e.titel.artist} ist gesperrt` : `🚫 ${e.titel.artist} blocked`) : art === "seltener" ? (de ? `👎 ${e.titel.artist} kommt seltener` : `👎 Less ${e.titel.artist}`) : (de ? "👎 Song gesperrt" : "👎 Song blocked"))
+      void this.weiter()
+    },
+    eintragDislike(e: Eintrag) {
+      dj.dislike(e, "song")
+      dj.entferne(e.id)
+    },
+    entsperren(maId: number) { entsperreBand(dj.geschmack, maId); dj.neuBewerten(); this.sync(); void speicher.schreib("dj", dj.zustand()) },
+    bandFaktor(maId: number, v: number) { setzeBandFaktor(dj.geschmack, maId, Number(v)); dj.neuBewerten(); this.sync(); void speicher.schreib("dj", dj.zustand()) },
+    merkEntfernen(videoId: string) { delete dj.geschmack.merkliste[videoId]; this.sync(); void speicher.schreib("dj", dj.zustand()) },
+    fokusUmschalten() {
+      if (dj.fokus) { dj.setzeFokus(null); return }
+      const e = dj.aktuell
+      if (!e) return
+      dj.setzeFokus({ maId: e.titel.maId, name: e.titel.artist, genre: e.genre, country: e.country })
+      this.toast(this.sprache === "de" ? `Nur noch ${e.titel.artist}` : `Only ${e.titel.artist}`)
+    },
+    vorziehen(id: string) { dj.vorziehen(id) },
+    entfernen(id: string) { dj.entferne(id) },
+    async jetztSpielen(id: string) { dj.vorziehen(id); await this.weiter() },
+    spieleTitel(titel: Titel) {
+      dj.einreihen(titel, "", "")
+      void this.weiter()
+    },
+
+    // ---------- Vinyl ----------
+    vinylScheiben() {
+      const alt = dj.verlauf.slice(-3, -1)
+      const neu = this.warteschlange.slice(0, 2)
+      return [...alt.map((e, i) => ({ e, pos: i - alt.length })), ...(this.aktuell ? [{ e: this.aktuell, pos: 0 }] : []), ...neu.map((e, i) => ({ e, pos: i + 1 }))]
+    },
+    labelFarbe(e: Eintrag) {
+      let h = 0
+      for (const c of e.titel.artist) h = (h * 31 + c.charCodeAt(0)) % 360
+      return `hsl(${h} 55% 38%)`
+    },
+
+    // ---------- Lyrics ----------
+    async ladeLyrics() {
+      const e = this.aktuell
+      if (!e || this.lyr.fuer === e.titel.videoId) return
+      this.lyr = { laedt: true, art: "missing", zeilen: [], text: "", aktiv: -1, versatz: 0, fuer: e.titel.videoId }
+      try {
+        const l = await holeLyrics(e.titel)
+        if (this.aktuell?.titel.videoId !== e.titel.videoId) return
+        this.lyr.art = l.art
+        this.lyr.zeilen = l.zeilen
+        this.lyr.text = l.text
+      } catch {
+        this.lyr.art = "missing"
+      } finally {
+        this.lyr.laedt = false
+      }
+    },
+    lyricsSpringe(z: Zeile) { player.springe(Math.max(0, (z.ms - this.lyr.versatz) / 1000)) },
+
+    // ---------- Archiv ----------
+    async oeffneArchiv(maId: number, merken = true) {
+      if (merken && this.archiv.id && this.archiv.id !== maId) this.archiv.stapel.push(this.archiv.id)
+      this.ansicht = "archiv"
+      this.archiv.id = maId
+      this.archiv.laedt = true
+      this.archiv.fehler = ""
+      this.archiv.release = null
+      try {
+        this.archiv.daten = await api.band(maId)
+      } catch (err) {
+        this.archiv.fehler = (err as Error).message
+      } finally {
+        this.archiv.laedt = false
+      }
+    },
+    archivZurueck() {
+      const id = this.archiv.stapel.pop()
+      if (id) void this.oeffneArchiv(id, false)
+    },
+    async oeffneRelease(albumId: number) {
+      if (this.archiv.release?.release?.albumId === albumId) { this.archiv.release = null; return }
+      this.archiv.releaseLaedt = true
+      try {
+        this.archiv.release = await api.release(albumId, this.archiv.id)
+      } finally {
+        this.archiv.releaseLaedt = false
+      }
+    },
+    archivAlsSender() {
+      const b = this.archiv.daten?.band
+      if (b) void this.starteBand(b)
+    },
+    async archivEinreihen() {
+      const b = this.archiv.daten?.band
+      if (!b) return
+      const titel = await djApi.titel(b.maId, { aus: [], gruppen: ["studio", "ep"], von: null, bis: null, n: 1, vorschau: false })
+      if (!titel[0]) { this.toast(this.t("nichtsGefunden")); return }
+      dj.einreihen(titel[0], b.genre, b.country, true)
+      this.toast(this.sprache === "de" ? `${b.name} kommt als Nächstes` : `${b.name} plays next`)
+    },
+    studioAlben() { return (this.archiv.daten?.disko ?? []).filter((r: any) => r.type === "Full-length") },
+    andereReleases() { return (this.archiv.daten?.disko ?? []).filter((r: any) => r.type !== "Full-length") },
+
+    // ---------- Entdeckungen / Export ----------
+    ytPlaylistUrl() {
+      const ids = this.merkliste.slice(0, 50).map((m) => m.titel.videoId)
+      return ids.length ? `https://www.youtube.com/watch_videos?video_ids=${ids.join(",")}` : ""
+    },
+    exportCsv() {
+      const zeilen = [["Band", "Titel", "Album", "Jahr", "YouTube"], ...this.merkliste.map((m) => [m.titel.artist, m.titel.title, m.titel.album, String(m.titel.year ?? ""), `https://youtu.be/${m.titel.videoId}`])]
+      this.download("krake-merkliste.csv", zeilen.map((z) => z.map((x) => `"${x.replace(/"/g, '""')}"`).join(";")).join("\n"), "text/csv")
+    },
+    async exportieren() {
+      const daten = { app: "KRAKE", version: this.version, exportiert: new Date().toISOString(), ...(await speicher.alles()) }
+      this.download(`krake-daten-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(daten, null, 1), "application/json")
+    },
+    async importieren(ev: Event) {
+      const datei = (ev.target as HTMLInputElement).files?.[0]
+      if (!datei) return
+      try {
+        const d = JSON.parse(await datei.text())
+        if (d.app !== "KRAKE") throw new Error("Keine KRAKE-Datei")
+        for (const k of ["dj", "sender", "einstellungen"]) if (d[k]) await speicher.schreib(k, d[k])
+        location.reload()
+      } catch (err) {
+        this.toast(`Import fehlgeschlagen: ${(err as Error).message}`)
+      }
+    },
+    async allesLoeschen() {
+      if (this.loeschStufe === 0) { this.loeschStufe = 1; setTimeout(() => (this.loeschStufe = 0), 5000); return }
+      await speicher.leeren()
+      try { localStorage.removeItem("krake.theme") } catch {}
+      location.reload()
+    },
+    download(name: string, inhalt: string, typ: string) {
+      const a = document.createElement("a")
+      a.href = URL.createObjectURL(new Blob([inhalt], { type: typ }))
+      a.download = name
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    },
+
+    // ---------- Tastatur & Media Session ----------
+    taste(ev: KeyboardEvent) {
+      const ziel = ev.target as HTMLElement
+      if (ziel.closest("input, textarea, select")) {
+        if (ev.key === "Escape") { this.suche.offen = false; (ziel as HTMLInputElement).blur() }
+        return
+      }
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return
+      const k = ev.key.toLowerCase()
+      if (k === " ") { ev.preventDefault(); this.playPause() }
+      else if (k === "n" || k === "arrowright") void this.weiter()
+      else if (k === "l") this.like()
+      else if (k === "d") this.popover = "dislike"
+      else if (k === "v") this.video = this.video === "aus" ? "gross" : "aus"
+      else if (k === "/") { ev.preventDefault(); (document.querySelector(".suchfeld input") as HTMLInputElement)?.focus() }
+      else if (k === "escape") this.popover = null
+      else if (["1", "2", "3", "4", "5"].includes(k)) this.ansicht = (["vinyl", "liste", "lyrics", "archiv", "entdeckungen"] as Ansicht[])[Number(k) - 1]!
+    },
+    mediaSession() {
+      if (!("mediaSession" in navigator)) return
+      const ms = navigator.mediaSession
+      ms.setActionHandler("play", () => player.spielen())
+      ms.setActionHandler("pause", () => player.pause())
+      ms.setActionHandler("nexttrack", () => void this.weiter())
+      ms.setActionHandler("previoustrack", () => this.zurueckSpulen())
+    },
+    mediaMeta(e: Eintrag) {
+      if (!("mediaSession" in navigator)) return
+      const art = e.titel.coverUrl ? [{ src: api.bild(e.titel.coverUrl), sizes: "300x300", type: "image/jpeg" }] : [{ src: `https://i.ytimg.com/vi/${e.titel.videoId}/hqdefault.jpg`, sizes: "480x360", type: "image/jpeg" }]
+      navigator.mediaSession.metadata = new MediaMetadata({ title: e.titel.title, artist: e.titel.artist, album: e.titel.album, artwork: art })
+    },
+    mediaZustand() {
+      if ("mediaSession" in navigator) navigator.mediaSession.playbackState = this.spielt ? "playing" : "paused"
+    },
+
+    // ---------- Anzeige-Helfer ----------
+    cover(e: Eintrag | null) {
+      if (!e) return ""
+      return e.titel.coverUrl ? api.bild(e.titel.coverUrl) : `https://i.ytimg.com/vi/${e.titel.videoId}/mqdefault.jpg`
+    },
+    slotText(e: Eintrag) {
+      const de = this.sprache === "de"
+      return e.geheimtipp ? `💎 ${this.t("geheimtipp")}` : e.slot === "seed" ? this.t("startband") : e.slot === "gross" ? (de ? "Große Namen" : "Big names") : (de ? "Tiefer gegraben" : "Deep cut")
+    },
+    fortschritt() { return this.dauer > 0 ? Math.min(100, (this.zeit / this.dauer) * 100) : 0 },
+    serverUrl() { return serverAdresse() || location.origin },
+  }
+}
+
+Alpine.data("krake", krake)
+;(window as any).Alpine = Alpine
+Alpine.start()
+
+// Service Worker für die installierbare App-Hülle (nur über http/https)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {})
+}

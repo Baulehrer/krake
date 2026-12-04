@@ -1,0 +1,49 @@
+{ 
+	"error": "",
+	"iTotalRecords": 7,
+	"iTotalDisplayRecords": 7,
+	"sEcho": 1,
+	"aaData": [
+				[ 
+			"<a href=\"https://www.metal-archives.com/bands/Dio/163\">Dio</a> (<strong>a.k.a.</strong> Ronnie James Dio) <!-- 16.625887 -->" ,	
+			"Heavy Metal" ,
+			"United States"   ,
+			"1982"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Porko_Dio/3540409943\">Porko Dio</a> (<strong>a.k.a.</strong> Porco Dio) <!-- 5.358891 -->" ,	
+			"Death Metal/Grindcore" ,
+			"Croatia"   ,
+			"2012"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Black_Dio/3540424709\">Black Dio</a>  <!-- 1.3059804 -->" ,	
+			"Stoner/Drone/Doom Metal" ,
+			"Italy"   ,
+			"2013"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Dio_Can/129279\">Dio Can</a> (<strong>a.k.a.</strong> Diocan) <!-- 1.3059804 -->" ,	
+			"Death Metal/Grindcore" ,
+			"Italy"   ,
+			"2007"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Diononesiste/97666\">Diononesiste</a> (<strong>a.k.a.</strong> Dio non esiste) <!-- 1.1688341 -->" ,	
+			"Death Metal" ,
+			"Italy"   ,
+			"2003"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Bioc%C3%AD%C2%ADdio/121250\">Biocí­dio</a> (<strong>a.k.a.</strong> Biocidio) <!-- 1.0547932 -->" ,	
+			"Power/Melodic Death Metal" ,
+			"Brazil"   ,
+			"2000"  		]
+				,
+						[ 
+			"<a href=\"https://www.metal-archives.com/bands/Il_Silenzio_di_Dio/3540583443\">Il Silenzio di Dio</a>  <!-- 1.0547932 -->" ,	
+			"Atmospheric Black/Post-Metal" ,
+			"Italy"   ,
+			"N/A"  		]
+				]
+}

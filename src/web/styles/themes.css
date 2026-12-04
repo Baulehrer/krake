@@ -1,0 +1,107 @@
+/* ============================================================
+   KRAKE – 9 Themes mit Rock- und Metal-Bezug.
+   Gleiche Variablen wie KUH/KAUZ + Vinyl- und Bühnenfarben.
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --font-display: "Impact", "Haettenschweiler", "Arial Narrow Bold", "Oswald", system-ui, sans-serif;
+  --brand-spacing: 0.08em;
+  --color-success: #66bb6a;
+  --color-danger: #ef5350;
+  --color-danger-bg: #331a1a;
+  --color-warning: #ffca28;
+  --color-info: #64b5f6;
+  --color-overlay: rgba(0, 0, 0, 0.62);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 28px rgba(0, 0, 0, 0.4);
+  --glow-strength: 14%;
+  --vinyl: #0b0b0c;
+  --vinyl-rille: rgba(255, 255, 255, 0.05);
+  --gem: #5fd4ff;
+  --koernung: 0.06;
+}
+
+/* 1 · Classic Metal – Schwarz · Signalrot (Standard) */
+:root, :root[data-theme="classic"] {
+  --color-bg: #0b0b0c; --color-surface: #141416; --color-surface-alt: #1d1d21;
+  --color-text: #e6e3df; --color-text-strong: #ffffff; --color-text-muted: #8f8a84;
+  --color-primary: #d6202f; --color-primary-contrast: #ffffff; --color-accent: #ff5a3c;
+  --color-border: #2b2b30; --color-focus: #ff4655;
+  --header-border: 1px solid #222226;
+}
+
+/* 2 · Black Metal – Corpsepaint: Schwarz · Knochenweiß */
+:root[data-theme="black"] {
+  --color-bg: #040404; --color-surface: #0d0d0d; --color-surface-alt: #161616;
+  --color-text: #d9d6cf; --color-text-strong: #f6f2e8; --color-text-muted: #858380;
+  --color-primary: #e9e3d4; --color-primary-contrast: #050505; --color-accent: #a8a39a;
+  --color-border: #262626; --color-focus: #f6f2e8;
+  --header-border: 1px solid #1c1c1c; --glow-strength: 6%; --koernung: 0.1;
+  --brand-spacing: 0.22em;
+}
+
+/* 3 · Frostbite – Eisblau, nordisch */
+:root[data-theme="frost"] {
+  --color-bg: #060c15; --color-surface: #0c1626; --color-surface-alt: #122038;
+  --color-text: #d9e6f5; --color-text-strong: #ffffff; --color-text-muted: #7d92ad;
+  --color-primary: #7cc6ff; --color-primary-contrast: #06101c; --color-accent: #b9e3ff;
+  --color-border: #1b2b44; --color-focus: #9fd5ff;
+  --header-border: 1px solid #15243a; --gem: #e0f4ff;
+}
+
+/* 4 · Doom – Violett · Rauchgrau */
+:root[data-theme="doom"] {
+  --color-bg: #0e0a13; --color-surface: #17111e; --color-surface-alt: #21182b;
+  --color-text: #e3daeb; --color-text-strong: #ffffff; --color-text-muted: #988aa6;
+  --color-primary: #a679d8; --color-primary-contrast: #0e0a13; --color-accent: #cdb2ee;
+  --color-border: #2d2238; --color-focus: #b993e4;
+  --header-border: 1px solid #241b2e; --glow-strength: 18%;
+}
+
+/* 5 · Stoner Desert – Wüstenorange · Sand */
+:root[data-theme="stoner"] {
+  --color-bg: #150c06; --color-surface: #20130a; --color-surface-alt: #2b1a0f;
+  --color-text: #f1e0c9; --color-text-strong: #fff6ea; --color-text-muted: #ae8f6c;
+  --color-primary: #f08a24; --color-primary-contrast: #150c06; --color-accent: #ffc370;
+  --color-border: #3a2515; --color-focus: #ffa24a;
+  --header-border: 1px solid #2e1d10; --glow-strength: 20%; --vinyl: #120a05;
+}
+
+/* 6 · Pagan Forest – Moosgrün · Bronze */
+:root[data-theme="pagan"] {
+  --color-bg: #0a100b; --color-surface: #111a13; --color-surface-alt: #18241a;
+  --color-text: #dfe7d6; --color-text-strong: #fbfff5; --color-text-muted: #8d9c84;
+  --color-primary: #c79c4b; --color-primary-contrast: #0a100b; --color-accent: #7fb069;
+  --color-border: #223125; --color-focus: #d8b061;
+  --header-border: 1px solid #1a271d;
+}
+
+/* 7 · Hair Metal '84 – Neon-Pink · Cyan */
+:root[data-theme="hair"] {
+  --color-bg: #11051d; --color-surface: #1b0a2e; --color-surface-alt: #271140;
+  --color-text: #f6e8ff; --color-text-strong: #ffffff; --color-text-muted: #b194cf;
+  --color-primary: #ff3ea5; --color-primary-contrast: #11051d; --color-accent: #2ee6ff;
+  --color-border: #391a5a; --color-focus: #2ee6ff;
+  --header-border: 1px solid #2c1347; --glow-strength: 26%; --gem: #2ee6ff;
+}
+
+/* 8 · Gold Record – Schwarz · Gold */
+:root[data-theme="gold"] {
+  --color-bg: #0b0905; --color-surface: #14110a; --color-surface-alt: #1d190f;
+  --color-text: #f1e8cf; --color-text-strong: #fff8e2; --color-text-muted: #a59874;
+  --color-primary: #d6b13c; --color-primary-contrast: #0b0905; --color-accent: #f5d77a;
+  --color-border: #2e2715; --color-focus: #e8c55a;
+  --header-border: 1px solid #241f11; --vinyl: #15120a;
+}
+
+/* 9 · Plattenhülle – hell: Papier · Tinte · Rot (für Tageslicht) */
+:root[data-theme="huelle"] {
+  color-scheme: light;
+  --color-bg: #f2ede1; --color-surface: #fbf8f1; --color-surface-alt: #ebe4d3;
+  --color-text: #2b2620; --color-text-strong: #14110d; --color-text-muted: #74695a;
+  --color-primary: #b5302a; --color-primary-contrast: #ffffff; --color-accent: #2b2620;
+  --color-border: #d7cdb8; --color-focus: #b5302a;
+  --header-border: 1px solid #ddd3be; --glow-strength: 5%;
+  --shadow-card: 0 1px 2px rgba(60, 40, 20, 0.1), 0 10px 28px rgba(60, 40, 20, 0.12);
+  --color-overlay: rgba(30, 20, 10, 0.4); --color-danger-bg: #f6dcd8;
+  --vinyl: #161311; --gem: #1678b0; --koernung: 0.035;
+}

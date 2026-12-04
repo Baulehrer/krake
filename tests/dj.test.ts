@@ -1,0 +1,194 @@
+import { describe, expect, test } from "bun:test"
+import { DJ, type DjApi } from "../src/dj/dj"
+import { STANDARD_SENDER, type Sender } from "../src/dj/sender"
+import { istSeedDran, rotation } from "../src/dj/planer"
+import { parseAehnlich } from "../src/server/quellen/ma-parser"
+import { stilTor, stilProfil } from "../src/shared/stil"
+import type { Kandidat, KandidatenAntwort, Titel } from "../src/shared/types"
+
+/** Deterministischer Zufall für reproduzierbare Tests. */
+function zufall(seed = 42) {
+  let s = seed
+  return () => ((s = (s * 1664525 + 1013904223) % 2 ** 32) / 2 ** 32)
+}
+
+const dio = { maId: 163, name: "Dio", genre: "Heavy Metal", country: "United States", formedIn: "1982" }
+
+async function api(): Promise<DjApi & { aufrufe: number[] }> {
+  const liste = parseAehnlich(await Bun.file(`${import.meta.dir}/fixtures/ma-similar-dio-more.html`).text())
+  const max = Math.max(...liste.map((a) => a.score))
+  const r = zufall(7)
+  // Fans grob aus den MA-Stimmen ableiten: viele Stimmen = bekannt; dazu ein paar Unbekannte mit Top-Wertung
+  const kandidaten: Kandidat[] = liste.map((a) => ({
+    ...a,
+    belege: { ma: { score: a.score / max, via: 163, hops: 1 } },
+    fans: a.score > 100 ? 1_000_000 : a.score > 20 ? 80_000 : Math.round(500 + r() * 6000),
+    qualitaet: 70 + Math.round(r() * 20),
+    reviews: 3 + Math.round(r() * 20),
+    jahre: { von: 1980, bis: 2010, mitte: 1985 + Math.round(r() * 15) },
+    spielbar: true,
+  }))
+  const antwort: KandidatenAntwort = { seeds: [{ ...dio, qualitaet: 85, jahre: { von: 1983, bis: 2004, mitte: 1988 }, fans: 350_000 }], kandidaten, offen: 0 }
+  const namen = new Map([[163, "Dio"], ...kandidaten.map((k) => [k.maId, k.name] as [number, string])])
+  const aufrufe: number[] = []
+  return {
+    aufrufe,
+    async kandidaten() { return antwort },
+    async titel(maId, q) {
+      aufrufe.push(maId)
+      return [1, 2, 3, 4].map((i): Titel => ({
+        maId, artist: namen.get(maId) ?? "?", title: `Song ${i}`, album: "Album", albumId: maId * 10, year: 1985, releaseType: "Full-length",
+        albumRating: 85, albumReviews: 5, coverUrl: "", duration: 240, videoId: `v${maId}-${i}`, videoTitle: "", channelId: "c", channelName: "",
+      })).filter((t) => !q.aus.includes(t.videoId))
+    },
+  }
+}
+
+const sender = (x: Partial<Sender> = {}): Sender => ({ ...STANDARD_SENDER, art: "band", name: "Dio", seeds: [{ ...dio }], ...x })
+
+async function spiele(dj: DJ, n: number) {
+  const out = []
+  for (let i = 0; i < n; i++) {
+    const e = await dj.naechster(200)
+    if (!e) break
+    out.push(e)
+  }
+  return out
+}
+
+describe("Planer", () => {
+  test("Rotation passt zur Entdeckerlaune", () => {
+    expect(rotation(0).filter((s) => s === "geheim")).toHaveLength(0)
+    expect(rotation(1).filter((s) => s === "geheim").length).toBeGreaterThanOrEqual(3)
+  })
+  test("Startband-Anteil wird gleichmäßig verteilt", () => {
+    const verlauf: any[] = []
+    let seeds = 0
+    for (let i = 0; i < 50; i++) {
+      const dran = istSeedDran(12, verlauf)
+      if (dran) seeds++
+      verlauf.push({ maId: 1, country: "", slot: dran ? "seed" : "tief", wann: 0 })
+    }
+    expect(seeds).toBeGreaterThanOrEqual(5)
+    expect(seeds).toBeLessThanOrEqual(8)
+  })
+})
+
+describe("DJ mit echter DIO-Nachbarschaft", () => {
+  test("60 Titel: stiltreu, abwechslungsreich, mit Startband und Geheimtipps", async () => {
+    const dj = new DJ(await api(), "de", zufall(1))
+    await dj.starte(sender())
+    const folge = await spiele(dj, 60)
+    expect(folge).toHaveLength(60)
+    const profil = stilProfil("Heavy Metal")
+    // 1) jede Band besteht das strenge Stil-Tor
+    for (const e of folge) expect(stilTor(profil, e.genre, "streng").passt).toBe(true)
+    // 2) keine Bandwiederholung innerhalb von 40 Titeln (außer Startband)
+    const fremde = folge.filter((e) => e.titel.maId !== 163)
+    for (let i = 0; i < fremde.length; i++) {
+      const fenster = fremde.slice(Math.max(0, i - 35), i).map((e) => e.titel.maId)
+      expect(fenster).not.toContain(fremde[i]!.titel.maId)
+    }
+    // 3) Startband ca. 12 %
+    const dios = folge.filter((e) => e.titel.maId === 163).length
+    expect(dios).toBeGreaterThanOrEqual(4)
+    expect(dios).toBeLessThanOrEqual(10)
+    // 4) Geheimtipps vorhanden, aber nicht dominierend
+    const gems = folge.filter((e) => e.geheimtipp).length
+    expect(gems).toBeGreaterThanOrEqual(6)
+    expect(gems).toBeLessThanOrEqual(24)
+    // 5) viele verschiedene Bands
+    expect(new Set(folge.map((e) => e.titel.maId)).size).toBeGreaterThanOrEqual(45)
+    // 6) jeder Titel hat eine Erklärung
+    expect(folge.every((e) => e.erklaerung.punkte.length > 0)).toBe(true)
+  })
+
+  test("„Band nie wieder“ wirkt sofort und dauerhaft", async () => {
+    const dj = new DJ(await api(), "de", zufall(2))
+    await dj.starte(sender({ seedAnteil: 0 }))
+    const erster = (await dj.naechster())!
+    dj.dislike(erster, "nie")
+    expect(dj.warteschlange.some((e) => e.titel.maId === erster.titel.maId)).toBe(false)
+    const folge = await spiele(dj, 80)
+    expect(folge.some((e) => e.titel.maId === erster.titel.maId)).toBe(false)
+  })
+
+  test("Entdeckerlaune: Geheimtipps-Modus spielt deutlich mehr Unbekannte als Klassiker-Modus", async () => {
+    const zaehle = async (entdecker: number) => {
+      const dj = new DJ(await api(), "de", zufall(3))
+      await dj.starte(sender({ entdecker, seedAnteil: 0 }))
+      const f = await spiele(dj, 40)
+      return f.filter((e) => (dj.kandidat(e.titel.maId)?.fans ?? 0) < 10_000).length
+    }
+    const klassiker = await zaehle(0)
+    const entdecker = await zaehle(1)
+    expect(entdecker).toBeGreaterThan(klassiker + 8)
+  })
+
+  test("Like hebt eine Band an, Dislike „seltener“ senkt sie", async () => {
+    const dj = new DJ(await api(), "de", zufall(4))
+    await dj.starte(sender())
+    const e = (await dj.naechster())!
+    dj.like(e)
+    expect(dj.geschmack.bands[e.titel.maId]!.faktor).toBeGreaterThan(1.3)
+    expect(Object.keys(dj.geschmack.merkliste)).toContain(e.titel.videoId)
+    dj.dislike(e, "seltener")
+    expect(dj.geschmack.bands[e.titel.maId]!.faktor).toBeLessThan(0.5)
+    expect(Object.keys(dj.geschmack.merkliste)).not.toContain(e.titel.videoId)
+  })
+
+  test("„Nur diese Band“ spielt nur noch die Band", async () => {
+    const dj = new DJ(await api(), "de", zufall(5))
+    await dj.starte(sender())
+    dj.setzeFokus({ maId: 108, name: "Rainbow", genre: "Hard Rock/Heavy Metal", country: "United States" })
+    const f = await spiele(dj, 4)
+    expect(f.every((e) => e.titel.maId === 108)).toBe(true)
+  })
+})
+
+describe("Wiederholungsschutz", () => {
+  test("derselbe Song kommt nicht über ein anderes Video wieder", async () => {
+    // Jede Band hat nur 2 Songs, aber je 3 Uploads pro Song
+    const api: DjApi = {
+      async kandidaten() { return { seeds: [{ ...dio, belege: {}, fans: 350_000, qualitaet: 85, reviews: 10, jahre: { von: 1983, bis: 2004, mitte: 1988 }, spielbar: true }], kandidaten: [], offen: 0 } },
+      async titel(maId, q) {
+        const out: Titel[] = []
+        for (const song of [1, 2]) for (const upload of [1, 2, 3]) out.push({
+          maId, artist: "Dio", title: `Song ${song}`, album: "Holy Diver", albumId: 1, year: 1983, releaseType: "Full-length",
+          albumRating: 90, albumReviews: 10, coverUrl: "", duration: 240, videoId: `v${song}-${upload}`, videoTitle: "", channelId: "c", channelName: "",
+        })
+        return out.filter((t) => !q.aus.includes(t.videoId))
+      },
+    }
+    const dj = new DJ(api, "de", zufall(7))
+    await dj.starte({ ...STANDARD_SENDER, art: "band", name: "Dio", seeds: [{ ...dio }] })
+    dj.setzeFokus({ ...dio })
+    const gespielt = await spiele(dj, 5)
+    const songs = gespielt.map((e) => e.titel.title)
+    expect(new Set(songs).size).toBe(songs.length)
+    expect(songs.length).toBeLessThanOrEqual(2)
+  })
+})
+
+describe("Schneller Start", () => {
+  test("starte() kehrt nach dem ersten Titel zurück, der Rest füllt sich im Hintergrund", async () => {
+    let freigeben: () => void = () => {}
+    const gesperrt = new Promise<void>((r) => { freigeben = r })
+    const api: DjApi = {
+      async kandidaten() { return { seeds: [{ ...dio, belege: {}, fans: 350_000, qualitaet: 85, reviews: 10, jahre: { von: 1983, bis: 2004, mitte: 1988 }, spielbar: true }], kandidaten: [], offen: 0 } },
+      async titel(maId, q) {
+        if (q.vorschau) await gesperrt // Vorausplanung hängt, bis der Test sie freigibt
+        return [1, 2, 3, 4].map((n) => ({
+          maId, artist: "Dio", title: `Song ${n}`, album: "Holy Diver", albumId: 1, year: 1983, releaseType: "Full-length",
+          albumRating: 90, albumReviews: 10, coverUrl: "", duration: 240, videoId: `v${n}`, videoTitle: "", channelId: "c", channelName: "",
+        })).filter((t) => !q.aus.includes(t.videoId))
+      },
+    }
+    const dj = new DJ(api, "de", zufall(3))
+    const start = dj.starte({ ...STANDARD_SENDER, art: "band", name: "Dio", seeds: [{ ...dio }] })
+    const zuSpaet = new Promise<string>((r) => setTimeout(() => r("hängt"), 500))
+    expect(await Promise.race([start.then(() => "fertig"), zuSpaet])).toBe("fertig")
+    expect((await dj.naechster())?.titel.artist).toBe("Dio")
+    freigeben()
+  })
+})

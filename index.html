@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de" data-theme="classic">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="description" content="KRAKE – Kaufis Radio für Ausgewählten Krach & Entdeckungen. Endlos passender Rock und Metal mit Geheimtipps." />
+    <title>KRAKE – Kaufis Radio für Ausgewählten Krach &amp; Entdeckungen</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script>
+      try {
+        var t = localStorage.getItem("krake.theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <!-- @teil src/web/teile/icons.html -->
+    <div class="app" x-data="krake" x-cloak :class="{ 'hat-titel': !!aktuell, 'mit-video': video === 'gross' && !!aktuell, 'seite-offen': seiteOffen }">
+      <!-- @teil src/web/teile/menueband.html -->
+      <main class="haupt">
+        <section class="buehne" aria-live="polite">
+          <!-- @teil src/web/teile/start.html -->
+          <!-- @teil src/web/teile/vinyl.html -->
+          <!-- @teil src/web/teile/liste.html -->
+          <!-- @teil src/web/teile/lyrics.html -->
+          <!-- @teil src/web/teile/archiv.html -->
+          <!-- @teil src/web/teile/entdeckungen.html -->
+        </section>
+        <!-- @teil src/web/teile/seite.html -->
+      </main>
+      <!-- Der Player ist immer da (Ton); sichtbar nur im Video-Modus -->
+      <div class="video-rahmen" :class="'video-' + video" x-show="!!aktuell">
+        <div id="yt-player"></div>
+        <button type="button" class="icon-btn video-zu" x-show="video !== 'aus'" @click="video = 'aus'" :aria-label="t('video')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+      </div>
+      <!-- @teil src/web/teile/transport.html -->
+      <!-- @teil src/web/teile/tabbar.html -->
+      <div class="toast" x-show="toastText" x-transition.opacity x-text="toastText" role="status"></div>
+    </div>
+    <script type="module" src="/src/web/main.ts"></script>
+  </body>
+</html>

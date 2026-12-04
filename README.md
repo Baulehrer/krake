@@ -1,0 +1,96 @@
+# 🐙 KRAKE – Kaufis Radio für Ausgewählten Krach & Entdeckungen
+
+Ein DJ für Rock und Metal. Du nennst eine Band (z. B. **Dio**) oder ein Genre, und KRAKE spielt endlos **wirklich passende** Musik: bewährte Größen, tiefere Verwandte und echte Geheimtipps 💎. Grundlage sind die Nutzerempfehlungen und Albumwertungen von [Metal Archives](https://www.metal-archives.com). Gespielt werden nur Titel, die KRAKE auf YouTube einer verifizierten MA-Diskografie zuordnen konnte.
+
+Nachfolger von KMR 1.5.0 (archiviert: Tag `v1.5.0-final` im alten Repo).
+
+## Aufbau
+
+```
+Browser (eine HTML-Datei, Alpine.js)          Docker-Container „krake“ (Bun)
+├─ DJ-Kern: Bewertung, Set-Planer, Lernen  ⇄  ├─ Metal Archives (höfliche Warteschlange, Cache)
+├─ Likes, Verlauf, Merkliste: IndexedDB       ├─ YouTube-Suche + YT-Music-Radio (youtubei.js)
+├─ YouTube-Player (Video optional)            ├─ music-map · Deezer (Bekanntheit)
+└─ Lyrics direkt von LRCLIB                   └─ SQLite-Cache für alle Hörer gemeinsam
+```
+
+Der Server kennt **keine Nutzer**. Alles Persönliche bleibt im Browser (Export/Import als JSON in den Einstellungen).
+
+## Starten
+
+```bash
+bun install
+bun run build          # dist/index.html (eine Datei, ~210 kB)
+bun run start          # http://localhost:3000
+```
+
+Docker:
+
+```bash
+docker compose up -d --build                               # lokal, Port 3000
+docker compose -f docker-compose.proxy.yml up -d --build   # hinter Caddy im Netz „webproxy“
+```
+
+Die gebaute `dist/index.html` funktioniert auch direkt geöffnet. Unter Einstellungen → Server-Adresse trägst du dann den KRAKE-Server ein.
+
+### Caddy (Vorschlag für später, nicht aktiv)
+
+```
+krake.baulehrer.de {
+    encode zstd gzip
+    reverse_proxy krake:3000
+}
+```
+
+## Umgebungsvariablen
+
+| Variable | Vorgabe | Bedeutung |
+|---|---|---|
+| `KRAKE_PORT` | `3000` | Port |
+| `KRAKE_DB_PATH` | `./data/krake-cache.sqlite` | gemeinsamer Cache |
+| `KRAKE_MA_ABSTAND_MS` | `2000` | Mindestabstand zwischen MA-Abrufen |
+| `KRAKE_AUFWAERMEN` | `1` | Aufwärm-Crawler in Leerlaufzeiten (`0` = aus) |
+| `KRAKE_MA_TRANSPORT` | `auto` | Abrufweg zu MA: `auto`, `curl`, `scrapling` oder `fetch` |
+| `KRAKE_MA_RESERVE_MIN` | `30` | so lange bleibt `auto` nach einer curl-Sperre bei Scrapling |
+| `KRAKE_SCRAPLING_URL` | `http://localhost:3100` | Adresse des Scrapling-Dienstes |
+| `KRAKE_USER_AGENT` | Chrome-UA | User-Agent für MA |
+
+### Zugang zu Metal Archives
+
+MA sitzt hinter Cloudflare, und Cloudflare unterscheidet Clients am TLS-/HTTP2-Fingerabdruck. Bun-fetch wird abgewiesen (403-Challenge). KRAKE nutzt deshalb das System-`curl` (im Image enthalten). Für den Fall, dass MA auch curl sperrt, gibt es einen optionalen Dienst mit Chrome-Fingerabdruck (Scrapling/curl_cffi, ~700 MB).
+
+Im Standardmodus `auto` schaltet KRAKE bei einer curl-Sperre selbst auf Scrapling um, bleibt dort `KRAKE_MA_RESERVE_MIN` Minuten und probiert dann wieder curl. Läuft der Dienst nicht, bleibt alles wie bei reinem curl. Welcher Weg gerade aktiv ist, zeigt `/api/status`.
+
+```bash
+docker compose --profile scrapling up -d --build   # curl + automatische Reserve
+```
+
+Getestet am 04.12.2026: curl und Chrome-Fingerabdruck erreichen MA vom Rechner und von der Server-IP (HTTP 200).
+
+## Entwickeln & prüfen
+
+```bash
+bun run test        # Parser, Stil-Tore, YouTube-Bewertung, DJ-Regeln
+bun run typecheck
+bun run pruefstand -- --start "Dio" --titel 50 --server http://localhost:3000
+bun run pruefstand -- --genre doom --titel 40 --entdecker 0.7 --md
+bun run v1-import   # öffentliche Daten aus dem KMR-1-Cache übernehmen
+```
+
+Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die Titelfolge mit Kennzahlen aus: Stil-Fit, verschiedene Bands, Geheimtipp-Quote, Startband-Anteil und Länder.
+
+## Bedienung
+
+| Taste | Wirkung |
+|---|---|
+| Leertaste | Play/Pause |
+| `N` / → | nächster Titel |
+| `L` | Like (Song merken, Band öfter) |
+| `D` | Dislike-Menü (Song · Band seltener · Band nie) |
+| `V` | Video an/aus |
+| `/` | Suche |
+| `1`–`5` | Vinyl · Liste · Lyrics · Archiv · Entdeckungen |
+
+## Datenquellen
+
+Metal Archives (Bands, Empfehlungen, Diskografien, Wertungen) · YouTube · music-map.com · Deezer API · LRCLIB (Songtexte).

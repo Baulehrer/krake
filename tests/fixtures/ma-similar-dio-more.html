@@ -1,0 +1,1065 @@
+<script type="a506291d56964c4b58d080eb-text/javascript" src="https://www.metal-archives.com/js/jquery/jquery.dataTables.min.js"></script>
+<script type="a506291d56964c4b58d080eb-text/javascript">
+
+// Prepare band recommendation dialog
+$(document).ready(function() {
+	$(".no-js").removeClass("no-js");
+	$('#similarBandSelection').dialog({ autoOpen: false, width: 600, height: 500, modal: true, overlay: { opacity: 0.5, background: 'white'} });
+	$('#bandSearch').ajaxForm({ target: '#bandSearchResults', beforeSubmit: toggleLoading, success: toggleLoading});
+});
+
+</script>
+
+<div id="band_simartists">
+	<div class="tool_strip top right writeAction">
+			</div>
+</div>
+
+<div class="ui-tabs-panel-content block_spacer_top_36">
+	<table id="artist_list" class="display" cellpadding="0" cellspacing="0">
+		<thead>
+			<tr>
+								<th>Name</th>
+				<th width="82">Country</th>
+				<th>Genre</th>
+				<th>Score</th>
+			</tr>
+		</thead>
+		<tbody>
+		    		    	<tr id="recRow_99">
+		    							<td><a href="https://www.metal-archives.com/bands/Black_Sabbath/99">Black Sabbath</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_99">407 </span></td>
+				</tr>
+					    	<tr id="recRow_25">
+		    							<td><a href="https://www.metal-archives.com/bands/Iron_Maiden/25">Iron Maiden</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal, NWOBHM</td>
+					<td><span id="score_25">326 </span></td>
+				</tr>
+					    	<tr id="recRow_108">
+		    							<td><a href="https://www.metal-archives.com/bands/Rainbow/108">Rainbow</a></td>
+					<td>United States</td>
+					<td>Hard Rock/Heavy Metal</td>
+					<td><span id="score_108">302 </span></td>
+				</tr>
+					    	<tr id="recRow_99536">
+		    							<td><a href="https://www.metal-archives.com/bands/Heaven_%26_Hell/99536">Heaven & Hell</a></td>
+					<td>International</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_99536">279 </span></td>
+				</tr>
+					    	<tr id="recRow_97">
+		    							<td><a href="https://www.metal-archives.com/bands/Judas_Priest/97">Judas Priest</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_97">205 </span></td>
+				</tr>
+					    	<tr id="recRow_1178">
+		    							<td><a href="https://www.metal-archives.com/bands/Deep_Purple/1178">Deep Purple</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_1178">160 </span></td>
+				</tr>
+					    	<tr id="recRow_195">
+		    							<td><a href="https://www.metal-archives.com/bands/Ozzy_Osbourne/195">Ozzy Osbourne</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_195">139 </span></td>
+				</tr>
+					    	<tr id="recRow_626">
+		    							<td><a href="https://www.metal-archives.com/bands/Saxon/626">Saxon</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_626">116 </span></td>
+				</tr>
+					    	<tr id="recRow_15424">
+		    							<td><a href="https://www.metal-archives.com/bands/Scorpions/15424">Scorpions</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_15424">112 </span></td>
+				</tr>
+					    	<tr id="recRow_198">
+		    							<td><a href="https://www.metal-archives.com/bands/Accept/198">Accept</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_198">107 </span></td>
+				</tr>
+					    	<tr id="recRow_83">
+		    							<td><a href="https://www.metal-archives.com/bands/Manowar/83">Manowar</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_83">76 </span></td>
+				</tr>
+					    	<tr id="recRow_295">
+		    							<td><a href="https://www.metal-archives.com/bands/Bruce_Dickinson/295">Bruce Dickinson</a></td>
+					<td>United Kingdom</td>
+					<td>Hard Rock (early); Heavy Metal (later)</td>
+					<td><span id="score_295">69 </span></td>
+				</tr>
+					    	<tr id="recRow_3100">
+		    							<td><a href="https://www.metal-archives.com/bands/Jorn/3100">Jorn</a></td>
+					<td>Norway</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3100">66 </span></td>
+				</tr>
+					    	<tr id="recRow_4220">
+		    							<td><a href="https://www.metal-archives.com/bands/Doro/4220">Doro</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_4220">66 </span></td>
+				</tr>
+					    	<tr id="recRow_43588">
+		    							<td><a href="https://www.metal-archives.com/bands/Hear_%27n_Aid/43588">Hear 'n Aid</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_43588">63 </span></td>
+				</tr>
+					    	<tr id="recRow_14537">
+		    							<td><a href="https://www.metal-archives.com/bands/Astral_Doors/14537">Astral Doors</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_14537">62 </span></td>
+				</tr>
+					    	<tr id="recRow_3540317566">
+		    							<td><a href="https://www.metal-archives.com/bands/Visigoth/3540317566">Visigoth</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540317566">53 </span></td>
+				</tr>
+					    	<tr id="recRow_548">
+		    							<td><a href="https://www.metal-archives.com/bands/Jag_Panzer/548">Jag Panzer</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_548">45 </span></td>
+				</tr>
+					    	<tr id="recRow_1746">
+		    							<td><a href="https://www.metal-archives.com/bands/Axel_Rudi_Pell/1746">Axel Rudi Pell</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power Metal, Hard Rock</td>
+					<td><span id="score_1746">43 </span></td>
+				</tr>
+					    	<tr id="recRow_60012">
+		    							<td><a href="https://www.metal-archives.com/bands/Tony_Martin/60012">Tony Martin</a></td>
+					<td>United Kingdom</td>
+					<td>Hard Rock (early); Heavy Metal (later)</td>
+					<td><span id="score_60012">39 </span></td>
+				</tr>
+					    	<tr id="recRow_159">
+		    							<td><a href="https://www.metal-archives.com/bands/Helloween/159">Helloween</a></td>
+					<td>Germany</td>
+					<td>Power/Speed Metal</td>
+					<td><span id="score_159">38 </span></td>
+				</tr>
+					    	<tr id="recRow_544">
+		    							<td><a href="https://www.metal-archives.com/bands/W.A.S.P./544">W.A.S.P.</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_544">38 </span></td>
+				</tr>
+					    	<tr id="recRow_371">
+		    							<td><a href="https://www.metal-archives.com/bands/Metal_Church/371">Metal Church</a></td>
+					<td>United States</td>
+					<td>Heavy/Power/Thrash Metal</td>
+					<td><span id="score_371">34 </span></td>
+				</tr>
+					    	<tr id="recRow_4157">
+		    							<td><a href="https://www.metal-archives.com/bands/Chastain/4157">Chastain</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal (early, later); Heavy/Groove Metal (mid)</td>
+					<td><span id="score_4157">33 </span></td>
+				</tr>
+					    	<tr id="recRow_98">
+		    							<td><a href="https://www.metal-archives.com/bands/Halford/98">Halford</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_98">33 </span></td>
+				</tr>
+					    	<tr id="recRow_537">
+		    							<td><a href="https://www.metal-archives.com/bands/Angel_Witch/537">Angel Witch</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_537">31 </span></td>
+				</tr>
+					    	<tr id="recRow_4975">
+		    							<td><a href="https://www.metal-archives.com/bands/Twisted_Sister/4975">Twisted Sister</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_4975">30 </span></td>
+				</tr>
+					    	<tr id="recRow_193">
+		    							<td><a href="https://www.metal-archives.com/bands/Savatage/193">Savatage</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal, Progressive Metal/Rock</td>
+					<td><span id="score_193">30 </span></td>
+				</tr>
+					    	<tr id="recRow_342">
+		    							<td><a href="https://www.metal-archives.com/bands/U.D.O./342">U.D.O.</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_342">30 </span></td>
+				</tr>
+					    	<tr id="recRow_943">
+		    							<td><a href="https://www.metal-archives.com/bands/Loudness/943">Loudness</a></td>
+					<td>Japan</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_943">27 </span></td>
+				</tr>
+					    	<tr id="recRow_3540355146">
+		    							<td><a href="https://www.metal-archives.com/bands/Civil_War/3540355146">Civil War</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540355146">27 </span></td>
+				</tr>
+					    	<tr id="recRow_1633">
+		    							<td><a href="https://www.metal-archives.com/bands/Tytan/1633">Tytan</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_1633">27 </span></td>
+				</tr>
+					    	<tr id="recRow_84">
+		    							<td><a href="https://www.metal-archives.com/bands/Yngwie_Malmsteen/84">Yngwie Malmsteen</a></td>
+					<td>Sweden</td>
+					<td>Neoclassical Power Metal/Shred</td>
+					<td><span id="score_84">26 </span></td>
+				</tr>
+					    	<tr id="recRow_255">
+		    							<td><a href="https://www.metal-archives.com/bands/King_Diamond/255">King Diamond</a></td>
+					<td>Denmark</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_255">26 </span></td>
+				</tr>
+					    	<tr id="recRow_3540394822">
+		    							<td><a href="https://www.metal-archives.com/bands/Starlight_Ritual/3540394822">Starlight Ritual</a></td>
+					<td>Canada</td>
+					<td>Heavy/Doom Metal (early); Heavy Metal/Hard Rock (later)</td>
+					<td><span id="score_3540394822">26 </span></td>
+				</tr>
+					    	<tr id="recRow_182">
+		    							<td><a href="https://www.metal-archives.com/bands/Mercyful_Fate/182">Mercyful Fate</a></td>
+					<td>Denmark</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_182">25 </span></td>
+				</tr>
+					    	<tr id="recRow_340">
+		    							<td><a href="https://www.metal-archives.com/bands/Queensr%C3%BFche/340">Queensrÿche</a></td>
+					<td>United States</td>
+					<td>Progressive Heavy/Power Metal (early/later); Hard Rock (mid)</td>
+					<td><span id="score_340">25 </span></td>
+				</tr>
+					    	<tr id="recRow_1499">
+		    							<td><a href="https://www.metal-archives.com/bands/Thin_Lizzy/1499">Thin Lizzy</a></td>
+					<td>Ireland</td>
+					<td>Hard Rock/Heavy Metal</td>
+					<td><span id="score_1499">24 </span></td>
+				</tr>
+					    	<tr id="recRow_1214">
+		    							<td><a href="https://www.metal-archives.com/bands/Fifth_Angel/1214">Fifth Angel</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal/Hard Rock</td>
+					<td><span id="score_1214">24 </span></td>
+				</tr>
+					    	<tr id="recRow_3540406638">
+		    							<td><a href="https://www.metal-archives.com/bands/Last_in_Line/3540406638">Last in Line</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540406638">24 </span></td>
+				</tr>
+					    	<tr id="recRow_3540416533">
+		    							<td><a href="https://www.metal-archives.com/bands/Sumerlands/3540416533">Sumerlands</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540416533">24 </span></td>
+				</tr>
+					    	<tr id="recRow_542">
+		    							<td><a href="https://www.metal-archives.com/bands/Anvil/542">Anvil</a></td>
+					<td>Canada</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_542">24 </span></td>
+				</tr>
+					    	<tr id="recRow_1191">
+		    							<td><a href="https://www.metal-archives.com/bands/Riot_V/1191">Riot V</a></td>
+					<td>United States</td>
+					<td>Heavy/Power/Speed Metal</td>
+					<td><span id="score_1191">24 </span></td>
+				</tr>
+					    	<tr id="recRow_280">
+		    							<td><a href="https://www.metal-archives.com/bands/Armored_Saint/280">Armored Saint</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_280">23 </span></td>
+				</tr>
+					    	<tr id="recRow_16095">
+		    							<td><a href="https://www.metal-archives.com/bands/Dokken/16095">Dokken</a></td>
+					<td>United States</td>
+					<td>Heavy Metal, Hard Rock</td>
+					<td><span id="score_16095">23 </span></td>
+				</tr>
+					    	<tr id="recRow_1510">
+		    							<td><a href="https://www.metal-archives.com/bands/Masterplan/1510">Masterplan</a></td>
+					<td>Germany</td>
+					<td>Power Metal</td>
+					<td><span id="score_1510">22 </span></td>
+				</tr>
+					    	<tr id="recRow_1931">
+		    							<td><a href="https://www.metal-archives.com/bands/Rata_Blanca/1931">Rata Blanca</a></td>
+					<td>Argentina</td>
+					<td>Heavy/Power Metal, Hard Rock</td>
+					<td><span id="score_1931">22 </span></td>
+				</tr>
+					    	<tr id="recRow_47043">
+		    							<td><a href="https://www.metal-archives.com/bands/Allen_-_Lande/47043">Allen - Lande</a></td>
+					<td>International</td>
+					<td>Melodic Heavy Metal/Hard Rock</td>
+					<td><span id="score_47043">21 </span></td>
+				</tr>
+					    	<tr id="recRow_1206">
+		    							<td><a href="https://www.metal-archives.com/bands/Rush/1206">Rush</a></td>
+					<td>Canada</td>
+					<td>Progressive Rock</td>
+					<td><span id="score_1206">20 </span></td>
+				</tr>
+					    	<tr id="recRow_686">
+		    							<td><a href="https://www.metal-archives.com/bands/Warlock/686">Warlock</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_686">20 </span></td>
+				</tr>
+					    	<tr id="recRow_3540325827">
+		    							<td><a href="https://www.metal-archives.com/bands/Battle_Beast/3540325827">Battle Beast</a></td>
+					<td>Finland</td>
+					<td>Heavy/Power Metal, Hard Rock</td>
+					<td><span id="score_3540325827">19 </span></td>
+				</tr>
+					    	<tr id="recRow_2727">
+		    							<td><a href="https://www.metal-archives.com/bands/Nightmare/2727">Nightmare</a></td>
+					<td>France</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_2727">19 </span></td>
+				</tr>
+					    	<tr id="recRow_952">
+		    							<td><a href="https://www.metal-archives.com/bands/Grim_Reaper/952">Grim Reaper</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_952">19 </span></td>
+				</tr>
+					    	<tr id="recRow_105">
+		    							<td><a href="https://www.metal-archives.com/bands/Virgin_Steele/105">Virgin Steele</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock (early); Heavy/Power Metal (later)</td>
+					<td><span id="score_105">19 </span></td>
+				</tr>
+					    	<tr id="recRow_3540352593">
+		    							<td><a href="https://www.metal-archives.com/bands/Sacred_Guardian/3540352593">Sacred Guardian</a></td>
+					<td>Puerto Rico</td>
+					<td>Power/Heavy Metal</td>
+					<td><span id="score_3540352593">19 </span></td>
+				</tr>
+					    	<tr id="recRow_3540495587">
+		    							<td><a href="https://www.metal-archives.com/bands/KK%27s_Priest/3540495587">KK's Priest</a></td>
+					<td>International</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540495587">18 </span></td>
+				</tr>
+					    	<tr id="recRow_1231">
+		    							<td><a href="https://www.metal-archives.com/bands/Shok_Paris/1231">Shok Paris</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_1231">18 </span></td>
+				</tr>
+					    	<tr id="recRow_3540365428">
+		    							<td><a href="https://www.metal-archives.com/bands/Tank/3540365428">Tank</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540365428">18 </span></td>
+				</tr>
+					    	<tr id="recRow_4339">
+		    							<td><a href="https://www.metal-archives.com/bands/Tarot/4339">Tarot</a></td>
+					<td>Finland</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_4339">18 </span></td>
+				</tr>
+					    	<tr id="recRow_2724">
+		    							<td><a href="https://www.metal-archives.com/bands/Helker/2724">Helker</a></td>
+					<td>Argentina</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_2724">17 </span></td>
+				</tr>
+					    	<tr id="recRow_3540466411">
+		    							<td><a href="https://www.metal-archives.com/bands/Blood_Star/3540466411">Blood Star</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540466411">17 </span></td>
+				</tr>
+					    	<tr id="recRow_14020">
+		    							<td><a href="https://www.metal-archives.com/bands/Jack_Starr%27s_Burning_Starr/14020">Jack Starr's Burning Starr</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_14020">17 </span></td>
+				</tr>
+					    	<tr id="recRow_1197">
+		    							<td><a href="https://www.metal-archives.com/bands/Pretty_Maids/1197">Pretty Maids</a></td>
+					<td>Denmark</td>
+					<td>Melodic Heavy Metal</td>
+					<td><span id="score_1197">17 </span></td>
+				</tr>
+					    	<tr id="recRow_652">
+		    							<td><a href="https://www.metal-archives.com/bands/Bar%C3%B3n_Rojo/652">Barón Rojo</a></td>
+					<td>Spain</td>
+					<td>Heavy Metal, Hard Rock</td>
+					<td><span id="score_652">17 </span></td>
+				</tr>
+					    	<tr id="recRow_93943">
+		    							<td><a href="https://www.metal-archives.com/bands/Krokus/93943">Krokus</a></td>
+					<td>Switzerland</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_93943">16 </span></td>
+				</tr>
+					    	<tr id="recRow_3540404019">
+		    							<td><a href="https://www.metal-archives.com/bands/Diviner/3540404019">Diviner</a></td>
+					<td>Greece</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540404019">16 </span></td>
+				</tr>
+					    	<tr id="recRow_256">
+		    							<td><a href="https://www.metal-archives.com/bands/Solitude_Aeturnus/256">Solitude Aeturnus</a></td>
+					<td>United States</td>
+					<td>Epic Doom Metal</td>
+					<td><span id="score_256">16 </span></td>
+				</tr>
+					    	<tr id="recRow_1800">
+		    							<td><a href="https://www.metal-archives.com/bands/Hawk/1800">Hawk</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_1800">16 </span></td>
+				</tr>
+					    	<tr id="recRow_203">
+		    							<td><a href="https://www.metal-archives.com/bands/Mot%C3%B6rhead/203">Motörhead</a></td>
+					<td>United Kingdom</td>
+					<td>Speed Metal, Heavy Metal/Hard Rock</td>
+					<td><span id="score_203">15 </span></td>
+				</tr>
+					    	<tr id="recRow_201">
+		    							<td><a href="https://www.metal-archives.com/bands/HammerFall/201">HammerFall</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_201">15 </span></td>
+				</tr>
+					    	<tr id="recRow_142">
+		    							<td><a href="https://www.metal-archives.com/bands/Helstar/142">Helstar</a></td>
+					<td>United States</td>
+					<td>Heavy/Power/Speed Metal</td>
+					<td><span id="score_142">15 </span></td>
+				</tr>
+					    	<tr id="recRow_306">
+		    							<td><a href="https://www.metal-archives.com/bands/Running_Wild/306">Running Wild</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power/Speed Metal</td>
+					<td><span id="score_306">15 </span></td>
+				</tr>
+					    	<tr id="recRow_381">
+		    							<td><a href="https://www.metal-archives.com/bands/Crimson_Glory/381">Crimson Glory</a></td>
+					<td>United States</td>
+					<td>Progressive Heavy/Power Metal</td>
+					<td><span id="score_381">15 </span></td>
+				</tr>
+					    	<tr id="recRow_1709">
+		    							<td><a href="https://www.metal-archives.com/bands/Quiet_Riot/1709">Quiet Riot</a></td>
+					<td>United States</td>
+					<td>Hard Rock, Heavy Metal</td>
+					<td><span id="score_1709">14 </span></td>
+				</tr>
+					    	<tr id="recRow_1657">
+		    							<td><a href="https://www.metal-archives.com/bands/Skid_Row/1657">Skid Row</a></td>
+					<td>United States</td>
+					<td>Heavy Metal, Hard Rock</td>
+					<td><span id="score_1657">14 </span></td>
+				</tr>
+					    	<tr id="recRow_5906">
+		    							<td><a href="https://www.metal-archives.com/bands/Sorcerer/5906">Sorcerer</a></td>
+					<td>Sweden</td>
+					<td>Epic Doom Metal</td>
+					<td><span id="score_5906">14 </span></td>
+				</tr>
+					    	<tr id="recRow_801">
+		    							<td><a href="https://www.metal-archives.com/bands/Tygers_of_Pan_Tang/801">Tygers of Pan Tang</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM/Heavy Metal (early); Hard Rock/AOR (mid); Heavy Metal (later)</td>
+					<td><span id="score_801">14 </span></td>
+				</tr>
+					    	<tr id="recRow_1172">
+		    							<td><a href="https://www.metal-archives.com/bands/Hexx/1172">Hexx</a></td>
+					<td>United States</td>
+					<td>Power/Thrash Metal (early/later); Death Metal (mid)</td>
+					<td><span id="score_1172">13 </span></td>
+				</tr>
+					    	<tr id="recRow_3540276808">
+		    							<td><a href="https://www.metal-archives.com/bands/High_Spirits/3540276808">High Spirits</a></td>
+					<td>United States</td>
+					<td>Hard Rock/Heavy Metal</td>
+					<td><span id="score_3540276808">13 </span></td>
+				</tr>
+					    	<tr id="recRow_2786">
+		    							<td><a href="https://www.metal-archives.com/bands/Leather/2786">Leather</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_2786">13 </span></td>
+				</tr>
+					    	<tr id="recRow_3540380932">
+		    							<td><a href="https://www.metal-archives.com/bands/Lords_of_Black/3540380932">Lords of Black</a></td>
+					<td>Spain</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540380932">13 </span></td>
+				</tr>
+					    	<tr id="recRow_2025">
+		    							<td><a href="https://www.metal-archives.com/bands/Firewind/2025">Firewind</a></td>
+					<td>Greece</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_2025">12 </span></td>
+				</tr>
+					    	<tr id="recRow_3540446469">
+		    							<td><a href="https://www.metal-archives.com/bands/Greyhawk/3540446469">Greyhawk</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540446469">12 </span></td>
+				</tr>
+					    	<tr id="recRow_3540444464">
+		    							<td><a href="https://www.metal-archives.com/bands/Dream_Child/3540444464">Dream Child</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540444464">12 </span></td>
+				</tr>
+					    	<tr id="recRow_3540427236">
+		    							<td><a href="https://www.metal-archives.com/bands/Ironflame/3540427236">Ironflame</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540427236">12 </span></td>
+				</tr>
+					    	<tr id="recRow_1692">
+		    							<td><a href="https://www.metal-archives.com/bands/Zed_Yago/1692">Zed Yago</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_1692">12 </span></td>
+				</tr>
+					    	<tr id="recRow_81386">
+		    							<td><a href="https://www.metal-archives.com/bands/Voltax/81386">Voltax</a></td>
+					<td>Mexico</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_81386">12 </span></td>
+				</tr>
+					    	<tr id="recRow_16713">
+		    							<td><a href="https://www.metal-archives.com/bands/Def_Leppard/16713">Def Leppard</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM/Heavy Metal (early); Hard Rock, Pop Rock (later)</td>
+					<td><span id="score_16713">11 </span></td>
+				</tr>
+					    	<tr id="recRow_393">
+		    							<td><a href="https://www.metal-archives.com/bands/Trouble/393">Trouble</a></td>
+					<td>United States</td>
+					<td>Doom Metal (early); Psychedelic Doom/Stoner Metal (later)</td>
+					<td><span id="score_393">11 </span></td>
+				</tr>
+					    	<tr id="recRow_53941">
+		    							<td><a href="https://www.metal-archives.com/bands/Enforcer/53941">Enforcer</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Speed Metal</td>
+					<td><span id="score_53941">11 </span></td>
+				</tr>
+					    	<tr id="recRow_259">
+		    							<td><a href="https://www.metal-archives.com/bands/Thor/259">Thor</a></td>
+					<td>Canada</td>
+					<td>Heavy/Power Metal, Hard Rock</td>
+					<td><span id="score_259">11 </span></td>
+				</tr>
+					    	<tr id="recRow_3582">
+		    							<td><a href="https://www.metal-archives.com/bands/Sweet_Savage/3582">Sweet Savage</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal, NWOBHM</td>
+					<td><span id="score_3582">11 </span></td>
+				</tr>
+					    	<tr id="recRow_3118">
+		    							<td><a href="https://www.metal-archives.com/bands/TNT/3118">TNT</a></td>
+					<td>Norway</td>
+					<td>Heavy Metal/Hard Rock, Glam Metal/AOR</td>
+					<td><span id="score_3118">11 </span></td>
+				</tr>
+					    	<tr id="recRow_1151">
+		    							<td><a href="https://www.metal-archives.com/bands/Hellion/1151">Hellion</a></td>
+					<td>United States</td>
+					<td>Heavy/Speed Metal</td>
+					<td><span id="score_1151">10 </span></td>
+				</tr>
+					    	<tr id="recRow_56187">
+		    							<td><a href="https://www.metal-archives.com/bands/Benedictum/56187">Benedictum</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_56187">9 </span></td>
+				</tr>
+					    	<tr id="recRow_3540272439">
+		    							<td><a href="https://www.metal-archives.com/bands/Sinister_Realm/3540272439">Sinister Realm</a></td>
+					<td>United States</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_3540272439">9 </span></td>
+				</tr>
+					    	<tr id="recRow_1162">
+		    							<td><a href="https://www.metal-archives.com/bands/Dream_Evil/1162">Dream Evil</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_1162">9 </span></td>
+				</tr>
+					    	<tr id="recRow_495">
+		    							<td><a href="https://www.metal-archives.com/bands/Twisted_Tower_Dire/495">Twisted Tower Dire</a></td>
+					<td>United States</td>
+					<td>Power Metal</td>
+					<td><span id="score_495">9 </span></td>
+				</tr>
+					    	<tr id="recRow_3540294870">
+		    							<td><a href="https://www.metal-archives.com/bands/Holy_Grail/3540294870">Holy Grail</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540294870">9 </span></td>
+				</tr>
+					    	<tr id="recRow_3540431589">
+		    							<td><a href="https://www.metal-archives.com/bands/Lavaborne/3540431589">Lavaborne</a></td>
+					<td>United States</td>
+					<td>Power/Doom Metal</td>
+					<td><span id="score_3540431589">9 </span></td>
+				</tr>
+					    	<tr id="recRow_1029">
+		    							<td><a href="https://www.metal-archives.com/bands/Primal_Fear/1029">Primal Fear</a></td>
+					<td>Germany</td>
+					<td>Speed/Power Metal</td>
+					<td><span id="score_1029">9 </span></td>
+				</tr>
+					    	<tr id="recRow_111438">
+		    							<td><a href="https://www.metal-archives.com/bands/Elektradrive/111438">Elektradrive</a></td>
+					<td>Italy</td>
+					<td>Epic Heavy Metal/Hard Rock (early); Hard Rock/AOR (later)</td>
+					<td><span id="score_111438">9 </span></td>
+				</tr>
+					    	<tr id="recRow_3540352760">
+		    							<td><a href="https://www.metal-archives.com/bands/Gaelbah/3540352760">Gaelbah</a></td>
+					<td>Spain</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540352760">9 </span></td>
+				</tr>
+					    	<tr id="recRow_119479">
+		    							<td><a href="https://www.metal-archives.com/bands/Murdock/119479">Murdock</a></td>
+					<td>Austria</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_119479">9 </span></td>
+				</tr>
+					    	<tr id="recRow_1820">
+		    							<td><a href="https://www.metal-archives.com/bands/Black_Fate/1820">Black Fate</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_1820">8 </span></td>
+				</tr>
+					    	<tr id="recRow_3540396305">
+		    							<td><a href="https://www.metal-archives.com/bands/Michael_Schenker%27s_Temple_of_Rock/3540396305">Michael Schenker's Temple of Rock</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540396305">8 </span></td>
+				</tr>
+					    	<tr id="recRow_1879">
+		    							<td><a href="https://www.metal-archives.com/bands/Bloodgood/1879">Bloodgood</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_1879">8 </span></td>
+				</tr>
+					    	<tr id="recRow_3540318044">
+		    							<td><a href="https://www.metal-archives.com/bands/Katana/3540318044">Katana</a></td>
+					<td>Sweden</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540318044">8 </span></td>
+				</tr>
+					    	<tr id="recRow_3540401278">
+		    							<td><a href="https://www.metal-archives.com/bands/Metal_Allegiance/3540401278">Metal Allegiance</a></td>
+					<td>United States</td>
+					<td>Thrash/Groove Metal</td>
+					<td><span id="score_3540401278">8 </span></td>
+				</tr>
+					    	<tr id="recRow_1129">
+		    							<td><a href="https://www.metal-archives.com/bands/Raven/1129">Raven</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM/Heavy Metal, Speed Metal</td>
+					<td><span id="score_1129">8 </span></td>
+				</tr>
+					    	<tr id="recRow_5965">
+		    							<td><a href="https://www.metal-archives.com/bands/WWIII/5965">WWIII</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_5965">7 </span></td>
+				</tr>
+					    	<tr id="recRow_87303">
+		    							<td><a href="https://www.metal-archives.com/bands/Metal_Law/87303">Metal Law</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_87303">7 </span></td>
+				</tr>
+					    	<tr id="recRow_51294">
+		    							<td><a href="https://www.metal-archives.com/bands/Insane/51294">Insane</a></td>
+					<td>Canada</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_51294">7 </span></td>
+				</tr>
+					    	<tr id="recRow_3540378982">
+		    							<td><a href="https://www.metal-archives.com/bands/Leather_Heart/3540378982">Leather Heart</a></td>
+					<td>Spain</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540378982">7 </span></td>
+				</tr>
+					    	<tr id="recRow_28509">
+		    							<td><a href="https://www.metal-archives.com/bands/Bill_Ward/28509">Bill Ward</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal, Hard Rock</td>
+					<td><span id="score_28509">7 </span></td>
+				</tr>
+					    	<tr id="recRow_4915">
+		    							<td><a href="https://www.metal-archives.com/bands/Iommi/4915">Iommi</a></td>
+					<td>United Kingdom</td>
+					<td>Doom/Heavy Metal</td>
+					<td><span id="score_4915">7 </span></td>
+				</tr>
+					    	<tr id="recRow_3540449912">
+		    							<td><a href="https://www.metal-archives.com/bands/Warrior_Path/3540449912">Warrior Path</a></td>
+					<td>Greece</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540449912">7 </span></td>
+				</tr>
+					    	<tr id="recRow_7162">
+		    							<td><a href="https://www.metal-archives.com/bands/Grand_Magus/7162">Grand Magus</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_7162">6 </span></td>
+				</tr>
+					    	<tr id="recRow_1683">
+		    							<td><a href="https://www.metal-archives.com/bands/The_Rods/1683">The Rods</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_1683">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540438023">
+		    							<td><a href="https://www.metal-archives.com/bands/Michael_Schenker_Fest/3540438023">Michael Schenker Fest</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540438023">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540406416">
+		    							<td><a href="https://www.metal-archives.com/bands/Resurrection_Kings/3540406416">Resurrection Kings</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540406416">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540353921">
+		    							<td><a href="https://www.metal-archives.com/bands/Roadwolf/3540353921">Roadwolf</a></td>
+					<td>Austria</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540353921">6 </span></td>
+				</tr>
+					    	<tr id="recRow_2605">
+		    							<td><a href="https://www.metal-archives.com/bands/Lion%27s_Share/2605">Lion's Share</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_2605">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540388423">
+		    							<td><a href="https://www.metal-archives.com/bands/Book_of_Judas/3540388423">Book of Judas</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540388423">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540376877">
+		    							<td><a href="https://www.metal-archives.com/bands/Iron_Spell/3540376877">Iron Spell</a></td>
+					<td>Chile</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540376877">6 </span></td>
+				</tr>
+					    	<tr id="recRow_110229">
+		    							<td><a href="https://www.metal-archives.com/bands/Jutta_Weinhold/110229">Jutta Weinhold</a></td>
+					<td>Germany</td>
+					<td>Hard Rock, Blues (early); Heavy Metal (later)</td>
+					<td><span id="score_110229">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540272492">
+		    							<td><a href="https://www.metal-archives.com/bands/White_Wizzard/3540272492">White Wizzard</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540272492">6 </span></td>
+				</tr>
+					    	<tr id="recRow_3540319328">
+		    							<td><a href="https://www.metal-archives.com/bands/Neuronspoiler/3540319328">Neuronspoiler</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540319328">6 </span></td>
+				</tr>
+					    	<tr id="recRow_685">
+		    							<td><a href="https://www.metal-archives.com/bands/Blitzkrieg/685">Blitzkrieg</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal, NWOBHM</td>
+					<td><span id="score_685">6 </span></td>
+				</tr>
+					    	<tr id="recRow_27714">
+		    							<td><a href="https://www.metal-archives.com/bands/Skiltron/27714">Skiltron</a></td>
+					<td>Argentina</td>
+					<td>Celtic Folk/Power Metal</td>
+					<td><span id="score_27714">6 </span></td>
+				</tr>
+					    	<tr id="recRow_5849">
+		    							<td><a href="https://www.metal-archives.com/bands/Hell/5849">Hell</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_5849">5 </span></td>
+				</tr>
+					    	<tr id="recRow_19921">
+		    							<td><a href="https://www.metal-archives.com/bands/The_Ring/19921">The Ring</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_19921">5 </span></td>
+				</tr>
+					    	<tr id="recRow_7085">
+		    							<td><a href="https://www.metal-archives.com/bands/Commander/7085">Commander</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_7085">5 </span></td>
+				</tr>
+					    	<tr id="recRow_3540436855">
+		    							<td><a href="https://www.metal-archives.com/bands/Rave_in_Fire/3540436855">Rave in Fire</a></td>
+					<td>Spain</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540436855">5 </span></td>
+				</tr>
+					    	<tr id="recRow_81757">
+		    							<td><a href="https://www.metal-archives.com/bands/Stryper/81757">Stryper</a></td>
+					<td>United States</td>
+					<td>Heavy Metal, Hard Rock</td>
+					<td><span id="score_81757">5 </span></td>
+				</tr>
+					    	<tr id="recRow_3540503428">
+		    							<td><a href="https://www.metal-archives.com/bands/Wings_of_Steel/3540503428">Wings of Steel</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540503428">5 </span></td>
+				</tr>
+					    	<tr id="recRow_9938">
+		    							<td><a href="https://www.metal-archives.com/bands/CETI/9938">CETI</a></td>
+					<td>Poland</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_9938">5 </span></td>
+				</tr>
+					    	<tr id="recRow_21597">
+		    							<td><a href="https://www.metal-archives.com/bands/Ignitor/21597">Ignitor</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_21597">5 </span></td>
+				</tr>
+					    	<tr id="recRow_3469">
+		    							<td><a href="https://www.metal-archives.com/bands/Lions_Pride/3469">Lions Pride</a></td>
+					<td>Belgium</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3469">5 </span></td>
+				</tr>
+					    	<tr id="recRow_73228">
+		    							<td><a href="https://www.metal-archives.com/bands/RagenHeart/73228">RagenHeart</a></td>
+					<td>Greece</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_73228">5 </span></td>
+				</tr>
+					    	<tr id="recRow_1560">
+		    							<td><a href="https://www.metal-archives.com/bands/Banshee/1560">Banshee</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal/Hard Rock</td>
+					<td><span id="score_1560">4 </span></td>
+				</tr>
+					    	<tr id="recRow_3540362562">
+		    							<td><a href="https://www.metal-archives.com/bands/Eternal_Champion/3540362562">Eternal Champion</a></td>
+					<td>United States</td>
+					<td>Epic Heavy Metal</td>
+					<td><span id="score_3540362562">4 </span></td>
+				</tr>
+					    	<tr id="recRow_3540371224">
+		    							<td><a href="https://www.metal-archives.com/bands/The_Dagger/3540371224">The Dagger</a></td>
+					<td>Sweden</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540371224">4 </span></td>
+				</tr>
+					    	<tr id="recRow_540">
+		    							<td><a href="https://www.metal-archives.com/bands/Anthem/540">Anthem</a></td>
+					<td>Japan</td>
+					<td>Heavy Metal (early); Heavy/Power Metal (later)</td>
+					<td><span id="score_540">4 </span></td>
+				</tr>
+					    	<tr id="recRow_3540309157">
+		    							<td><a href="https://www.metal-archives.com/bands/Ghost/3540309157">Ghost</a></td>
+					<td>Sweden</td>
+					<td>Heavy Metal, Rock</td>
+					<td><span id="score_3540309157">4 </span></td>
+				</tr>
+					    	<tr id="recRow_80086">
+		    							<td><a href="https://www.metal-archives.com/bands/Triosphere/80086">Triosphere</a></td>
+					<td>Norway</td>
+					<td>Power/Progressive Metal</td>
+					<td><span id="score_80086">4 </span></td>
+				</tr>
+					    	<tr id="recRow_1330">
+		    							<td><a href="https://www.metal-archives.com/bands/Angus/1330">Angus</a></td>
+					<td>Netherlands</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_1330">4 </span></td>
+				</tr>
+					    	<tr id="recRow_4452">
+		    							<td><a href="https://www.metal-archives.com/bands/Narnia/4452">Narnia</a></td>
+					<td>Sweden</td>
+					<td>Neoclassical/Power Metal</td>
+					<td><span id="score_4452">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540374280">
+		    							<td><a href="https://www.metal-archives.com/bands/Crypt_Sermon/3540374280">Crypt Sermon</a></td>
+					<td>United States</td>
+					<td>Epic Doom Metal</td>
+					<td><span id="score_3540374280">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540480387">
+		    							<td><a href="https://www.metal-archives.com/bands/Durbin/3540480387">Durbin</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540480387">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540365280">
+		    							<td><a href="https://www.metal-archives.com/bands/Christopher_Lee/3540365280">Christopher Lee</a></td>
+					<td>United Kingdom</td>
+					<td>Symphonic Heavy/Power Metal, Symphonic Rock, Various</td>
+					<td><span id="score_3540365280">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540459448">
+		    							<td><a href="https://www.metal-archives.com/bands/Flamekeeper/3540459448">Flamekeeper</a></td>
+					<td>Sweden</td>
+					<td>Epic Heavy/Power/Black Metal</td>
+					<td><span id="score_3540459448">3 </span></td>
+				</tr>
+					    	<tr id="recRow_172">
+		    							<td><a href="https://www.metal-archives.com/bands/Symphony_X/172">Symphony X</a></td>
+					<td>United States</td>
+					<td>Progressive Power Metal</td>
+					<td><span id="score_172">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540427681">
+		    							<td><a href="https://www.metal-archives.com/bands/The_Ferrymen/3540427681">The Ferrymen</a></td>
+					<td>International</td>
+					<td>Power Metal</td>
+					<td><span id="score_3540427681">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3536">
+		    							<td><a href="https://www.metal-archives.com/bands/Turbo/3536">Turbo</a></td>
+					<td>Poland</td>
+					<td>Heavy/Thrash Metal</td>
+					<td><span id="score_3536">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540347644">
+		    							<td><a href="https://www.metal-archives.com/bands/Will_Wallner_-_Vivien_Vain/3540347644">Will Wallner / Vivien Vain</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540347644">3 </span></td>
+				</tr>
+					    	<tr id="recRow_2831">
+		    							<td><a href="https://www.metal-archives.com/bands/Zool/2831">Zool</a></td>
+					<td>Sweden</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_2831">3 </span></td>
+				</tr>
+					    	<tr id="recRow_638">
+		    							<td><a href="https://www.metal-archives.com/bands/Artch/638">Artch</a></td>
+					<td>Norway</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_638">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540579031">
+		    							<td><a href="https://www.metal-archives.com/bands/Axe_Dragger/3540579031">Axe Dragger</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540579031">3 </span></td>
+				</tr>
+					    	<tr id="recRow_1638">
+		    							<td><a href="https://www.metal-archives.com/bands/Brainfever/1638">Brainfever</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power/Speed Metal</td>
+					<td><span id="score_1638">3 </span></td>
+				</tr>
+					    	<tr id="recRow_2359">
+		    							<td><a href="https://www.metal-archives.com/bands/Cornerstone/2359">Cornerstone</a></td>
+					<td>Denmark</td>
+					<td>Melodic Heavy Metal/Hard Rock</td>
+					<td><span id="score_2359">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540527747">
+		    							<td><a href="https://www.metal-archives.com/bands/Diamonds_Hadder/3540527747">Diamonds Hadder</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540527747">3 </span></td>
+				</tr>
+					    	<tr id="recRow_734">
+		    							<td><a href="https://www.metal-archives.com/bands/DoomSword/734">DoomSword</a></td>
+					<td>Italy</td>
+					<td>Epic Heavy/Doom Metal</td>
+					<td><span id="score_734">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540439582">
+		    							<td><a href="https://www.metal-archives.com/bands/Emerald_Rage/3540439582">Emerald Rage</a></td>
+					<td>United States</td>
+					<td>Heavy/Power/Speed Metal</td>
+					<td><span id="score_3540439582">3 </span></td>
+				</tr>
+					    	<tr id="recRow_53512">
+		    							<td><a href="https://www.metal-archives.com/bands/Lion/53512">Lion</a></td>
+					<td>United States</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_53512">3 </span></td>
+				</tr>
+					    	<tr id="recRow_452">
+		    							<td><a href="https://www.metal-archives.com/bands/Omen/452">Omen</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_452">3 </span></td>
+				</tr>
+					    	<tr id="recRow_1113">
+		    							<td><a href="https://www.metal-archives.com/bands/Stormwitch/1113">Stormwitch</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_1113">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540282066">
+		    							<td><a href="https://www.metal-archives.com/bands/Thomsen/3540282066">Thomsen</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540282066">3 </span></td>
+				</tr>
+					    	<tr id="recRow_2550">
+		    							<td><a href="https://www.metal-archives.com/bands/Wolfsbane/2550">Wolfsbane</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_2550">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540555308">
+		    							<td><a href="https://www.metal-archives.com/bands/Johan_Langquist_-_The_Castle/3540555308">Johan Langquist - The Castle</a></td>
+					<td>Sweden</td>
+					<td>Doom/Heavy Metal/Hard Rock</td>
+					<td><span id="score_3540555308">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540582549">
+		    							<td><a href="https://www.metal-archives.com/bands/Lex_Legion/3540582549">Lex Legion</a></td>
+					<td>International</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540582549">3 </span></td>
+				</tr>
+					    	<tr id="recRow_3540400472">
+		    							<td><a href="https://www.metal-archives.com/bands/Vanadium/3540400472">Vanadium</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_3540400472">3 </span></td>
+				</tr>
+										<tr><td colspan="5" id="show_more">(<a href="https://www.metal-archives.com/bands/Dio/163#Similar_artists">show top 20 only</a>)</td></tr>
+					</tbody>
+	</table>
+	</div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6459c5979c64da6',t:'MTc5NjMzMjc3OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6459c5979c64da6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="a506291d56964c4b58d080eb-|49" defer></script>

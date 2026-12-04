@@ -1,0 +1,42 @@
+<!-- Liste: Warteschlange und Verlauf als Tabelle -->
+<div class="listen-ansicht" x-show="aktuell && ansicht === 'liste'">
+  <h3 class="abschnitt" x-text="t('warteschlange')"></h3>
+  <div class="titel-tabelle">
+    <template x-for="(e, i) in warteschlange" :key="e.id">
+      <div class="titel-zeile">
+        <img class="zeile-cover" :src="cover(e)" alt="" loading="lazy" />
+        <div class="zeile-haupt">
+          <span class="zeile-titel" x-text="e.titel.title"></span>
+          <button type="button" class="zeile-band" @click="oeffneArchiv(e.titel.maId)" x-text="e.titel.artist"></button>
+        </div>
+        <span class="zeile-album muted" x-text="e.titel.album + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></span>
+        <span class="zeile-land muted" x-text="e.country"></span>
+        <span class="zeile-stil"><span class="tag" x-text="stil(e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark" :title="t('geheimtipp')">💎</span></span>
+        <span class="zeile-aktionen">
+          <button type="button" class="icon-btn icon-btn-sm" @click="jetztSpielen(e.id)" :title="sprache === 'de' ? 'Jetzt spielen' : 'Play now'"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+          <button type="button" class="icon-btn icon-btn-sm" x-show="i > 0" @click="vorziehen(e.id)" :title="sprache === 'de' ? 'Vorziehen' : 'Move up'"><svg class="icon-sm"><use href="#i-up-arrow" /></svg></button>
+          <button type="button" class="icon-btn icon-btn-sm" @click="eintragDislike(e)" :title="t('nurSong')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+        </span>
+      </div>
+    </template>
+    <p class="muted small" x-show="!warteschlange.length" x-text="t('taucht')"></p>
+  </div>
+  <h3 class="abschnitt" x-text="t('verlauf')"></h3>
+  <div class="titel-tabelle">
+    <template x-for="e in verlauf" :key="e.id">
+      <div class="titel-zeile" :class="{ 'ist-aktuell': aktuell && e.id === aktuell.id }">
+        <img class="zeile-cover" :src="cover(e)" alt="" loading="lazy" />
+        <div class="zeile-haupt">
+          <span class="zeile-titel" x-text="e.titel.title"></span>
+          <button type="button" class="zeile-band" @click="oeffneArchiv(e.titel.maId)" x-text="e.titel.artist"></button>
+        </div>
+        <span class="zeile-album muted" x-text="e.titel.album + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></span>
+        <span class="zeile-land muted" x-text="e.country"></span>
+        <span class="zeile-stil"><span class="tag" x-text="stil(e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark">💎</span><span x-show="istGemerkt(e)" class="like-mark">👍</span></span>
+        <span class="zeile-aktionen">
+          <button type="button" class="icon-btn icon-btn-sm" @click="spieleTitel(e.titel)" :title="sprache === 'de' ? 'Nochmal spielen' : 'Play again'"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+        </span>
+      </div>
+    </template>
+  </div>
+</div>

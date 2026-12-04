@@ -1,0 +1,153 @@
+<script type="c16e8890fa26907166be233d-text/javascript" src="https://www.metal-archives.com/js/jquery/jquery.dataTables.min.js"></script>
+<script type="c16e8890fa26907166be233d-text/javascript">
+
+// Prepare band recommendation dialog
+$(document).ready(function() {
+	$(".no-js").removeClass("no-js");
+	$('#similarBandSelection').dialog({ autoOpen: false, width: 600, height: 500, modal: true, overlay: { opacity: 0.5, background: 'white'} });
+	$('#bandSearch').ajaxForm({ target: '#bandSearchResults', beforeSubmit: toggleLoading, success: toggleLoading});
+});
+
+</script>
+
+<div id="band_simartists">
+	<div class="tool_strip top right writeAction">
+			</div>
+</div>
+
+<div class="ui-tabs-panel-content block_spacer_top_36">
+	<table id="artist_list" class="display" cellpadding="0" cellspacing="0">
+		<thead>
+			<tr>
+								<th>Name</th>
+				<th width="82">Country</th>
+				<th>Genre</th>
+				<th>Score</th>
+			</tr>
+		</thead>
+		<tbody>
+		    		    	<tr id="recRow_99">
+		    							<td><a href="https://www.metal-archives.com/bands/Black_Sabbath/99">Black Sabbath</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_99">407 </span></td>
+				</tr>
+					    	<tr id="recRow_25">
+		    							<td><a href="https://www.metal-archives.com/bands/Iron_Maiden/25">Iron Maiden</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal, NWOBHM</td>
+					<td><span id="score_25">326 </span></td>
+				</tr>
+					    	<tr id="recRow_108">
+		    							<td><a href="https://www.metal-archives.com/bands/Rainbow/108">Rainbow</a></td>
+					<td>United States</td>
+					<td>Hard Rock/Heavy Metal</td>
+					<td><span id="score_108">302 </span></td>
+				</tr>
+					    	<tr id="recRow_99536">
+		    							<td><a href="https://www.metal-archives.com/bands/Heaven_%26_Hell/99536">Heaven & Hell</a></td>
+					<td>International</td>
+					<td>Heavy/Doom Metal</td>
+					<td><span id="score_99536">279 </span></td>
+				</tr>
+					    	<tr id="recRow_97">
+		    							<td><a href="https://www.metal-archives.com/bands/Judas_Priest/97">Judas Priest</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_97">205 </span></td>
+				</tr>
+					    	<tr id="recRow_1178">
+		    							<td><a href="https://www.metal-archives.com/bands/Deep_Purple/1178">Deep Purple</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_1178">160 </span></td>
+				</tr>
+					    	<tr id="recRow_195">
+		    							<td><a href="https://www.metal-archives.com/bands/Ozzy_Osbourne/195">Ozzy Osbourne</a></td>
+					<td>United Kingdom</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_195">139 </span></td>
+				</tr>
+					    	<tr id="recRow_626">
+		    							<td><a href="https://www.metal-archives.com/bands/Saxon/626">Saxon</a></td>
+					<td>United Kingdom</td>
+					<td>NWOBHM, Heavy Metal</td>
+					<td><span id="score_626">116 </span></td>
+				</tr>
+					    	<tr id="recRow_15424">
+		    							<td><a href="https://www.metal-archives.com/bands/Scorpions/15424">Scorpions</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_15424">112 </span></td>
+				</tr>
+					    	<tr id="recRow_198">
+		    							<td><a href="https://www.metal-archives.com/bands/Accept/198">Accept</a></td>
+					<td>Germany</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_198">107 </span></td>
+				</tr>
+					    	<tr id="recRow_83">
+		    							<td><a href="https://www.metal-archives.com/bands/Manowar/83">Manowar</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_83">76 </span></td>
+				</tr>
+					    	<tr id="recRow_295">
+		    							<td><a href="https://www.metal-archives.com/bands/Bruce_Dickinson/295">Bruce Dickinson</a></td>
+					<td>United Kingdom</td>
+					<td>Hard Rock (early); Heavy Metal (later)</td>
+					<td><span id="score_295">69 </span></td>
+				</tr>
+					    	<tr id="recRow_3100">
+		    							<td><a href="https://www.metal-archives.com/bands/Jorn/3100">Jorn</a></td>
+					<td>Norway</td>
+					<td>Heavy Metal/Hard Rock</td>
+					<td><span id="score_3100">66 </span></td>
+				</tr>
+					    	<tr id="recRow_4220">
+		    							<td><a href="https://www.metal-archives.com/bands/Doro/4220">Doro</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_4220">66 </span></td>
+				</tr>
+					    	<tr id="recRow_43588">
+		    							<td><a href="https://www.metal-archives.com/bands/Hear_%27n_Aid/43588">Hear 'n Aid</a></td>
+					<td>United States</td>
+					<td>Heavy Metal</td>
+					<td><span id="score_43588">63 </span></td>
+				</tr>
+					    	<tr id="recRow_14537">
+		    							<td><a href="https://www.metal-archives.com/bands/Astral_Doors/14537">Astral Doors</a></td>
+					<td>Sweden</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_14537">62 </span></td>
+				</tr>
+					    	<tr id="recRow_3540317566">
+		    							<td><a href="https://www.metal-archives.com/bands/Visigoth/3540317566">Visigoth</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_3540317566">53 </span></td>
+				</tr>
+					    	<tr id="recRow_548">
+		    							<td><a href="https://www.metal-archives.com/bands/Jag_Panzer/548">Jag Panzer</a></td>
+					<td>United States</td>
+					<td>Heavy/Power Metal</td>
+					<td><span id="score_548">45 </span></td>
+				</tr>
+					    	<tr id="recRow_1746">
+		    							<td><a href="https://www.metal-archives.com/bands/Axel_Rudi_Pell/1746">Axel Rudi Pell</a></td>
+					<td>Germany</td>
+					<td>Heavy/Power Metal, Hard Rock</td>
+					<td><span id="score_1746">43 </span></td>
+				</tr>
+					    	<tr id="recRow_60012">
+		    							<td><a href="https://www.metal-archives.com/bands/Tony_Martin/60012">Tony Martin</a></td>
+					<td>United Kingdom</td>
+					<td>Hard Rock (early); Heavy Metal (later)</td>
+					<td><span id="score_60012">39 </span></td>
+				</tr>
+										<tr><td colspan="5" id="show_more">(<a href="https://www.metal-archives.com/bands/Dio/163?showMoreSimilar=1#Similar_artists">see more</a>)</td></tr>
+					</tbody>
+	</table>
+	</div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6459c483d8292c9',t:'MTc5NjMzMjc3NQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6459c483d8292c9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="c16e8890fa26907166be233d-|49" defer></script>

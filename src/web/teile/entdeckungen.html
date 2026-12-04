@@ -1,0 +1,71 @@
+<!-- Entdeckungen: Merkliste, Geheimtipps, Band-Bewertungen -->
+<div class="entdeck-ansicht" x-show="ansicht === 'entdeckungen'">
+  <div class="segmented">
+    <button type="button" :aria-pressed="entdeckTab === 'merkliste'" @click="entdeckTab = 'merkliste'">👍 <span x-text="t('merkliste') + ' (' + merkliste.length + ')'"></span></button>
+    <button type="button" :aria-pressed="entdeckTab === 'geheim'" @click="entdeckTab = 'geheim'">💎 <span x-text="t('geheimtipps') + ' (' + geheimListe.length + ')'"></span></button>
+    <button type="button" :aria-pressed="entdeckTab === 'bands'" @click="entdeckTab = 'bands'">⚖ <span x-text="t('bewertungen')"></span></button>
+  </div>
+
+  <div x-show="entdeckTab === 'merkliste'">
+    <div class="knopf-reihe" x-show="merkliste.length">
+      <a class="btn btn-sm" :href="ytPlaylistUrl()" target="_blank" rel="noopener"><svg class="icon-sm"><use href="#i-external" /></svg> <span x-text="t('ytPlaylist')"></span></a>
+      <button type="button" class="btn btn-sm" @click="exportCsv()">CSV</button>
+    </div>
+    <p class="muted" x-show="!merkliste.length" x-text="t('leerMerkliste')"></p>
+    <div class="titel-tabelle">
+      <template x-for="m in merkliste" :key="m.titel.videoId">
+        <div class="titel-zeile">
+          <img class="zeile-cover" :src="m.titel.coverUrl ? bild(m.titel.coverUrl) : 'https://i.ytimg.com/vi/' + m.titel.videoId + '/mqdefault.jpg'" alt="" loading="lazy" />
+          <div class="zeile-haupt">
+            <span class="zeile-titel" x-text="m.titel.title"></span>
+            <button type="button" class="zeile-band" @click="oeffneArchiv(m.titel.maId)" x-text="m.titel.artist"></button>
+          </div>
+          <span class="zeile-album muted" x-text="m.titel.album + (m.titel.year ? ' (' + m.titel.year + ')' : '')"></span>
+          <span class="zeile-stil"><span x-show="m.geheimtipp" class="gem-mark">💎</span><span class="muted small" x-text="new Date(m.wann).toLocaleDateString(sprache)"></span></span>
+          <span class="zeile-aktionen">
+            <button type="button" class="icon-btn icon-btn-sm" @click="spieleTitel(m.titel)"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+            <button type="button" class="icon-btn icon-btn-sm" @click="merkEntfernen(m.titel.videoId)"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+          </span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div x-show="entdeckTab === 'geheim'">
+    <p class="muted" x-show="!geheimListe.length" x-text="t('leerGeheim')"></p>
+    <div class="gem-raster">
+      <template x-for="e in geheimListe" :key="e.id">
+        <div class="karte gem-karte">
+          <img :src="cover(e)" alt="" loading="lazy" />
+          <div>
+            <button type="button" class="zeile-band" @click="oeffneArchiv(e.titel.maId)"><b x-text="e.titel.artist"></b></button>
+            <p class="small muted" x-text="stil(e.genre) + ' · ' + e.country"></p>
+            <p class="small" x-text="e.titel.title + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></p>
+          </div>
+          <div class="knopf-reihe">
+            <button type="button" class="btn btn-sm" @click="spieleTitel(e.titel)"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+            <button type="button" class="btn btn-sm" @click="starteBand({ maId: e.titel.maId, name: e.titel.artist, genre: e.genre, country: e.country })">🤘</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div x-show="entdeckTab === 'bands'">
+    <p class="muted small" x-text="sprache === 'de' ? 'Regler nach rechts = öfter, nach links = seltener. Gesperrte Bands kommen nie.' : 'Slide right = more often, left = less. Blocked bands never play.'"></p>
+    <div class="band-bewertungen">
+      <template x-for="b in bandListe" :key="b.maId">
+        <div class="band-bewertung" :class="{ gesperrt: b.gesperrt }">
+          <button type="button" class="zeile-band" @click="oeffneArchiv(b.maId)" x-text="b.name"></button>
+          <span class="small muted" x-text="'👍 ' + b.likes + ' · 👎 ' + b.dislikes"></span>
+          <template x-if="!b.gesperrt">
+            <input type="range" class="range" min="0.1" max="3" step="0.05" :value="b.faktor" @change="bandFaktor(b.maId, $event.target.value)" :aria-label="b.name" />
+          </template>
+          <template x-if="b.gesperrt">
+            <button type="button" class="btn btn-sm" @click="entsperren(b.maId)">🚫 <span x-text="t('entsperren')"></span></button>
+          </template>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>

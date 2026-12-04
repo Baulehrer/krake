@@ -1,0 +1,44 @@
+<!-- Transportleiste: immer sichtbar, sobald etwas läuft -->
+<footer class="transport" x-show="aktuell || gespeicherterSender">
+  <div class="fortschritt" @click="springeProzent($event)" role="slider" :aria-valuenow="Math.round(zeit)" :aria-valuemax="Math.round(dauer)" aria-label="Position">
+    <span class="fortschritt-balken" :style="{ width: fortschritt() + '%' }"></span>
+  </div>
+  <div class="transport-innen">
+    <button type="button" class="transport-titel" @click="ansicht = 'vinyl'">
+      <img class="transport-cover" x-show="aktuell" :src="cover(aktuell)" alt="" />
+      <span class="transport-text">
+        <span class="transport-song" x-text="aktuell?.titel.title ?? (gespeicherterSender ? t('weiterhoeren') + ': ' + gespeicherterSender.name : '')"></span>
+        <span class="transport-band muted"><span x-text="aktuell?.titel.artist ?? ''"></span><span x-show="aktuell?.geheimtipp"> 💎</span></span>
+      </span>
+    </button>
+    <div class="transport-steuer">
+      <button type="button" class="icon-btn" @click="zurueckSpulen()" :aria-label="sprache === 'de' ? 'Zurück' : 'Previous'"><svg class="icon"><use href="#i-prev" /></svg></button>
+      <button type="button" class="play-knopf" @click="playPause()" :aria-label="spielt ? 'Pause' : 'Play'">
+        <svg class="icon" x-show="!spielt"><use href="#i-play" /></svg>
+        <svg class="icon" x-show="spielt"><use href="#i-pause" /></svg>
+      </button>
+      <button type="button" class="icon-btn" @click="weiter()" :aria-label="sprache === 'de' ? 'Nächster Titel' : 'Next track'" :disabled="!aktuell"><svg class="icon"><use href="#i-next" /></svg></button>
+    </div>
+    <div class="transport-bewertung">
+      <button type="button" class="icon-btn daumen" :class="{ an: istGemerkt(aktuell) }" @click="like()" :disabled="!aktuell" title="Like (L)" aria-label="Like"><svg class="icon"><use href="#i-up" /></svg></button>
+      <div class="popover-anchor" @click.outside="popover === 'dislike' && (popover = null)">
+        <button type="button" class="icon-btn daumen" @click="popover = popover === 'dislike' ? null : 'dislike'" :disabled="!aktuell" title="Dislike (D)" aria-label="Dislike"><svg class="icon"><use href="#i-down" /></svg></button>
+        <div class="popover dislike-pop" x-show="popover === 'dislike'" x-transition:enter="pop-enter" x-transition:enter-start="pop-from" x-transition:enter-end="pop-to">
+          <button type="button" class="menu-item" @click="dislike('song')">👎 <span x-text="t('nurSong')"></span></button>
+          <button type="button" class="menu-item" @click="dislike('seltener')">⬇ <span x-text="t('seltener')"></span></button>
+          <button type="button" class="menu-item gefahr" @click="dislike('nie')">🚫 <span x-text="t('nie')"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="transport-extra">
+      <span class="zeit tabular muted" x-text="fmt(zeit) + ' / ' + fmt(dauer)"></span>
+      <button type="button" class="btn btn-sm fokus-knopf" :class="{ an: !!fokus }" @click="fokusUmschalten()" :disabled="!aktuell" :title="t('nurDieseBand')">
+        <svg class="icon-sm"><use href="#i-focus" /></svg> <span class="tab-label" x-text="t('nurDieseBand')"></span>
+      </button>
+      <label class="lautstaerke" :title="sprache === 'de' ? 'Lautstärke' : 'Volume'">
+        <svg class="icon-sm"><use href="#i-volume" /></svg>
+        <input type="range" class="range" min="0" max="100" :value="lautstaerke" @input="setzeLautstaerke($event.target.value)" aria-label="Volume" />
+      </label>
+    </div>
+  </div>
+</footer>

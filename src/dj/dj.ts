@@ -1,0 +1,385 @@
+/**
+ * Die DJ-Maschine. Läuft im Browser (und im Prüfstand-Skript):
+ * holt Kandidaten vom Server, bewertet, plant die Folge, löst Titel auf, lernt aus Feedback.
+ */
+import { titleKey } from "../shared/normalize"
+import { stilProfil, type StilProfil } from "../shared/stil"
+import type { BandRef, Kandidat, KandidatenAntwort, Titel } from "../shared/types"
+import { bewerte, type Bewertet, type Kontext } from "./bewertung"
+import { erklaere, type Erklaerung, type Sprache } from "./erklaerung"
+import { dislike, gehoert, istGesperrt, LEER, like, likeZurueck, type DislikeArt, type Geschmack } from "./geschmack"
+import { naechsterSlot, waehle, type Gespielt, type Slot } from "./planer"
+import { jahresSpanne, senderProfil, type Sender } from "./sender"
+
+export interface DjApi {
+  kandidaten(seeds: number[], warm: string[]): Promise<KandidatenAntwort>
+  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean }): Promise<Titel[]>
+}
+
+export interface Eintrag {
+  id: string
+  titel: Titel
+  slot: Slot
+  genre: string
+  country: string
+  via?: number
+  geheimtipp: boolean
+  erklaerung: Erklaerung
+  /** Zeitpunkt des Abspielens (nur im Verlauf) */
+  gespieltAm?: number
+}
+
+export interface DjZustand {
+  geschmack: Geschmack
+  verlauf: Eintrag[]
+  /** videoId → zuletzt gespielt (Wiederholungsschutz 7 Tage) */
+  gespielteVideos: Record<string, number>
+}
+
+const SIEBEN_TAGE = 7 * 24 * 60 * 60 * 1000
+const songKey = (t: Pick<Titel, "maId" | "title">) => `${t.maId}:${titleKey(t.title)}`
+let zaehler = 0
+const neueId = () => `${Date.now().toString(36)}-${(zaehler++).toString(36)}`
+
+export class DJ {
+  sender: Sender | null = null
+  geschmack: Geschmack = structuredClone(LEER)
+  verlauf: Eintrag[] = []
+  gespielteVideos: Record<string, number> = {}
+  warteschlange: Eintrag[] = []
+  /** „Nur diese Band“ */
+  fokus: BandRef | null = null
+  aktuell: Eintrag | null = null
+  status: "leer" | "sucht" | "bereit" = "leer"
+  /** Für die Anzeige: wie viele Bands im Pool, wie viele passen */
+  statistik = { kandidaten: 0, passend: 0, offen: 0 }
+
+  private antwort: KandidatenAntwort | null = null
+  private profil: StilProfil = {}
+  private aera: number | null = null
+  private bewertet: Bewertet[] = []
+  private namen = new Map<number, string>()
+  private fehlgeschlagen = new Set<number>()
+  private generation = 0
+  private fuellt: Promise<void> | null = null
+  private seitKandidaten = 0
+  private beobachter = new Set<() => void>()
+
+  constructor(private api: DjApi, public sprache: Sprache = "de", private zufall: () => number = Math.random, public zielLaenge = 6) {}
+
+  beobachte(fn: () => void): () => void {
+    this.beobachter.add(fn)
+    return () => this.beobachter.delete(fn)
+  }
+  private melde(): void {
+    for (const fn of this.beobachter) fn()
+  }
+
+  laden(z: Partial<DjZustand>): void {
+    if (z.geschmack) this.geschmack = { ...structuredClone(LEER), ...z.geschmack }
+    if (z.verlauf) this.verlauf = z.verlauf
+    if (z.gespielteVideos) {
+      const grenze = Date.now() - SIEBEN_TAGE
+      this.gespielteVideos = Object.fromEntries(Object.entries(z.gespielteVideos).filter(([, t]) => t >= grenze))
+    }
+  }
+
+  zustand(): DjZustand {
+    return { geschmack: this.geschmack, verlauf: this.verlauf.slice(-500), gespielteVideos: this.gespielteVideos }
+  }
+
+  /** Neuer Sender: Warteschlange verwerfen, Kandidaten holen, sofort den ersten Titel planen. */
+  async starte(sender: Sender): Promise<void> {
+    this.sender = sender
+    this.fokus = null
+    this.generation++
+    this.warteschlange = []
+    this.fehlgeschlagen.clear()
+    this.antwort = null
+    this.bewertet = []
+    this.status = "sucht"
+    this.melde()
+    const gen = this.generation
+    await this.holeKandidaten()
+    if (gen !== this.generation) return
+    await this.bisErsterTitel()
+  }
+
+  /** Wartet nur, bis der erste Titel geplant ist – der Rest der Warteschlange füllt sich im Hintergrund. */
+  private titelWarter: (() => void)[] = []
+  private bisErsterTitel(): Promise<void> {
+    if (this.warteschlange.length > 0) { void this.fuelle(); return Promise.resolve() }
+    const da = new Promise<void>((r) => this.titelWarter.push(r))
+    return Promise.race([this.fuelle(), da])
+  }
+  private titelDa(): void {
+    for (const r of this.titelWarter.splice(0)) r()
+  }
+
+  private warmeVideos(): string[] {
+    const gemerkt = Object.values(this.geschmack.merkliste).sort((a, b) => b.wann - a.wann).map((m) => m.titel.videoId)
+    const seedIds = new Set(this.sender?.seeds.map((s) => s.maId))
+    const startTitel = this.verlauf.filter((e) => seedIds.has(e.titel.maId)).slice(-2).map((e) => e.titel.videoId)
+    return [...new Set([...gemerkt.slice(0, 2), ...startTitel])].slice(0, 3)
+  }
+
+  private async holeKandidaten(): Promise<void> {
+    if (!this.sender) return
+    const s = this.sender
+    const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos())
+    this.antwort = a
+    for (const seed of a.seeds) {
+      this.namen.set(seed.maId, seed.name)
+      const vorhanden = s.seeds.find((x) => x.maId === seed.maId)
+      if (vorhanden && !vorhanden.genre && seed.genre) Object.assign(vorhanden, { genre: seed.genre, country: seed.country })
+    }
+    for (const k of a.kandidaten) this.namen.set(k.maId, k.name)
+    this.profil = senderProfil(s)
+    const jahre = a.seeds.map((x) => x.jahre.mitte).filter((x): x is number => !!x)
+    this.aera = jahre.length ? Math.round(jahre.reduce((x, y) => x + y, 0) / jahre.length) : null
+    this.seitKandidaten = 0
+    this.neuBewerten()
+  }
+
+  /** Alle Kandidaten neu bewerten (nach Feedback, Sender-Änderung, neuen Daten). */
+  neuBewerten(): void {
+    if (!this.sender || !this.antwort) return
+    const vortrag = this.aktuell ? stilProfil(this.aktuell.genre) : null
+    const ctx: Kontext = { sender: this.sender, profil: this.profil, aera: this.aera, geschmack: this.geschmack, vortrag }
+    this.bewertet = this.antwort.kandidaten
+      .filter((k) => !this.fehlgeschlagen.has(k.maId))
+      .map((k) => bewerte(k, ctx))
+      .filter((b): b is Bewertet => b !== null)
+    this.statistik = { kandidaten: this.antwort.kandidaten.length, passend: this.bewertet.length, offen: this.antwort.offen }
+    // Warteschlange bereinigen: gesperrte Bands/Songs raus
+    this.warteschlange = this.warteschlange.filter((e) => !istGesperrt(this.geschmack, e.titel.maId) && !this.geschmack.songSperren[e.titel.videoId])
+  }
+
+  private gedaechtnis(extra: Gespielt[] = []): Gespielt[] {
+    const zu = (e: Eintrag): Gespielt => ({ maId: e.titel.maId, country: e.country, via: e.via, slot: e.slot, wann: e.gespieltAm ?? Date.now() })
+    return [...this.verlauf.slice(-150).map(zu), ...(this.aktuell && !this.verlauf.includes(this.aktuell) ? [zu(this.aktuell)] : []), ...this.warteschlange.map(zu), ...extra]
+  }
+
+  /** Songs (Band + Titel) der letzten 7 Tage – unabhängig davon, welches Video lief. */
+  private gespielteSongs(): Set<string> {
+    const grenze = Date.now() - SIEBEN_TAGE
+    return new Set(this.verlauf.filter((e) => (e.gespieltAm ?? Date.now()) >= grenze).map((e) => songKey(e.titel)))
+  }
+
+  private ausschlussFuer(maId: number): string[] {
+    const grenze = Date.now() - SIEBEN_TAGE
+    const ids = new Set<string>()
+    for (const e of [...this.verlauf, ...this.warteschlange, ...(this.aktuell ? [this.aktuell] : [])]) {
+      if (e.titel.maId === maId && (this.gespielteVideos[e.titel.videoId] ?? Date.now()) >= grenze) ids.add(e.titel.videoId)
+    }
+    for (const [v, s] of Object.entries(this.geschmack.songSperren)) if (s.artist === this.namen.get(maId)) ids.add(v)
+    return [...ids].slice(-40)
+  }
+
+  /** Plant einen Titel: Slot → Band → Titel. null = nichts Passendes gefunden. */
+  private inPlanung = new Set<number>()
+
+  private async planeEinen(slot: Slot, extra: Gespielt[]): Promise<Eintrag | null> {
+    const s = this.sender!
+    const spanne = jahresSpanne(s)
+    const titelVon = async (maId: number) => {
+      const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0 })
+      const songs = this.gespielteSongs()
+      return liste.find((t) => !this.geschmack.songSperren[t.videoId] && !this.gespielteVideos[t.videoId] && !songs.has(songKey(t))
+        && !this.warteschlange.some((e) => e.titel.videoId === t.videoId || songKey(e.titel) === songKey(t))) ?? null
+    }
+
+    if (this.fokus) {
+      const t = await titelVon(this.fokus.maId)
+      if (!t) return null
+      return this.eintrag(t, "seed", null, this.fokus.genre, this.fokus.country)
+    }
+
+    const gedaechtnis = this.gedaechtnis(extra)
+    if (slot === "seed") {
+      const seeds = s.seeds.filter((b) => !this.fehlgeschlagen.has(b.maId) && !istGesperrt(this.geschmack, b.maId))
+      // Startband, die am längsten nicht lief
+      const seed = seeds.filter((b) => !this.inPlanung.has(b.maId)).sort((a, b) => {
+        const la = gedaechtnis.findLastIndex((g) => g.maId === a.maId), lb = gedaechtnis.findLastIndex((g) => g.maId === b.maId)
+        return la - lb || this.zufall() - 0.5
+      })[0]
+      if (seed) {
+        this.inPlanung.add(seed.maId)
+        try {
+          const t = await titelVon(seed.maId)
+          if (t) return this.eintrag(t, "seed", null, seed.genre, seed.country)
+          this.fehlgeschlagen.add(seed.maId)
+        } finally {
+          this.inPlanung.delete(seed.maId)
+        }
+      }
+    }
+    for (let versuch = 0; versuch < 6; versuch++) {
+      const pool = this.bewertet.filter((b) => !this.fehlgeschlagen.has(b.k.maId) && !this.inPlanung.has(b.k.maId))
+      const wahl = waehle(pool, slot === "seed" ? "gross" : slot, gedaechtnis, this.zufall)
+      if (!wahl) return null
+      this.inPlanung.add(wahl.b.k.maId)
+      try {
+        const t = await titelVon(wahl.b.k.maId).catch(() => null)
+        if (t) return this.eintrag(t, wahl.slot, wahl.b, wahl.b.k.genre, wahl.b.k.country)
+        this.fehlgeschlagen.add(wahl.b.k.maId)
+      } finally {
+        this.inPlanung.delete(wahl.b.k.maId)
+      }
+    }
+    return null
+  }
+
+  private eintrag(t: Titel, slot: Slot, b: Bewertet | null, genre: string, country: string): Eintrag {
+    const s = this.sender!
+    return {
+      id: neueId(), titel: t, slot, genre, country, via: b?.k.belege.ma?.via,
+      geheimtipp: !!b?.geheimtipp,
+      erklaerung: this.fokus
+        ? { slot, kette: [t.artist], punkte: [this.sprache === "de" ? `„Nur diese Band“ ist aktiv.` : `"Only this band" is active.`], geheimtipp: false }
+        : erklaere(b, slot, s.seeds, (id) => this.namen.get(id), this.sprache, t.artist),
+    }
+  }
+
+  /** Füllt die Warteschlange auf (bis zu 3 Titel parallel). */
+  fuelle(): Promise<void> {
+    if (this.fuellt) return this.fuellt
+    this.fuellt = (async () => {
+      const gen = this.generation
+      let leereRunden = 0
+      while (this.sender && this.warteschlange.length < this.zielLaenge && leereRunden < 3) {
+        // erster Titel allein (schnell), danach bis zu 3 parallel
+        const anzahl = this.warteschlange.length === 0 ? 1 : Math.min(3, this.zielLaenge - this.warteschlange.length)
+        // Slots vorab festlegen, damit parallele Pläne die Rotation einhalten
+        const reserviert: Gespielt[] = []
+        const plaene: Promise<Eintrag | null>[] = []
+        for (let i = 0; i < anzahl; i++) {
+          const slot = this.fokus ? "seed" : naechsterSlot(this.sender, this.gedaechtnis(reserviert))
+          plaene.push(this.planeEinen(slot, [...reserviert]))
+          reserviert.push({ maId: -1 - i, country: "", slot, wann: Date.now() })
+        }
+        const ergebnisse = await Promise.all(plaene.map((p) => p.catch(() => null)))
+        if (gen !== this.generation) return
+        let neu = 0
+        for (const e of ergebnisse) {
+          if (!e) continue
+          const doppelt = this.warteschlange.some((x) => x.titel.maId === e.titel.maId && !this.fokus) || this.warteschlange.some((x) => x.titel.videoId === e.titel.videoId)
+          if (doppelt) continue
+          this.warteschlange.push(e)
+          neu++
+        }
+        if (neu) this.titelDa()
+        leereRunden = neu === 0 ? leereRunden + 1 : 0
+        this.status = this.warteschlange.length ? "bereit" : "sucht"
+        this.melde()
+      }
+      if (this.warteschlange.length === 0 && this.status === "sucht") this.status = "leer"
+      this.melde()
+      this.titelDa() // auch „nichts gefunden“ beendet das Warten (nur für den aktuellen Sender)
+    })().finally(() => { this.fuellt = null })
+    return this.fuellt
+  }
+
+  /** Nächster Titel aus der Warteschlange; plant im Hintergrund nach. */
+  async naechster(gehoerteSekunden?: number): Promise<Eintrag | null> {
+    if (this.aktuell && gehoerteSekunden !== undefined) gehoert(this.geschmack, this.aktuell.titel, gehoerteSekunden, this.aktuell.genre)
+    if (this.warteschlange.length === 0) await this.bisErsterTitel()
+    const e = this.warteschlange.shift() ?? null
+    if (e) {
+      e.gespieltAm = Date.now()
+      this.aktuell = e
+      this.verlauf.push(e)
+      if (this.verlauf.length > 600) this.verlauf.splice(0, this.verlauf.length - 500)
+      this.gespielteVideos[e.titel.videoId] = Date.now()
+    }
+    this.seitKandidaten++
+    // alle 8 Titel Kandidaten auffrischen: der Server hat inzwischen mehr nachgeladen
+    if (this.seitKandidaten >= 8 && this.sender && !this.fokus) void this.holeKandidaten().catch(() => {})
+    else this.neuBewerten()
+    void this.fuelle()
+    this.melde()
+    return e
+  }
+
+  entferne(id: string): void {
+    this.warteschlange = this.warteschlange.filter((e) => e.id !== id)
+    void this.fuelle()
+    this.melde()
+  }
+
+  vorziehen(id: string): void {
+    const i = this.warteschlange.findIndex((e) => e.id === id)
+    if (i <= 0) return
+    const [e] = this.warteschlange.splice(i, 1)
+    this.warteschlange.unshift(e!)
+    this.melde()
+  }
+
+  /** Titel von außen einreihen (z. B. aus dem Archiv). */
+  einreihen(t: Titel, genre: string, country: string, vorne = true): void {
+    const e: Eintrag = {
+      id: neueId(), titel: t, slot: "tief", genre, country, geheimtipp: false,
+      erklaerung: { slot: "tief", kette: [t.artist], punkte: [this.sprache === "de" ? "Von dir eingereiht." : "Queued by you."], geheimtipp: false },
+    }
+    if (vorne) this.warteschlange.unshift(e)
+    else this.warteschlange.push(e)
+    this.melde()
+  }
+
+  like(e: Eintrag): void {
+    like(this.geschmack, e.titel, e.genre, e.geheimtipp)
+    this.neuBewerten()
+    this.melde()
+  }
+
+  likeZurueck(e: Eintrag): void {
+    likeZurueck(this.geschmack, e.titel)
+    this.neuBewerten()
+    this.melde()
+  }
+
+  dislike(e: Eintrag, art: DislikeArt): void {
+    dislike(this.geschmack, e.titel, art, e.genre)
+    if (art !== "song") this.warteschlange = this.warteschlange.filter((x) => x.titel.maId !== e.titel.maId)
+    this.neuBewerten()
+    void this.fuelle()
+    this.melde()
+  }
+
+  /** „Nur diese Band“ an/aus. */
+  setzeFokus(band: BandRef | null): void {
+    this.fokus = band
+    this.generation++
+    this.fuellt = null
+    this.warteschlange = []
+    this.melde()
+    void this.fuelle()
+  }
+
+  /** Sender-Einstellungen geändert (Filter, Treue …), ohne neue Startband. */
+  async aendereSender(s: Sender): Promise<void> {
+    const neueSeeds = JSON.stringify(s.seeds.map((b) => b.maId).sort()) !== JSON.stringify(this.sender?.seeds.map((b) => b.maId).sort())
+    if (neueSeeds || !this.antwort) return this.starte(s)
+    this.sender = s
+    this.profil = senderProfil(s)
+    this.generation++
+    this.fuellt = null
+    this.warteschlange = []
+    this.neuBewerten()
+    this.melde()
+    await this.bisErsterTitel()
+  }
+
+  bandName(id: number): string | undefined {
+    return this.namen.get(id)
+  }
+
+  kandidat(maId: number): Kandidat | undefined {
+    return this.antwort?.kandidaten.find((k) => k.maId === maId)
+  }
+
+  /** Für den Prüfstand und die Senderkarte: die aktuell bewerteten Kandidaten. */
+  pool(): Bewertet[] {
+    return this.bewertet
+  }
+}

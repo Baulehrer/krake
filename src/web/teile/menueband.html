@@ -1,0 +1,198 @@
+<header class="band">
+  <div class="band-innen">
+    <!-- Marke: Krake mit Kopfhörern, ein Tentakel zeigt die Pommesgabel -->
+    <button type="button" class="marke" :class="{ 'ist-muh': muh, 'spielt': spielt }" @click="klickLogo()" aria-label="KRAKE">
+      <span class="krake-zeichen" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="42" height="42">
+          <g class="krake-tentakel" fill="none" stroke-linecap="round" stroke-width="3.4" style="stroke: var(--krake-koerper)">
+            <path class="t1" d="M14 29c-4 6-3 10 0 12 1.6 1 3 0 2.4-1.4" />
+            <path class="t2" d="M18.5 31.5c-1 5 .5 8.5 3 10.5" />
+            <path class="t3" d="M24 32.5c.3 5-1.8 8-1 10.5" />
+            <path class="t4" d="M29 31.5c1 5 2.6 7.5 5 9" />
+            <path class="t5" d="M33.5 29c3.5 4 3.5 8.5 1.2 11 -1 1.1.4 2.2 1.6 1.2" />
+          </g>
+          <g class="krake-horn" fill="none" stroke-linecap="round" style="stroke: var(--krake-koerper)">
+            <path d="M36 24c5-1 7.5-4.5 7.5-9" stroke-width="3.4" />
+            <path d="M42 15.5 40.8 9.5M44.6 15.8l1.6-5.8" stroke-width="2.4" />
+          </g>
+          <path d="M10 23.5C10 10.5 38 10.5 38 23.5 38 30.5 32 33 24 33s-14-2.5-14-9.5z" style="fill: var(--krake-koerper)" />
+          <path d="M14 19.5c1.5-4.5 5-6.5 8-6.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".28" />
+          <path d="M8.6 21C8.6 5.5 39.4 5.5 39.4 21" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke: var(--krake-dunkel)" />
+          <rect x="5.8" y="17.5" width="5.6" height="9.5" rx="2.4" style="fill: var(--krake-dunkel)" />
+          <rect x="36.6" y="17.5" width="5.6" height="9.5" rx="2.4" style="fill: var(--krake-dunkel)" />
+          <g class="krake-augen">
+            <circle cx="19" cy="22.5" r="3.5" fill="#fff" />
+            <circle cx="29" cy="22.5" r="3.5" fill="#fff" />
+            <circle cx="19.7" cy="23.1" r="1.9" fill="#14110f" />
+            <circle cx="29.7" cy="23.1" r="1.9" fill="#14110f" />
+            <circle cx="20.3" cy="22.3" r=".7" fill="#fff" />
+            <circle cx="30.3" cy="22.3" r=".7" fill="#fff" />
+          </g>
+          <path d="M21.6 28.3c1.6 1.4 3.2 1.4 4.8 0" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke: var(--krake-dunkel)" />
+        </svg>
+      </span>
+      <span class="marke-text">
+        <span class="marke-name">KRAKE<span class="marke-ruf" x-text="t('hoerner')"></span></span>
+        <span class="marke-zusatz" x-html="t('untertitel')"></span>
+      </span>
+    </button>
+
+    <div class="band-mitte">
+      <!-- Sendersuche -->
+      <div class="suchfeld popover-anchor" @click.outside="sucheSchliessen()">
+        <svg class="icon-sm such-lupe" aria-hidden="true"><use href="#i-search" /></svg>
+        <input type="search" x-model="suche.text" @input="sucheEingabe()" @focus="suche.offen = suche.text.trim().length >= 2"
+          @keydown.enter.prevent="suche.bands[0] ? starteBand(suche.bands[0]) : (suche.genres[0] && starteGenre(suche.genres[0]))"
+          :placeholder="t('sucheFeld')" :aria-label="t('sucheFeld')" autocomplete="off" spellcheck="false" />
+        <span class="such-lade" x-show="suche.laedt" aria-hidden="true"></span>
+        <div class="popover such-pop" x-show="suche.offen && (suche.bands.length || suche.genres.length || suche.fehler || (!suche.laedt && suche.text.trim().length >= 2))" x-transition:enter="pop-enter" x-transition:enter-start="pop-from" x-transition:enter-end="pop-to">
+          <template x-if="suche.genres.length">
+            <div class="such-gruppe">
+              <p class="popover-title" x-text="t('genres')"></p>
+              <template x-for="g in suche.genres" :key="g.id">
+                <button type="button" class="such-zeile" @click="starteGenre(g)">
+                  <span class="such-symbol"><svg class="icon-sm"><use href="#i-disc" /></svg></span>
+                  <span class="such-name" x-text="sprache === 'de' ? g.name : g.en"></span>
+                  <span class="such-info" x-text="g.bands.slice(0, 3).join(', ') + ' …'"></span>
+                </button>
+              </template>
+            </div>
+          </template>
+          <template x-if="suche.bands.length">
+            <div class="such-gruppe">
+              <p class="popover-title" x-text="t('bands')"></p>
+              <template x-for="b in suche.bands" :key="b.maId">
+                <div class="such-zeile">
+                  <button type="button" class="such-haupt" @click="starteBand(b)">
+                    <span class="such-name" x-text="b.name"></span>
+                    <span class="such-info" x-text="trefferInfo(b)"></span>
+                  </button>
+                  <button type="button" class="icon-btn icon-btn-sm" x-show="sender" @click="bandDazu(b)" :title="sprache === 'de' ? 'Zum Sender hinzufügen' : 'Add to station'"><svg class="icon-sm"><use href="#i-plus" /></svg></button>
+                  <button type="button" class="icon-btn icon-btn-sm" @click="suche.offen = false; oeffneArchiv(b.maId)" :title="t('archiv')"><svg class="icon-sm"><use href="#i-book" /></svg></button>
+                </div>
+              </template>
+            </div>
+          </template>
+          <p class="such-leer muted small" x-show="!suche.laedt && !suche.bands.length && !suche.genres.length" x-text="suche.fehler || t('keineTreffer')"></p>
+        </div>
+      </div>
+
+      <!-- Ansichten -->
+      <div class="segmented ansicht-tabs" role="tablist" :aria-label="sprache === 'de' ? 'Ansicht' : 'View'">
+        <template x-for="[id, icon] in [['vinyl','i-disc'],['liste','i-list'],['lyrics','i-mic'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
+          <button type="button" role="tab" :aria-selected="ansicht === id" @click="ansicht = id; if (id === 'archiv' && !archiv.id && aktuell) oeffneArchiv(aktuell.titel.maId)" :title="t(id)">
+            <svg class="icon-sm"><use :href="'#' + icon" /></svg><span class="tab-label" x-text="t(id)"></span>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <div class="band-aktionen">
+      <!-- Sender-Filter -->
+      <div class="popover-anchor" @click.outside="popover === 'sender' && (popover = null)">
+        <button type="button" class="icon-btn" :class="{ 'is-open': popover === 'sender' }" @click="senderOeffnen()" :title="t('sender')" :aria-label="t('sender')" :aria-expanded="popover === 'sender'">
+          <svg class="icon"><use href="#i-sliders" /></svg>
+        </button>
+        <div class="popover sender-pop" x-show="popover === 'sender' && entwurf" x-transition:enter="pop-enter" x-transition:enter-start="pop-from" x-transition:enter-end="pop-to">
+          <template x-if="entwurf">
+            <div class="pop-innen">
+              <p class="popover-title" x-text="t('sender') + (entwurf.name ? ': ' + entwurf.name : '')"></p>
+              <div class="chips" x-show="entwurf.seeds.length > 1">
+                <template x-for="s in entwurf.seeds" :key="s.maId">
+                  <button type="button" class="chip" aria-pressed="true" @click="seedEntfernen(s.maId)"><span x-text="s.name"></span> <svg class="icon-sm"><use href="#i-x" /></svg></button>
+                </template>
+              </div>
+              <label class="feld-titel" x-text="t('treue')"></label>
+              <div class="segmented segmented-block">
+                <template x-for="tr in ['streng','ausgewogen','offen']" :key="tr">
+                  <button type="button" :aria-pressed="entwurf.treue === tr" @click="entwurf.treue = tr" x-text="t(tr)"></button>
+                </template>
+              </div>
+              <label class="feld-titel"><span x-text="t('entdecker')"></span> <b x-text="entdeckerText(entwurf.entdecker)"></b></label>
+              <input type="range" class="range" min="0" max="1" step="0.05" x-model.number="entwurf.entdecker" />
+              <div class="range-enden"><span x-text="t('klassiker')"></span><span x-text="t('geheimtipps')"></span></div>
+              <template x-if="entwurf.art === 'band'">
+                <div>
+                  <label class="feld-titel"><span x-text="t('startanteil')"></span> <b x-text="entwurf.seedAnteil + ' %'"></b></label>
+                  <input type="range" class="range" min="0" max="50" step="2" x-model.number="entwurf.seedAnteil" />
+                </div>
+              </template>
+              <label class="feld-titel"><span x-text="t('jahrzehnte')"></span> <b x-show="!entwurf.jahrzehnte.length" x-text="t('alle')"></b></label>
+              <div class="chips">
+                <template x-for="j in jahrzehnte" :key="j">
+                  <button type="button" class="chip" :aria-pressed="entwurf.jahrzehnte.includes(j)" @click="umschalten(entwurf.jahrzehnte, j)" x-text="String(j).slice(2) + (sprache === 'de' ? 'er' : 's')"></button>
+                </template>
+              </div>
+              <label class="feld-titel" x-text="t('releases')"></label>
+              <div class="chips">
+                <template x-for="g in gruppen" :key="g">
+                  <button type="button" class="chip" :aria-pressed="entwurf.gruppen.includes(g)" @click="umschalten(entwurf.gruppen, g)" x-text="gruppeName(g)"></button>
+                </template>
+              </div>
+              <template x-if="laenderImPool().length">
+                <div>
+                  <label class="feld-titel"><span x-text="t('laender')"></span> <b x-show="!entwurf.laender.length" x-text="t('alle')"></b></label>
+                  <div class="chips">
+                    <template x-for="l in laenderImPool()" :key="l">
+                      <button type="button" class="chip" :aria-pressed="entwurf.laender.includes(l)" @click="umschalten(entwurf.laender, l)" x-text="l"></button>
+                    </template>
+                  </div>
+                </div>
+              </template>
+              <button type="button" class="btn btn-primary btn-block lets-rock" @click="senderUebernehmen()">🤘 <span x-text="t('uebernehmen')"></span></button>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <button type="button" class="icon-btn" :aria-pressed="video !== 'aus'" @click="video = video === 'aus' ? 'gross' : 'aus'" :title="t('video') + ' (V)'" :aria-label="t('video')">
+        <svg class="icon"><use href="#i-video" /></svg>
+      </button>
+      <button type="button" class="icon-btn seite-knopf" :aria-pressed="seiteOffen" @click="seiteOffen = !seiteOffen" :title="t('alsNaechstes')" :aria-label="t('alsNaechstes')">
+        <svg class="icon"><use href="#i-panel" /></svg>
+      </button>
+
+      <!-- Einstellungen -->
+      <div class="popover-anchor" @click.outside="popover === 'einstellungen' && (popover = null)">
+        <button type="button" class="icon-btn" :class="{ 'is-open': popover === 'einstellungen' }" @click="popover = popover === 'einstellungen' ? null : 'einstellungen'" :title="t('einstellungen')" :aria-label="t('einstellungen')">
+          <svg class="icon"><use href="#i-settings" /></svg>
+        </button>
+        <div class="popover einstell-pop" x-show="popover === 'einstellungen'" x-transition:enter="pop-enter" x-transition:enter-start="pop-from" x-transition:enter-end="pop-to">
+          <div class="pop-innen">
+            <p class="popover-title" x-text="t('design')"></p>
+            <div class="themes" role="radiogroup" :aria-label="t('design')">
+              <template x-for="th in themes" :key="th.id">
+                <button type="button" class="theme-wahl" role="radio" :aria-checked="theme === th.id" @click="setzeTheme(th.id)" :title="th.hint">
+                  <span class="theme-swatch" aria-hidden="true"><template x-for="c in th.swatch" :key="c"><span :style="{ background: c }"></span></template></span>
+                  <span x-text="th.label"></span>
+                </button>
+              </template>
+            </div>
+            <p class="popover-title" x-text="t('sprache')"></p>
+            <div class="segmented segmented-block">
+              <button type="button" :aria-pressed="sprache === 'de'" @click="setzeSprache('de')">🇩🇪 Deutsch</button>
+              <button type="button" :aria-pressed="sprache === 'en'" @click="setzeSprache('en')">🇬🇧 English</button>
+            </div>
+            <button type="button" class="toggle einstell-toggle" role="switch" :aria-checked="angleichen" @click="angleichen = !angleichen; speichereEinstellungen()">
+              <span class="toggle-track"></span><span class="toggle-text" x-text="t('angleichen')"></span>
+            </button>
+            <p class="popover-title" x-text="t('serverAdresse')"></p>
+            <div class="zeile-eingabe">
+              <input class="input" type="url" x-model="serverEingabe" placeholder="https://krake.baulehrer.de" @keydown.enter="uebernehmeServer()" />
+              <button type="button" class="btn btn-sm" @click="uebernehmeServer()">OK</button>
+            </div>
+            <p class="muted small" x-text="t('serverHinweis')"></p>
+            <p class="popover-title" x-text="t('daten')"></p>
+            <p class="muted small" x-text="t('datenHinweis')"></p>
+            <div class="knopf-reihe">
+              <button type="button" class="btn btn-sm" @click="exportieren()" x-text="t('exportieren')"></button>
+              <label class="btn btn-sm"><span x-text="t('importieren')"></span><input type="file" accept="application/json" hidden @change="importieren($event)" /></label>
+              <button type="button" class="btn btn-sm btn-danger-ghost" @click="allesLoeschen()" x-text="loeschStufe ? t('wirklich') : t('loeschen')"></button>
+            </div>
+            <p class="muted small versions-zeile">KRAKE <span x-text="version"></span> · <a href="https://www.metal-archives.com" target="_blank" rel="noopener">Metal Archives</a> · <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
