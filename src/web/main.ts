@@ -8,13 +8,13 @@ import "./styles/base.css"
 import "./styles/components.css"
 import "./styles/shell.css"
 import "./styles/ansichten.css"
-import { DJ, type Eintrag } from "../dj/dj"
+import { DJ, STANDARD_WAHL, type Eintrag, type QuellenWahl } from "../dj/dj"
 import type { DislikeArt } from "../dj/geschmack"
 import { entsperreBand, setzeBandFaktor } from "../dj/geschmack"
 import { STANDARD_SENDER, type Sender } from "../dj/sender"
 import { GENRE_SENDER, type GenreSender } from "../shared/sender"
 import { stilEtikett } from "../shared/stil"
-import type { BandRef, MaTreffer, ReleaseGruppe, Titel } from "../shared/types"
+import type { BandRef, FestivalInfo, KandidatenAntwort, MaTreffer, QuelleId, ReleaseGruppe, Titel } from "../shared/types"
 import { api, djApi, serverAdresse, setzeServer } from "./api"
 import { t, type Sprache, type TextKey } from "./i18n"
 import { aktiveZeile, holeLyrics, type Zeile } from "./lyrics"
@@ -23,7 +23,23 @@ import { spaeter, speicher } from "./speicher"
 
 declare const __KRAKE_VERSION__: string
 
-export const THEMES = [
+export let quellenTimer: ReturnType<typeof setTimeout> | null = null
+
+/** Die DJ-Quellen im Optionsmenü (Reihenfolge = Anzeige). */
+const QUELLEN_INFO: Array<{ id: QuelleId; name: [string, string]; text: [string, string] }> = [
+  { id: "ma", name: ["Metal Archives", "Metal Archives"], text: ["Empfehlungen der MA-Nutzer (bis 2 Schritte)", "Recommendations by MA users (up to 2 steps)"] },
+  { id: "lf", name: ["Last.fm", "Last.fm"], text: ["Wer X hört, hört auch Y · Hörerzahlen · Top-Songs", "Listeners of X also play Y · listener counts · top songs"] },
+  { id: "bz", name: ["ListenBrainz", "ListenBrainz"], text: ["Offene Hördaten: wer X hört, hört auch Y · Hörerzahlen · Top-Songs", "Open listening data: listeners of X also play Y · listener counts · top songs"] },
+  { id: "rz", name: ["Rezensenten", "Reviewers"], text: ["In MA-Reviews genannte Vergleiche · Song-Highlights", "Comparisons named in MA reviews · song highlights"] },
+  { id: "mu", name: ["Musiker-Netz", "Musician network"], text: ["Bands mit gemeinsamen Musikern", "Bands sharing musicians"] },
+  { id: "lb", name: ["Labelkollegen", "Label mates"], text: ["Gleiches (kleines) Label zur gleichen Zeit", "Same (small) label at the same time"] },
+  { id: "mm", name: ["music-map", "music-map"], text: ["Gnod-Hörerdaten", "Gnod listener data"] },
+  { id: "dz", name: ["Deezer", "Deezer"], text: ["„Ähnliche Künstler“ bei Deezer", "Deezer related artists"] },
+  { id: "yt", name: ["YouTube-Radio", "YouTube radio"], text: ["Aus deinen Likes gespeist", "Fed by your likes"] },
+  { id: "fe", name: ["Festival-Filter", "Festival filter"], text: ["Nur Bands, die dort gespielt haben", "Only bands that played there"] },
+]
+
+const THEMES = [
   { id: "classic", label: "Classic Metal", hint: "Schwarz · Signalrot", farbe: "#0b0b0c", swatch: ["#0b0b0c", "#1d1d21", "#d6202f"] },
   { id: "black", label: "Black Metal", hint: "Corpsepaint", farbe: "#040404", swatch: ["#040404", "#161616", "#e9e3d4"] },
   { id: "frost", label: "Frostbite", hint: "Eisblau", farbe: "#060c15", swatch: ["#060c15", "#122038", "#7cc6ff"] },
@@ -81,7 +97,12 @@ function krake() {
     warteschlange: [] as Eintrag[],
     verlauf: [] as Eintrag[],
     status: "leer" as DJ["status"],
-    statistik: { kandidaten: 0, passend: 0, offen: 0 },
+    statistik: { kandidaten: 0, passend: 0, offen: 0 } as { kandidaten: number; passend: number; offen: number; beitrag?: KandidatenAntwort["beitrag"]; ersatz?: boolean },
+    // DJ-Quellen (Optionsmenü)
+    quellen: structuredClone(STANDARD_WAHL) as QuellenWahl,
+    quellenVerfuegbar: [] as QuelleId[],
+    festivalListe: [] as FestivalInfo[],
+    quellenListe: QUELLEN_INFO,
     fokus: null as BandRef | null,
     merkliste: [] as Array<{ titel: Titel; wann: number; geheimtipp?: boolean }>,
     bandListe: [] as Array<{ maId: number; name: string; faktor: number; likes: number; dislikes: number; gesperrt: boolean }>,
@@ -106,7 +127,8 @@ function krake() {
     zahl(n: number | null | undefined) { return n === null || n === undefined ? "–" : n.toLocaleString(this.sprache === "de" ? "de-DE" : "en-US") },
 
     async init() {
-      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: VideoModus; ansicht?: Ansicht }>("einstellungen")) ?? {}
+      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: VideoModus; ansicht?: Ansicht; quellen?: QuellenWahl }>("einstellungen")) ?? {}
+      if (e.quellen?.an?.length) { this.quellen = { an: e.quellen.an, festivals: e.quellen.festivals ?? ["kit"] }; dj.quellen = structuredClone(this.quellen) }
       if (e.theme) this.setzeTheme(e.theme, false)
       if (e.sprache) this.sprache = e.sprache
       if (typeof e.lautstaerke === "number") this.lautstaerke = e.lautstaerke
@@ -133,13 +155,56 @@ function krake() {
       document.addEventListener("keydown", (ev) => this.taste(ev))
       this.mediaSession()
       api.health().then(() => (this.serverFehler = false)).catch(() => (this.serverFehler = true))
+      api.quellen().then((q) => { this.quellenVerfuegbar = q.verfuegbar; this.festivalListe = q.festivals }).catch(() => {})
       const beobachter = (this as any).$watch as (feld: string, fn: (wert: any) => void) => void
       beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); this.speichereEinstellungen() })
       beobachter("video", () => this.speichereEinstellungen())
     },
 
     speichereEinstellungen() {
-      void speicher.schreib("einstellungen", { theme: this.theme, sprache: this.sprache, lautstaerke: this.lautstaerke, angleichen: this.angleichen, server: this.serverEingabe, video: this.video, ansicht: this.ansicht })
+      void speicher.schreib("einstellungen", { theme: this.theme, sprache: this.sprache, lautstaerke: this.lautstaerke, angleichen: this.angleichen, server: this.serverEingabe, video: this.video, ansicht: this.ansicht, quellen: this.quellen })
+    },
+
+    // ---------- DJ-Quellen ----------
+    quelleAn(id: QuelleId) { return this.quellen.an.includes(id) },
+    quelleVerfuegbar(id: QuelleId) { return this.quellenVerfuegbar.length === 0 || this.quellenVerfuegbar.includes(id) },
+    quelleUmschalten(id: QuelleId) {
+      const an = this.quelleAn(id) ? this.quellen.an.filter((x) => x !== id) : [...this.quellen.an, id]
+      // ohne jede Verwandtschaftsquelle (und ohne Festival) gibt es nichts zu spielen
+      if (an.length === 0) { this.toast(this.t("quellenMindestens")); return }
+      this.quellen = { ...this.quellen, an }
+      this.quellenAnwenden()
+    },
+    festivalUmschalten(id: string) {
+      const f = this.quellen.festivals.includes(id) ? this.quellen.festivals.filter((x) => x !== id) : [...this.quellen.festivals, id]
+      if (f.length === 0) return
+      this.quellen = { ...this.quellen, festivals: f }
+      if (this.quelleAn("fe")) this.quellenAnwenden()
+      else this.speichereEinstellungen()
+    },
+    quellenStandard() {
+      this.quellen = structuredClone(STANDARD_WAHL)
+      this.quellenAnwenden()
+    },
+    quellenNur(id: QuelleId) {
+      this.quellen = { ...this.quellen, an: [id] }
+      this.quellenAnwenden()
+    },
+    /** Kurz warten (mehrere Schalter hintereinander), dann neue Kandidaten holen und neu planen. */
+    quellenAnwenden() {
+      this.speichereEinstellungen()
+      if (quellenTimer) clearTimeout(quellenTimer)
+      quellenTimer = setTimeout(() => {
+        quellenTimer = null
+        const wahl = JSON.parse(JSON.stringify(this.quellen)) as QuellenWahl
+        if (!this.sender) { dj.quellen = wahl; return }
+        this.toast(this.t("quellenNeu"))
+        void dj.setzeQuellen(wahl).then(() => { this.sync(); if (!dj.aktuell) void this.weiter() })
+      }, 700)
+    },
+    beitragVon(id: QuelleId): number | null {
+      const b = this.statistik.beitrag
+      return b && this.quelleAn(id) ? (b[id] ?? 0) : null
     },
 
     /** DJ-Zustand in die reaktiven Felder spiegeln (der DJ selbst bleibt nicht-reaktiv). */

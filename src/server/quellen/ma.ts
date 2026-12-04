@@ -7,6 +7,15 @@ import * as P from "./ma-parser"
 
 const FEHLER_TTL = 60 * 60 * 1000
 
+/** Kleiner JSON-Cache in such_cache (für abgeleitete Daten ohne eigene Tabelle). */
+export function cacheLesen<T>(key: string): T | undefined {
+  const r = db.query("SELECT value FROM such_cache WHERE key = ?").get(key) as { value: string } | null
+  return r ? (JSON.parse(r.value) as T) : undefined
+}
+export function cacheSchreiben(key: string, wert: unknown): void {
+  db.run("INSERT OR REPLACE INTO such_cache (key, value) VALUES (?, ?)", [key, JSON.stringify(wert)])
+}
+
 export function merkeNamen(bands: BandRef[]): void {
   const stmt = db.prepare(
     `INSERT INTO ma_name (name_key, ma_id, name, genre, country, formed_in, seen_at) VALUES (?, ?, ?, ?, ?, ?, ?)
@@ -195,6 +204,7 @@ async function ladeTracks(albumId: number, maId: number, vorrang: Vorrang): Prom
     if (a.status !== 200) throw new Error(`HTTP ${a.status}`)
     const d = P.parseRelease(a.body, albumId)
     if (d.bandId && d.bandId !== maId) {
+      cacheSchreiben(`lb:album:${albumId}`, P.parseLabel(a.body))
       // Split oder fremde Band – Titel nicht dieser Band zuordnen
       metaSetzen(key, false)
       db.run("UPDATE ma_release SET tracks_fetched_at = ? WHERE album_id = ?", [Date.now(), albumId])
@@ -203,6 +213,7 @@ async function ladeTracks(albumId: number, maId: number, vorrang: Vorrang): Prom
     const stmt = db.prepare("INSERT OR REPLACE INTO ma_track (album_id, pos, title, title_key, duration) VALUES (?, ?, ?, ?, ?)")
     db.transaction(() => {
       db.run("DELETE FROM ma_track WHERE album_id = ?", [albumId])
+      cacheSchreiben(`lb:album:${albumId}`, P.parseLabel(a.body))
       for (const t of d.tracks) stmt.run(albumId, t.pos, t.title, titleKey(t.title), t.duration)
       db.run(
         `INSERT INTO ma_release (album_id, ma_id, title, type, year, reviews, rating, cover_url, release_date, label, tracks_fetched_at)
@@ -255,6 +266,7 @@ async function ladeBand(maId: number, vorrang: Vorrang): Promise<MaBand | null> 
       [maId, b.name, b.genre, b.country, b.location, b.formedIn ?? null, b.status, b.yearsActive, b.themes, b.label, b.logoUrl, b.photoUrl, JSON.stringify(b.members), Date.now()],
     )
     merkeNamen([b])
+    cacheSchreiben(`mu:${maId}`, P.parseVerbindungen(a.body, maId))
     metaSetzen(key)
   } catch (err) {
     console.warn(`MA-Band ${maId}: ${(err as Error).message}`)
@@ -288,4 +300,87 @@ export function jahre(releases: MaRelease[]): { von: number | null; bis: number 
   let gs = 0, g = 0
   for (const r of basis) { const w = 1 + r.reviews; gs += r.year! * w; g += w }
   return { von: Math.min(...ys), bis: Math.max(...ys), mitte: Math.round(gs / g) }
+}
+
+// ---------- Musiker-Netz ----------
+
+/** Andere Bands der Musiker (aus der Bandseite). undefined = Bandseite noch nicht mit Verbindungen geladen. */
+export function verbindungenAusCache(maId: number): P.Verbindung[] | undefined {
+  return cacheLesen<P.Verbindung[]>(`mu:${maId}`)
+}
+
+export async function maVerbindungen(maId: number, vorrang = Vorrang.Vorschau): Promise<P.Verbindung[]> {
+  const c = verbindungenAusCache(maId)
+  if (c) return c
+  if (metaFehler(`ma:band:${maId}`, FEHLER_TTL)) return []
+  await ladeBand(maId, vorrang)
+  return verbindungenAusCache(maId) ?? []
+}
+
+// ---------- Labels ----------
+
+export function albumLabelAusCache(albumId: number): { id: number; name: string } | null | undefined {
+  return cacheLesen<{ id: number; name: string } | null>(`lb:album:${albumId}`)
+}
+
+/** Label eines Albums; lädt die Albumseite neu, falls das Label noch nicht bekannt ist. */
+export async function maAlbumLabel(albumId: number, maId: number, vorrang = Vorrang.Vorschau): Promise<{ id: number; name: string } | null> {
+  const c = albumLabelAusCache(albumId)
+  if (c !== undefined) return c
+  if (metaFehler(`ma:release:${albumId}`, FEHLER_TTL)) return null
+  await ladeTracks(albumId, maId, vorrang)
+  return albumLabelAusCache(albumId) ?? null
+}
+
+/** Ab dieser Größe ist ein Label ein Major – „Labelkollege“ sagt dann nichts mehr. */
+export const LABEL_MAX = 400
+
+export interface LabelKatalog { gesamt: number; alben: P.LabelAlbum[] }
+
+export function labelAusCache(labelId: number): LabelKatalog | undefined {
+  return cacheLesen<LabelKatalog>(`lb:label:${labelId}`)
+}
+
+export async function maLabelKatalog(labelId: number, vorrang = Vorrang.Hintergrund): Promise<LabelKatalog> {
+  const key = `lb:label:${labelId}`
+  const c = labelAusCache(labelId)
+  if (c && metaFrisch(key, 60 * TAG, true)) return c
+  if (metaFehler(key, FEHLER_TTL)) return c ?? { gesamt: 0, alben: [] }
+  try {
+    const erste = await maAbruf(P.labelAlbenUrl(labelId, 0), vorrang)
+    if (erste.status !== 200) throw new Error(`HTTP ${erste.status}`)
+    const k = P.parseLabelAlben(erste.body)
+    if (k.gesamt > LABEL_MAX) k.alben = []
+    else {
+      for (let start = 100; start < k.gesamt; start += 100) {
+        const a = await maAbruf(P.labelAlbenUrl(labelId, start), vorrang)
+        if (a.status !== 200) throw new Error(`HTTP ${a.status}`)
+        k.alben.push(...P.parseLabelAlben(a.body).alben)
+      }
+    }
+    cacheSchreiben(key, k)
+    metaSetzen(key)
+    return k
+  } catch (err) {
+    console.warn(`MA-Label ${labelId}: ${(err as Error).message}`)
+    if (!(err instanceof MaPause)) metaSetzen(key, false)
+    return c ?? { gesamt: 0, alben: [] }
+  }
+}
+
+// ---------- Reviews ----------
+
+export async function maReviews(albumId: number, vorrang = Vorrang.Hintergrund): Promise<P.Review[] | null> {
+  const key = `ma:reviews:${albumId}`
+  if (metaFehler(key, FEHLER_TTL)) return null
+  try {
+    const a = await maAbruf(P.reviewsUrl(albumId), vorrang)
+    if (a.status !== 200) throw new Error(`HTTP ${a.status}`)
+    metaSetzen(key)
+    return P.parseReviews(a.body)
+  } catch (err) {
+    console.warn(`MA-Reviews ${albumId}: ${(err as Error).message}`)
+    if (!(err instanceof MaPause)) metaSetzen(key, false)
+    return null
+  }
 }

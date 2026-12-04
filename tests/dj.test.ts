@@ -222,3 +222,23 @@ describe("Senderwechsel", () => {
     expect(dj.warteschlange.every((x) => x.titel.artist === "Neu")).toBe(true)
   })
 })
+
+describe("DJ-Quellen", () => {
+  test("Startband nicht auf dem Festival → spielt selbst nicht mit; Quellen gehen an den Server", async () => {
+    const a = await api()
+    const gefragt: unknown[] = []
+    const basis = a.kandidaten.bind(a)
+    a.kandidaten = async (seeds, warm, wahl) => {
+      gefragt.push(wahl)
+      const r = await basis(seeds, warm, wahl)
+      return { ...r, seeds: r.seeds.map((s) => ({ ...s, imFilter: false })) }
+    }
+    const dj = new DJ(a, "de", zufall(3))
+    await dj.setzeQuellen({ an: ["ma", "fe"], festivals: ["kit"] })
+    await dj.starte(sender({ seedAnteil: 50 }))
+    const gespielt = await spiele(dj, 20)
+    expect(gespielt.length).toBe(20)
+    expect(gespielt.some((e) => e.titel.maId === 163)).toBe(false)
+    expect(gefragt[0]).toEqual({ an: ["ma", "fe"], festivals: ["kit"] })
+  })
+})

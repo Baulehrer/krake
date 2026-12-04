@@ -1,0 +1,3772 @@
+{
+ "stand": "2026-12-04",
+ "quelle": "de.wikipedia.org (CC BY-SA 4.0)",
+ "festivals": [
+  {
+   "id": "kit",
+   "name": "Keep It True",
+   "seite": "https://de.wikipedia.org/wiki/Keep_It_True",
+   "ausgaben": [
+    {
+     "name": "Keep It True I",
+     "jahr": 2003,
+     "bands": [
+      {
+       "name": "Eternal Reign",
+       "maId": 2364,
+       "genre": "Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Bloodstained",
+       "maId": 20505,
+       "genre": "Heavy/Power Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Gunfire",
+       "maId": 6172,
+       "genre": "Power/Speed Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Malediction",
+       "maId": 7874,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Killer",
+       "maId": 1644,
+       "genre": "Heavy/Speed Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Killers",
+       "maId": 5013,
+       "genre": "Heavy/Speed Metal",
+       "country": "France"
+      },
+      {
+       "name": "Solitaire",
+       "maId": 3540572705,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Doomsword",
+       "maId": 734,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Majesty",
+       "maId": 297,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Brocas Helm",
+       "maId": 415,
+       "genre": "Epic Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Omen",
+       "maId": 452,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Solemnity",
+       "maId": 6261,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True II",
+     "jahr": 2004,
+     "bands": [
+      {
+       "name": "Wotan",
+       "maId": 7907,
+       "genre": "Epic Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Battleroar",
+       "maId": 5121,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Battle Ram",
+       "maId": 8989,
+       "genre": "Epic Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Ritual Steel",
+       "maId": 9790,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Holy Martyr",
+       "maId": 5662,
+       "genre": "Epic Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Ironsword",
+       "maId": 1736,
+       "genre": "Heavy Metal",
+       "country": "Portugal"
+      },
+      {
+       "name": "Dark Quarterer",
+       "maId": 2502,
+       "genre": "Epic Heavy Metal (early); Progressive Metal (later)",
+       "country": "Italy"
+      },
+      {
+       "name": "Elixir",
+       "maId": 2547,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Wizard",
+       "maId": 156,
+       "genre": "Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Attacker",
+       "maId": 645,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cloven Hoof",
+       "maId": 780,
+       "genre": "NWOBHM/Heavy Metal (early); Heavy/Power Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Majesty",
+       "maId": 297,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Blitzkrieg",
+       "maId": 685,
+       "genre": "Heavy Metal, NWOBHM",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Halloween",
+       "maId": 1441,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Manilla Road",
+       "maId": 379,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True III",
+     "jahr": 2004,
+     "bands": [
+      {
+       "name": "Rain",
+       "maId": 5003,
+       "genre": "Power/Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Ligeia",
+       "maId": 13274,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Ram",
+       "maId": 9085,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Destiny",
+       "maId": 2539,
+       "genre": "Heavy/Power/Thrash Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Repent",
+       "maId": 422,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Metal Inquisitor",
+       "maId": 966,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Rottweiler",
+       "maId": 3540487360,
+       "genre": "Heavy Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Witchfynde",
+       "maId": 1473,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Sacred Steel",
+       "maId": 153,
+       "genre": "Epic Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Jaguar",
+       "maId": 1464,
+       "genre": "NWOBHM/Heavy Metal (early); Hard Rock/AOR (mid); Heavy Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tyrant’s Reign",
+       "maId": null
+      },
+      {
+       "name": "Stormwitch",
+       "maId": 1113,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Hallows Eve",
+       "maId": 137,
+       "genre": "Thrash/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Helstar",
+       "maId": 142,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Destination's Calling",
+       "maId": 4028,
+       "genre": "Power Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True IV",
+     "jahr": 2005,
+     "bands": [
+      {
+       "name": "Lanfear",
+       "maId": 3465,
+       "genre": "Progressive/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Martyr",
+       "maId": 1727,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Adramelch",
+       "maId": 1436,
+       "genre": "Progressive Power/Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "ShadowKeep",
+       "maId": 852,
+       "genre": "Progressive Power Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Insane",
+       "maId": 3540509438,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "Italy"
+      },
+      {
+       "name": "Paragon",
+       "maId": 365,
+       "genre": "Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Thunder Rider",
+       "maId": 6007,
+       "genre": "Epic Heavy Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Torch",
+       "maId": 815,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Overlorde",
+       "maId": 556,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Majesty",
+       "maId": 297,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Deadly Blessing",
+       "maId": 1527,
+       "genre": "Progressive Heavy/Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Count Raven",
+       "maId": 764,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Agent Steel",
+       "maId": 529,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Vortex",
+       "maId": 1781,
+       "genre": "Heavy Metal",
+       "country": "Netherlands"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True V",
+     "jahr": 2005,
+     "bands": [
+      {
+       "name": "Strikelight",
+       "maId": 21334,
+       "genre": "Heavy Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Emerald",
+       "maId": 5354,
+       "genre": "Heavy Metal",
+       "country": "Switzerland"
+      },
+      {
+       "name": "Powergod",
+       "maId": 853,
+       "genre": "Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Anvil",
+       "maId": 542,
+       "genre": "Heavy/Power Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Ignitor",
+       "maId": 21597,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Forsaken",
+       "maId": 964,
+       "genre": "Epic Doom Metal",
+       "country": "Malta"
+      },
+      {
+       "name": "Stormwarrior",
+       "maId": 742,
+       "genre": "Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Skullview",
+       "maId": 480,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Slough Feg",
+       "maId": 296,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Intruder",
+       "maId": 1491,
+       "genre": "Technical Thrash/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Ruffians",
+       "maId": 1223,
+       "genre": "Melodic Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Jag Panzer",
+       "maId": 548,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Raven",
+       "maId": 1129,
+       "genre": "NWOBHM/Heavy Metal, Speed Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Virgin Steele",
+       "maId": 105,
+       "genre": "Heavy Metal/Hard Rock (early); Heavy/Power Metal (later)",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True VI",
+     "jahr": 2006,
+     "bands": [
+      {
+       "name": "Dantesco",
+       "maId": 26525,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Puerto Rico"
+      },
+      {
+       "name": "Seven Witches",
+       "maId": 476,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Drifter",
+       "maId": 3540502702,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Assassin",
+       "maId": 642,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Wotan",
+       "maId": 7907,
+       "genre": "Epic Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Powervice",
+       "maId": 51616,
+       "genre": "Heavy Metal",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Darkness",
+       "maId": 1849,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Axehammer",
+       "maId": 6892,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Silver Fist",
+       "maId": 28548,
+       "genre": "Thrash/Speed Metal",
+       "country": "Spain"
+      },
+      {
+       "name": "Grim Reaper",
+       "maId": 952,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Paradox",
+       "maId": 271,
+       "genre": "Progressive Thrash/Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Solitude Aeturnus",
+       "maId": 256,
+       "genre": "Epic Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Ross the Boss",
+       "maId": 3540261258,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Riot",
+       "maId": 1191,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Exciter",
+       "maId": 1103,
+       "genre": "Speed Metal",
+       "country": "Canada"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True VII",
+     "jahr": 2006,
+     "bands": [
+      {
+       "name": "Heir Apparent",
+       "maId": 940,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Ross the Boss",
+       "maId": 3540261258,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Onslaught",
+       "maId": 782,
+       "genre": "Hardcore Punk (early); Thrash Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Wolf",
+       "maId": 759,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Warhammer",
+       "maId": 767,
+       "genre": "Doom/Death/Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Arctic Flame",
+       "maId": 27285,
+       "genre": "Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Messenger",
+       "maId": 17634,
+       "genre": "Heavy/Speed Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True VIII",
+     "jahr": 2007,
+     "bands": [
+      {
+       "name": "Destructor",
+       "maId": 1220,
+       "genre": "Thrash/Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Tankard",
+       "maId": 535,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Warrant",
+       "maId": 913,
+       "genre": "Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Ivory Night",
+       "maId": 32476,
+       "genre": "Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Lääz Rockit",
+       "maId": 1035,
+       "genre": "Heavy/Power Metal (early); Thrash Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Diamond Head",
+       "maId": 401,
+       "genre": "NWOBHM, Heavy Metal/Hard Rock",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Sabbat",
+       "maId": 116,
+       "genre": "Thrash Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Lethal",
+       "maId": 1498,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Destructor",
+       "maId": 1220,
+       "genre": "Thrash/Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Piledriver",
+       "maId": 1148,
+       "genre": "Speed/Thrash Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Defender",
+       "maId": 1011,
+       "genre": "Speed/Power Metal",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Twisted Tower Dire",
+       "maId": 495,
+       "genre": "Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Bullet",
+       "maId": 7765,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "Sweden"
+      },
+      {
+       "name": "Cauldron",
+       "maId": 87598,
+       "genre": "Heavy Metal",
+       "country": "Canada"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True IX",
+     "jahr": 2007,
+     "bands": [
+      {
+       "name": "Leatherwolf",
+       "maId": 1130,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Hirax",
+       "maId": 1617,
+       "genre": "Thrash/Speed Metal/Crossover",
+       "country": "United States"
+      },
+      {
+       "name": "Sacred Oath",
+       "maId": 2746,
+       "genre": "Heavy/Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Pagan Altar",
+       "maId": 1139,
+       "genre": "NWOBHM/Heavy Metal, Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Steel Assassin",
+       "maId": 7412,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Portrait",
+       "maId": 73691,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Enforcer",
+       "maId": 53941,
+       "genre": "Heavy/Speed Metal",
+       "country": "Sweden"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True X",
+     "jahr": 2008,
+     "bands": [
+      {
+       "name": "Battleroar",
+       "maId": 5121,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Strike Master",
+       "maId": 47812,
+       "genre": "Thrash Metal",
+       "country": "Mexico"
+      },
+      {
+       "name": "Merciless Death",
+       "maId": null
+      },
+      {
+       "name": "Sentinel Beast",
+       "maId": null
+      },
+      {
+       "name": "Metal Inquisitor",
+       "maId": 966,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Attacker",
+       "maId": 645,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Omen",
+       "maId": 452,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Helstar",
+       "maId": 142,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Titan Force",
+       "maId": null
+      },
+      {
+       "name": "Battle Ram",
+       "maId": 8989,
+       "genre": "Epic Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Fueled by Fire",
+       "maId": 43127,
+       "genre": "Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Demon Eyes",
+       "maId": 2537,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Crescent Shield",
+       "maId": 14955,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Pharaoh",
+       "maId": 2801,
+       "genre": "Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cage",
+       "maId": 417,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Doomsword",
+       "maId": 734,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Heathen",
+       "maId": 378,
+       "genre": "Technical Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Manilla Road",
+       "maId": 379,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Jag Panzer",
+       "maId": 548,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XI",
+     "jahr": 2008,
+     "bands": [
+      {
+       "name": "Hellhound",
+       "maId": 30535,
+       "genre": "Thrash/Heavy Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Cast Iron",
+       "maId": 124038,
+       "genre": "Heavy Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Timelord",
+       "maId": 58710,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Faith Factor",
+       "maId": 100338,
+       "genre": "Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Evil",
+       "maId": 5242,
+       "genre": "Heavy Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Artillery",
+       "maId": 249,
+       "genre": "Thrash Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Tokyo Blade",
+       "maId": 1444,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Girlschool",
+       "maId": 1506,
+       "genre": "Heavy Metal, NWOBHM",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Nasty Savage",
+       "maId": 960,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Flotsam and Jetsam",
+       "maId": 621,
+       "genre": "Power/Thrash Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XII",
+     "jahr": 2009,
+     "bands": [
+      {
+       "name": "Lizzy Borden",
+       "maId": 1544,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Abattoir",
+       "maId": 510,
+       "genre": "Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Tyrant",
+       "maId": 494,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Exxplorer",
+       "maId": 1570,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Exumer",
+       "maId": 1529,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Ruthless",
+       "maId": 1871,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cloven Hoof",
+       "maId": 780,
+       "genre": "NWOBHM/Heavy Metal (early); Heavy/Power Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Aska",
+       "maId": 883,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "In Solitude",
+       "maId": 18364,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Armored Saint",
+       "maId": 280,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Nwobhm Anniversary",
+       "maId": null
+      },
+      {
+       "name": "Picture",
+       "maId": 1747,
+       "genre": "Heavy Metal (early/later); Hard Rock (mid)",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Zouille",
+       "maId": null
+      },
+      {
+       "name": "Living Death",
+       "maId": 1596,
+       "genre": "Thrash/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Rigor Mortis",
+       "maId": 1101,
+       "genre": "Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Militia",
+       "maId": 1804,
+       "genre": "Thrash/Speed/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "The Gates of Slumber",
+       "maId": 24781,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Procession",
+       "maId": 126977,
+       "genre": "Epic Doom Metal",
+       "country": "Chile"
+      },
+      {
+       "name": "Deja Vu",
+       "maId": 65921,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XIII",
+     "jahr": 2010,
+     "bands": [
+      {
+       "name": "Steelwing",
+       "maId": 3540306077,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Roxxcalibur",
+       "maId": null
+      },
+      {
+       "name": "Crystal Viper",
+       "maId": 33867,
+       "genre": "Heavy/Power Metal",
+       "country": "Poland"
+      },
+      {
+       "name": "Emerald",
+       "maId": null
+      },
+      {
+       "name": "Obsession",
+       "maId": 1212,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Anacrusis",
+       "maId": 82,
+       "genre": "Thrash Metal (early); Progressive Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Watchtower",
+       "maId": 694,
+       "genre": "Progressive/Technical Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Savage Grace",
+       "maId": 1260,
+       "genre": "Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Omen",
+       "maId": 452,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Mortician",
+       "maId": 8023,
+       "genre": "Heavy Metal",
+       "country": "Austria"
+      },
+      {
+       "name": "Heart of Cygnus",
+       "maId": 108560,
+       "genre": "Progressive Metal/Rock",
+       "country": "United States"
+      },
+      {
+       "name": "RAM",
+       "maId": 9085,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "ADX",
+       "maId": 524,
+       "genre": "Heavy/Speed Metal",
+       "country": "France"
+      },
+      {
+       "name": "Kalapacs",
+       "maId": 1884,
+       "genre": "Heavy/Speed Metal",
+       "country": "Hungary"
+      },
+      {
+       "name": "Warrant",
+       "maId": 913,
+       "genre": "Power/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Satan’s Host",
+       "maId": null
+      },
+      {
+       "name": "Tygers of Pan Tang",
+       "maId": 801,
+       "genre": "NWOBHM/Heavy Metal (early); Hard Rock/AOR (mid); Heavy Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Fifth Angel",
+       "maId": 1214,
+       "genre": "Heavy/Power Metal/Hard Rock",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XIV",
+     "jahr": 2011,
+     "bands": [
+      {
+       "name": "Masters of Metal",
+       "maId": 3540362965,
+       "genre": "Speed/Thrash/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Vicious Rumors",
+       "maId": 678,
+       "genre": "Heavy/Power Metal (early); Groove Metal (mid); Heavy/Power/Groove Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Griffin",
+       "maId": 607,
+       "genre": "Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Breaker",
+       "maId": 254,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Brocas Helm",
+       "maId": 415,
+       "genre": "Epic Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Slauter Xstroyes",
+       "maId": 1894,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Bitch",
+       "maId": 5356,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Damien Thorne",
+       "maId": 1487,
+       "genre": "Heavy/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Hellhound",
+       "maId": 30535,
+       "genre": "Thrash/Heavy Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Alpha Tiger",
+       "maId": 3540326779,
+       "genre": "Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Crimson Glory",
+       "maId": 381,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Malice",
+       "maId": 706,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Satan",
+       "maId": 774,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Sacrifice",
+       "maId": 462,
+       "genre": "Thrash Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Sledge Leather",
+       "maId": 3540346483,
+       "genre": "Power/Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Death Dealer",
+       "maId": 87893,
+       "genre": "Heavy Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Metalucifer",
+       "maId": 48,
+       "genre": "Heavy/Speed Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Saracen",
+       "maId": 2924,
+       "genre": "Heavy Metal/NWOBHM (early); Heavy Metal/Progressive Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Enforcer",
+       "maId": 53941,
+       "genre": "Heavy/Speed Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Sign of the Jackal",
+       "maId": 3540276003,
+       "genre": "Heavy Metal",
+       "country": "Italy"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XV",
+     "jahr": 2012,
+     "bands": [
+      {
+       "name": "Psychotic Waltz",
+       "maId": 881,
+       "genre": "Progressive Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Sword",
+       "maId": 130,
+       "genre": "Heavy Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Slough Feg",
+       "maId": 296,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Mystic Force",
+       "maId": 2791,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Oz",
+       "maId": 866,
+       "genre": "Heavy Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Adramelch",
+       "maId": 1436,
+       "genre": "Progressive Power/Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Witch Cross",
+       "maId": 8555,
+       "genre": "Heavy Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Portrait",
+       "maId": 73691,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Cauchemar",
+       "maId": 3540311356,
+       "genre": "Heavy/Doom Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Arch / Matheos",
+       "maId": 3540333391,
+       "genre": "Progressive Metal",
+       "country": "United States"
+      },
+      {
+       "name": "NWoBHM-Allstar-Band",
+       "maId": null
+      },
+      {
+       "name": "Anvil",
+       "maId": 542,
+       "genre": "Heavy/Power Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Tytan",
+       "maId": 1633,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tension",
+       "maId": 489,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Whiplash",
+       "maId": 310,
+       "genre": "Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Ostrogoth",
+       "maId": 756,
+       "genre": "Heavy/Power Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Sentinel Beast",
+       "maId": null
+      },
+      {
+       "name": "Fueled by Fire",
+       "maId": 43127,
+       "genre": "Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Volture",
+       "maId": 3540318839,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XVI",
+     "jahr": 2013,
+     "bands": [
+      {
+       "name": "Borrowed Time",
+       "maId": 3540316087,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Eliminator",
+       "maId": 3540324073,
+       "genre": "Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Air Raid",
+       "maId": 3540330995,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "High Spirits",
+       "maId": 3540276808,
+       "genre": "Hard Rock/Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Morbid Saint",
+       "maId": 8939,
+       "genre": "Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Quartz",
+       "maId": 1687,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Holocaust",
+       "maId": 760,
+       "genre": "NWOBHM/Heavy Metal (early); Progressive Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Medieval Steel",
+       "maId": 1870,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Liege Lord",
+       "maId": 284,
+       "genre": "Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Possessed",
+       "maId": 914,
+       "genre": "Death/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Evil Invaders",
+       "maId": 3540294192,
+       "genre": "Thrash/Speed Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Attic",
+       "maId": 3540342742,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Toranaga",
+       "maId": 368,
+       "genre": "NWOBHM/Heavy Metal (early); Thrash Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Midnight",
+       "maId": 46617,
+       "genre": "Black/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "October 31",
+       "maId": 453,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Legend",
+       "maId": 17660,
+       "genre": "Epic Heavy Metal/Progressive Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Jack Starr",
+       "maId": 14398,
+       "genre": "Heavy Metal (early); Hard Rock/Blues (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Steel Prophet",
+       "maId": 317,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Angel Witch",
+       "maId": 537,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Warlord",
+       "maId": 264,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XVII",
+     "jahr": 2014,
+     "bands": [
+      {
+       "name": "Stallion",
+       "maId": 3540367297,
+       "genre": "Heavy/Speed Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Ranger",
+       "maId": 3540279861,
+       "genre": "Speed Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Deep Machine",
+       "maId": 9720,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Karion",
+       "maId": 67141,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Battleaxe",
+       "maId": 5120,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Hexx",
+       "maId": 1172,
+       "genre": "Power/Thrash Metal (early/later); Death Metal (mid)",
+       "country": "United States"
+      },
+      {
+       "name": "Sinner",
+       "maId": 909,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Warrior",
+       "maId": 786,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Flotsam and Jetsam",
+       "maId": 621,
+       "genre": "Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Jag Panzer",
+       "maId": 548,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Iron Kingdom",
+       "maId": 3540341994,
+       "genre": "Heavy Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Night Demon",
+       "maId": 3540358741,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Iron Curtain",
+       "maId": 3540291490,
+       "genre": "Heavy/Speed Metal",
+       "country": "Spain"
+      },
+      {
+       "name": "Persian Risk",
+       "maId": 2684,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Vardis",
+       "maId": 11687,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Lethal",
+       "maId": 1498,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Toxik",
+       "maId": 1293,
+       "genre": "Technical Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Metal Church",
+       "maId": 371,
+       "genre": "Heavy/Power/Thrash Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XVIII",
+     "jahr": 2015,
+     "bands": [
+      {
+       "name": "Exciter",
+       "maId": 1103,
+       "genre": "Speed Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Riot V",
+       "maId": 1191,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Uli Jon Roth",
+       "maId": null
+      },
+      {
+       "name": "Titan Force",
+       "maId": null
+      },
+      {
+       "name": "M-Pire of Evil",
+       "maId": 3540335811,
+       "genre": "Thrash Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Leatherwolf",
+       "maId": 1130,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Shok Paris",
+       "maId": 1231,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Fist",
+       "maId": 1591,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "At War",
+       "maId": 648,
+       "genre": "Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Heathen’s Rage",
+       "maId": null
+      },
+      {
+       "name": "Jutta Weinhold Band",
+       "maId": null
+      },
+      {
+       "name": "Blaspheme",
+       "maId": 681,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Mindless Sinner",
+       "maId": 23990,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Artizan",
+       "maId": 3540312855,
+       "genre": "Melodic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cobra",
+       "maId": 90408,
+       "genre": "Heavy Metal",
+       "country": "Peru"
+      },
+      {
+       "name": "Iron Thor",
+       "maId": null
+      },
+      {
+       "name": "Mausoleum Gate",
+       "maId": 3540304658,
+       "genre": "Heavy Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "The Unholy",
+       "maId": 3540374905,
+       "genre": "Heavy Metal",
+       "country": "Portugal"
+      },
+      {
+       "name": "Sacral Rage",
+       "maId": 3540347838,
+       "genre": "Progressive Speed/Power Metal",
+       "country": "Greece"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XIX",
+     "jahr": 2016,
+     "bands": [
+      {
+       "name": "Fates Warning",
+       "maId": 604,
+       "genre": "Progressive Heavy/Power Metal (early); Progressive Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Razor",
+       "maId": 315,
+       "genre": "Speed/Thrash Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Ross the Boss",
+       "maId": 3540261258,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Heir Apparent",
+       "maId": 940,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Praying Mantis",
+       "maId": null
+      },
+      {
+       "name": "The Rods",
+       "maId": 1683,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Rock Goddess",
+       "maId": 1417,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tokyo Blade",
+       "maId": 1444,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Kenn Nardi",
+       "maId": null
+      },
+      {
+       "name": "Artch",
+       "maId": 638,
+       "genre": "Heavy/Power Metal",
+       "country": "Norway"
+      },
+      {
+       "name": "Thrust",
+       "maId": 1876,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "SDI",
+       "maId": 3540501925,
+       "genre": "Melodic Power/Speed Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Mythra",
+       "maId": 5867,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Ski",
+       "maId": null
+      },
+      {
+       "name": "Iron Cross",
+       "maId": 873,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Savage Master",
+       "maId": 3540388351,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Dexter Ward",
+       "maId": 3540302237,
+       "genre": "Heavy Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Terminus",
+       "maId": 3540361959,
+       "genre": "Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Metalian",
+       "maId": 68621,
+       "genre": "Heavy/Speed Metal",
+       "country": "Canada"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XX",
+     "jahr": 2017,
+     "bands": [
+      {
+       "name": "Cirith Ungol",
+       "maId": 561,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Manilla Road",
+       "maId": 379,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Omen",
+       "maId": 452,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Ashbury",
+       "maId": null
+      },
+      {
+       "name": "Medieval Steel",
+       "maId": 1870,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Q5",
+       "maId": 1449,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Atrophy",
+       "maId": 647,
+       "genre": "Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Leather Leone",
+       "maId": null
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Majesty",
+       "maId": 297,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Night Demon",
+       "maId": 3540358741,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Traitors Gate",
+       "maId": 16938,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Visigoth",
+       "maId": 3540317566,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Wytch Hazel",
+       "maId": 3540330702,
+       "genre": "Hard Rock/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Eternal Champion",
+       "maId": 3540362562,
+       "genre": "Epic Heavy Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XXI",
+     "jahr": 2018,
+     "bands": [
+      {
+       "name": "Alien Force",
+       "maId": 5851,
+       "genre": "Heavy Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Heavy Load",
+       "maId": 113,
+       "genre": "Heavy/Power Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Flotsam and Jetsam",
+       "maId": 621,
+       "genre": "Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Raven",
+       "maId": 1129,
+       "genre": "NWOBHM/Heavy Metal, Speed Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Hittman",
+       "maId": 1450,
+       "genre": "Heavy/Power Metal (early/later); Heavy Metal/Hard Rock (mid)",
+       "country": "United States"
+      },
+      {
+       "name": "Winterhawk",
+       "maId": null
+      },
+      {
+       "name": "Grim Reaper",
+       "maId": 952,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Siren",
+       "maId": 1918,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Saracen",
+       "maId": 2924,
+       "genre": "Heavy Metal/NWOBHM (early); Heavy Metal/Progressive Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Cerebus",
+       "maId": 689,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Blaspheme",
+       "maId": 681,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Taist of Iron",
+       "maId": 1875,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Stalker",
+       "maId": 22600,
+       "genre": "Power Metal",
+       "country": "Brazil"
+      },
+      {
+       "name": "Ironflame",
+       "maId": 3540427236,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Exhorder",
+       "maId": 334,
+       "genre": "Thrash/Groove Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XXII",
+     "jahr": 2019,
+     "bands": [
+      {
+       "name": "Manilla Road",
+       "maId": 379,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Arija",
+       "maId": 272,
+       "genre": "Heavy Metal",
+       "country": "Russia"
+      },
+      {
+       "name": "Sortilège",
+       "maId": 1631,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Agent Steel",
+       "maId": 529,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Satan",
+       "maId": 774,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Vicious Rumors",
+       "maId": 678,
+       "genre": "Heavy/Power Metal (early); Groove Metal (mid); Heavy/Power/Groove Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Anthem",
+       "maId": 540,
+       "genre": "Heavy Metal (early); Heavy/Power Metal (later)",
+       "country": "Japan"
+      },
+      {
+       "name": "Culprit",
+       "maId": 1448,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cities",
+       "maId": 7130,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Texas Metal Legion",
+       "maId": null
+      },
+      {
+       "name": "Midnight",
+       "maId": 46617,
+       "genre": "Black/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Solstice",
+       "maId": 718,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Sacred Rite",
+       "maId": 461,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Juggernaut",
+       "maId": 1562,
+       "genre": "Technical Progressive Thrash/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Witherfall",
+       "maId": 3540422987,
+       "genre": "Heavy/Progressive Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Idle Hands",
+       "maId": 3540443095,
+       "genre": "Heavy Metal/Gothic Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Traveler",
+       "maId": 3540440441,
+       "genre": "Heavy Metal",
+       "country": "International"
+      },
+      {
+       "name": "Sabïre",
+       "maId": 3540448691,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "Canada"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True XXIII",
+     "jahr": 2023,
+     "bands": [
+      {
+       "name": "Aria",
+       "maId": 118847,
+       "genre": "Melodic Progressive/Power Metal/Hard Rock",
+       "country": "Venezuela"
+      },
+      {
+       "name": "Cirith Ungol",
+       "maId": 561,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Crypt Sermon",
+       "maId": 3540374280,
+       "genre": "Epic Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Geoff Tate",
+       "maId": 100172,
+       "genre": "Experimental/Soft Rock (early); Hard Rock (mid); Progressive Heavy/Power Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Heathen",
+       "maId": 378,
+       "genre": "Technical Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Helstar",
+       "maId": 142,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Infernal Majesty",
+       "maId": 1238,
+       "genre": "Thrash Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Old Mother Hell",
+       "maId": 3540431285,
+       "genre": "Epic Doom/Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Sanctuary",
+       "maId": 343,
+       "genre": "Heavy/Power/Thrash Metal (early); Groove/Progressive Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Sanhedrin",
+       "maId": 3540400801,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Slough Feg",
+       "maId": 296,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True Rising",
+     "jahr": 2021,
+     "bands": [
+      {
+       "name": "Candlemass",
+       "maId": 34,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Triumph of Death",
+       "maId": null
+      },
+      {
+       "name": "Kate’s Acid",
+       "maId": null
+      },
+      {
+       "name": "Ostrogoth",
+       "maId": 756,
+       "genre": "Heavy/Power Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Velvet Viper",
+       "maId": 1713,
+       "genre": "Power/Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Seven Sisters",
+       "maId": 3540383208,
+       "genre": "Heavy/Power Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Century",
+       "maId": 3540479464,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "The Night Eternal",
+       "maId": 3540455864,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Venator",
+       "maId": 3540465004,
+       "genre": "Heavy Metal",
+       "country": "Austria"
+      },
+      {
+       "name": "Blind Guardian",
+       "maId": 3,
+       "genre": "Speed Metal (early); Power Metal (later)",
+       "country": "Germany"
+      },
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Praying Mantis",
+       "maId": null
+      },
+      {
+       "name": "Killer",
+       "maId": 1644,
+       "genre": "Heavy/Speed Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Nestor",
+       "maId": null
+      },
+      {
+       "name": "Wheel",
+       "maId": 3540284897,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Megaton Sword",
+       "maId": 3540456046,
+       "genre": "Epic Heavy Metal",
+       "country": "Switzerland"
+      },
+      {
+       "name": "Sphinx",
+       "maId": null
+      }
+     ]
+    },
+    {
+     "name": "Keep It True Rising 2",
+     "jahr": 2022,
+     "bands": [
+      {
+       "name": "Steve Grimmett Tribute",
+       "maId": null
+      },
+      {
+       "name": "Holocaust",
+       "maId": 760,
+       "genre": "NWOBHM/Heavy Metal (early); Progressive Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Saracen",
+       "maId": 2924,
+       "genre": "Heavy Metal/NWOBHM (early); Heavy Metal/Progressive Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Mythra",
+       "maId": 5867,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Kev Riddles’ Baphomet",
+       "maId": null
+      },
+      {
+       "name": "Witch Cross",
+       "maId": 8555,
+       "genre": "Heavy Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Saxon",
+       "maId": 626,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Diamond Head",
+       "maId": 401,
+       "genre": "NWOBHM, Heavy Metal/Hard Rock",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Paul Di’Anno",
+       "maId": 1893,
+       "genre": "Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tygers of Pan Tang",
+       "maId": 801,
+       "genre": "NWOBHM/Heavy Metal (early); Hard Rock/AOR (mid); Heavy Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Quartz",
+       "maId": 1687,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Avenger",
+       "maId": 1985,
+       "genre": "NWOBHM/Heavy Metal, Speed Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Blitzkrieg",
+       "maId": 685,
+       "genre": "Heavy Metal, NWOBHM",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Demon Pact",
+       "maId": 7709,
+       "genre": "NWOBHM/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Wytch Hazel",
+       "maId": 3540330702,
+       "genre": "Hard Rock/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Riot City",
+       "maId": 3540386380,
+       "genre": "Heavy/Speed Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Konquest",
+       "maId": 3540466004,
+       "genre": "Heavy Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Venom Inc.",
+       "maId": 3540428312,
+       "genre": "Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Riot V",
+       "maId": 1191,
+       "genre": "Heavy/Power/Speed Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Satan",
+       "maId": 774,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tyrant",
+       "maId": 494,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Gravestone",
+       "maId": 1329,
+       "genre": "Progressive Rock (early); Heavy Metal (later)",
+       "country": "Germany"
+      },
+      {
+       "name": "Cloven Hoof",
+       "maId": 780,
+       "genre": "NWOBHM/Heavy Metal (early); Heavy/Power Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Torch",
+       "maId": 815,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Tytan",
+       "maId": 1633,
+       "genre": "NWOBHM, Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Tentation",
+       "maId": 3540398167,
+       "genre": "Heavy Metal",
+       "country": "France"
+      },
+      {
+       "name": "Iron Fate",
+       "maId": 76583,
+       "genre": "Power/Thrash Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Keep It True Rising III",
+     "jahr": 2023,
+     "bands": [
+      {
+       "name": "Amethyst",
+       "maId": 3540521358,
+       "genre": "Heavy Metal",
+       "country": "Switzerland"
+      },
+      {
+       "name": "Witchunter",
+       "maId": null
+      },
+      {
+       "name": "Triumpher",
+       "maId": 3540521732,
+       "genre": "Heavy/Power Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Destructor",
+       "maId": 1220,
+       "genre": "Thrash/Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Q5",
+       "maId": 1449,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Evil Invaders",
+       "maId": 3540294192,
+       "genre": "Thrash/Speed Metal",
+       "country": "Belgium"
+      },
+      {
+       "name": "Omen",
+       "maId": 452,
+       "genre": "Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Alive And Dangerous",
+       "maId": null
+      },
+      {
+       "name": "Flotsam and Jetsam",
+       "maId": 621,
+       "genre": "Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Doro",
+       "maId": 4220,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Tailgunner",
+       "maId": 3540503537,
+       "genre": "Heavy/Power Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Claymorean",
+       "maId": 23673,
+       "genre": "Epic Power Metal (early); Heavy/Power/Doom Metal (later)",
+       "country": "Serbia"
+      },
+      {
+       "name": "Wizzard",
+       "maId": 35608,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Phantom Spell",
+       "maId": null
+      },
+      {
+       "name": "Ambush",
+       "maId": 3540370666,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Metalucifer",
+       "maId": 48,
+       "genre": "Heavy/Speed Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Enforcer",
+       "maId": 53941,
+       "genre": "Heavy/Speed Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Watchtower",
+       "maId": 694,
+       "genre": "Progressive/Technical Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Metal Church",
+       "maId": 371,
+       "genre": "Heavy/Power/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Udo Dirkschneider",
+       "maId": null
+      }
+     ]
+    },
+    {
+     "name": "Keep It True Rising IV",
+     "jahr": 2024,
+     "bands": [
+      {
+       "name": "Night Demon",
+       "maId": 3540358741,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Writhen Hilt",
+       "maId": 3540540387,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Thriller",
+       "maId": 3540532817,
+       "genre": "Heavy/Power Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Traveler",
+       "maId": 3540440441,
+       "genre": "Heavy Metal",
+       "country": "International"
+      },
+      {
+       "name": "Hellwitch",
+       "maId": 3540439910,
+       "genre": "Heavy Metal",
+       "country": "Colombia"
+      },
+      {
+       "name": "Crystal Viper",
+       "maId": 33867,
+       "genre": "Heavy/Power Metal",
+       "country": "Poland"
+      },
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Nasty Savage",
+       "maId": 960,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Pentagram",
+       "maId": 443,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cirith Ungol",
+       "maId": 561,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Kerrigan",
+       "maId": 3540478981,
+       "genre": "Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Legendry",
+       "maId": 3540408803,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Fastkill",
+       "maId": 25775,
+       "genre": "Thrash Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Praying Mantis",
+       "maId": null
+      },
+      {
+       "name": "Stress & Metal Lady",
+       "maId": null
+      },
+      {
+       "name": "Savage Master",
+       "maId": 3540388351,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Victory",
+       "maId": 1588,
+       "genre": "Heavy Metal/Hard Rock",
+       "country": "Germany"
+      },
+      {
+       "name": "Leather",
+       "maId": 2786,
+       "genre": "Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Y&T",
+       "maId": null
+      },
+      {
+       "name": "Crimson Glory",
+       "maId": 381,
+       "genre": "Progressive Heavy/Power Metal",
+       "country": "United States"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hod",
+   "name": "Hammer of Doom",
+   "seite": "https://de.wikipedia.org/wiki/Hammer_of_Doom",
+   "ausgaben": [
+    {
+     "name": "Hammer of Doom I",
+     "jahr": 2009,
+     "bands": [
+      {
+       "name": "The Devils Blood",
+       "maId": null
+      },
+      {
+       "name": "Dark Quarterer",
+       "maId": 2502,
+       "genre": "Epic Heavy Metal (early); Progressive Metal (later)",
+       "country": "Italy"
+      },
+      {
+       "name": "Isole",
+       "maId": 33467,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "In Aevum Agere",
+       "maId": 117425,
+       "genre": "Power/Doom Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Ereb Altor",
+       "maId": 19273,
+       "genre": "Epic Doom/Viking Metal (early); Viking/Black Metal (later)",
+       "country": "Sweden"
+      },
+      {
+       "name": "Seamount",
+       "maId": 129504,
+       "genre": "Heavy/Doom Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom II",
+     "jahr": 2009,
+     "bands": [
+      {
+       "name": "Trouble",
+       "maId": 393,
+       "genre": "Doom Metal (early); Psychedelic Doom/Stoner Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Death Row",
+       "maId": 29917,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Pagan Altar",
+       "maId": 1139,
+       "genre": "NWOBHM/Heavy Metal, Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Count Raven",
+       "maId": 764,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "The Gates of Slumber",
+       "maId": 24781,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "The Lamp of Thoth",
+       "maId": 83979,
+       "genre": "Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Spiritus Mortis",
+       "maId": 15062,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Dark Forest",
+       "maId": 90561,
+       "genre": "Heavy/Power Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Fall of the Idols",
+       "maId": 16395,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom III",
+     "jahr": 2010,
+     "bands": [
+      {
+       "name": "The Wizard",
+       "maId": 3540393812,
+       "genre": "Doom/Stoner Metal",
+       "country": "Mexico"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Old Season",
+       "maId": 27083,
+       "genre": "Epic Heavy Metal",
+       "country": "Ireland"
+      },
+      {
+       "name": "Centurions Ghost",
+       "maId": 14849,
+       "genre": "Doom/Sludge Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Ahab",
+       "maId": 35791,
+       "genre": "Funeral Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Lord Vicar",
+       "maId": 122973,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "While Heaven Wept",
+       "maId": 2228,
+       "genre": "Epic Progressive/Power/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Asphyx",
+       "maId": 641,
+       "genre": "Death/Doom Metal",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Saint Vitus",
+       "maId": 35,
+       "genre": "Doom Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom IV",
+     "jahr": 2010,
+     "bands": [
+      {
+       "name": "Ghost",
+       "maId": 3540309157,
+       "genre": "Heavy Metal, Rock",
+       "country": "Sweden"
+      },
+      {
+       "name": "Eternal Elysium",
+       "maId": 7417,
+       "genre": "Stoner/Doom Metal",
+       "country": "Japan"
+      },
+      {
+       "name": "Procession",
+       "maId": 126977,
+       "genre": "Epic Doom Metal",
+       "country": "Chile"
+      },
+      {
+       "name": "Mirror of Deception",
+       "maId": 3839,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Griftegard",
+       "maId": 98943,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Jex Thoth",
+       "maId": 108711,
+       "genre": "Psychedelic Rock/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Sorcerer",
+       "maId": 5906,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Place of Skulls",
+       "maId": 1335,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Iron Man",
+       "maId": 4900,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Solitude Aeturnus",
+       "maId": 256,
+       "genre": "Epic Doom Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom V",
+     "jahr": 2011,
+     "bands": [
+      {
+       "name": "Pentagram",
+       "maId": 443,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "While Heaven Wept",
+       "maId": 2228,
+       "genre": "Epic Progressive/Power/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Primordial",
+       "maId": null
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Blood Farmers",
+       "maId": 5441,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Argus",
+       "maId": 92314,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Black Pyramid",
+       "maId": 117405,
+       "genre": "Stoner/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Age of Taurus",
+       "maId": 3540300320,
+       "genre": "Doom/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Arkham Witch",
+       "maId": 3540290241,
+       "genre": "Heavy/Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "In Solitude",
+       "maId": 18364,
+       "genre": "Heavy Metal",
+       "country": "Sweden"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom VI",
+     "jahr": 2011,
+     "bands": [
+      {
+       "name": "Manilla Road",
+       "maId": 379,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Doomsword",
+       "maId": 734,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Battleroar",
+       "maId": 5121,
+       "genre": "Epic Heavy/Power Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Mountain Throne",
+       "maId": 3540312554,
+       "genre": "Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Doomsday",
+       "maId": 18132,
+       "genre": "Neoclassical Power Metal",
+       "country": "Mexico"
+      },
+      {
+       "name": "The Devil's Blood",
+       "maId": null
+      },
+      {
+       "name": "Yet So Far",
+       "maId": null
+      },
+      {
+       "name": "Lord Vicar",
+       "maId": 122973,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Blood Ceremony",
+       "maId": 3540318499,
+       "genre": "Psychedelic Doom Metal/Rock",
+       "country": "Canada"
+      },
+      {
+       "name": "Forsaken",
+       "maId": 964,
+       "genre": "Epic Doom Metal",
+       "country": "Malta"
+      },
+      {
+       "name": "Orchid",
+       "maId": 3540297397,
+       "genre": "Heavy/Doom Metal/Rock",
+       "country": "United States"
+      },
+      {
+       "name": "The 11th Hour",
+       "maId": 3540293223,
+       "genre": "Melodic Doom/Death Metal",
+       "country": "Netherlands"
+      },
+      {
+       "name": "Nomad Son",
+       "maId": 3540258067,
+       "genre": "Doom Metal",
+       "country": "Malta"
+      },
+      {
+       "name": "Devil",
+       "maId": 3540318270,
+       "genre": "Doom Metal",
+       "country": "Norway"
+      },
+      {
+       "name": "Seamount",
+       "maId": 129504,
+       "genre": "Heavy/Doom Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom VII",
+     "jahr": 2012,
+     "bands": [
+      {
+       "name": "Demon",
+       "maId": 575,
+       "genre": "NWOBHM/Heavy Metal/Hard Rock (early); Progressive Rock/AOR (mid); Heavy Metal/Hard Rock (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Desolation Angels",
+       "maId": 4462,
+       "genre": "NWOBHM/Heavy Metal, Power Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Wrathblade",
+       "maId": 64663,
+       "genre": "Epic Heavy Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Pentagram",
+       "maId": 443,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "The Skull",
+       "maId": 3540379216,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Solstice",
+       "maId": 718,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Necros Christos",
+       "maId": 21328,
+       "genre": "Death/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Coven 13",
+       "maId": 34850,
+       "genre": "Heavy/Doom/Gothic Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom VIII",
+     "jahr": 2013,
+     "bands": [
+      {
+       "name": "Scorpion Child",
+       "maId": null
+      },
+      {
+       "name": "Blues Pills",
+       "maId": null
+      },
+      {
+       "name": "Ashbury",
+       "maId": null
+      },
+      {
+       "name": "Orchid",
+       "maId": 3540297397,
+       "genre": "Heavy/Doom Metal/Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Wheel",
+       "maId": 3540284897,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Below",
+       "maId": 3540372509,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Age of Taurus",
+       "maId": 3540300320,
+       "genre": "Doom/Heavy Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Altar of Oblivion",
+       "maId": 101486,
+       "genre": "Epic Doom/Heavy Metal",
+       "country": "Denmark"
+      },
+      {
+       "name": "Beelzefuzz",
+       "maId": 3540342936,
+       "genre": "Doom Metal/Hard Rock",
+       "country": "United States"
+      },
+      {
+       "name": "Year of the Goat",
+       "maId": null
+      },
+      {
+       "name": "Procession",
+       "maId": 126977,
+       "genre": "Epic Doom Metal",
+       "country": "Chile"
+      },
+      {
+       "name": "Jex Thoth",
+       "maId": 108711,
+       "genre": "Psychedelic Rock/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "While Heaven Wept",
+       "maId": 2228,
+       "genre": "Epic Progressive/Power/Doom Metal",
+       "country": "United States"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom IX",
+     "jahr": 2014,
+     "bands": [
+      {
+       "name": "Trouble",
+       "maId": 393,
+       "genre": "Doom Metal (early); Psychedelic Doom/Stoner Metal (later)",
+       "country": "United States"
+      },
+      {
+       "name": "Kadavar",
+       "maId": null
+      },
+      {
+       "name": "Jess and the Ancient Ones",
+       "maId": null
+      },
+      {
+       "name": "Reino Ermitano",
+       "maId": 39098,
+       "genre": "Doom Metal",
+       "country": "Peru"
+      },
+      {
+       "name": "Wolvespirit",
+       "maId": null
+      },
+      {
+       "name": "Saint Vitus",
+       "maId": 35,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Orange Goblin",
+       "maId": 1703,
+       "genre": "Stoner Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Avatarium",
+       "maId": 3540369803,
+       "genre": "Doom Metal/Rock",
+       "country": "Sweden"
+      },
+      {
+       "name": "The Ruins of Beverast",
+       "maId": 11562,
+       "genre": "Atmospheric Black/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Hamferd",
+       "maId": null
+      },
+      {
+       "name": "Mount Salem",
+       "maId": 3540359345,
+       "genre": "Psychedelic Rock/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Epitaph",
+       "maId": 18176,
+       "genre": "Thrash Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Doomocracy",
+       "maId": 3540386346,
+       "genre": "Epic Doom Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Mist",
+       "maId": 3540372883,
+       "genre": "Doom Metal",
+       "country": "Slovenia"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom X",
+     "jahr": 2015,
+     "bands": [
+      {
+       "name": "Pentagram",
+       "maId": 443,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Sorcerer",
+       "maId": 5906,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Skepticism",
+       "maId": 5222,
+       "genre": "Funeral Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "My Dying Bride",
+       "maId": 151,
+       "genre": "Doom/Death Metal (early); Gothic/Doom Metal (later)",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Candlemass",
+       "maId": 34,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "40 Watt Sun",
+       "maId": 3540323963,
+       "genre": "Doom Metal, Atmospheric Alternative Rock",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "The Order of Israfel",
+       "maId": 3540385206,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Caronte",
+       "maId": 3540330840,
+       "genre": "Doom/Stoner Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Black Oath",
+       "maId": 3540287649,
+       "genre": "Doom Metal",
+       "country": "Italy"
+      },
+      {
+       "name": "Doomshine",
+       "maId": 8842,
+       "genre": "Epic Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Path of Samsara",
+       "maId": null
+      },
+      {
+       "name": "Cross Vault",
+       "maId": 3540381991,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Lord Vigo",
+       "maId": 3540395214,
+       "genre": "Epic Doom Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom XI",
+     "jahr": 2016,
+     "bands": [
+      {
+       "name": "Primordial",
+       "maId": null
+      },
+      {
+       "name": "The Skull",
+       "maId": 3540379216,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Cauchemar",
+       "maId": 3540311356,
+       "genre": "Heavy/Doom Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Monasterium",
+       "maId": 3540412265,
+       "genre": "Epic Doom Metal",
+       "country": "Poland"
+      },
+      {
+       "name": "Samael",
+       "maId": null
+      },
+      {
+       "name": "Antimatter",
+       "maId": null
+      },
+      {
+       "name": "Lord Vicar",
+       "maId": 122973,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Universe 217",
+       "maId": null
+      },
+      {
+       "name": "Apostle of Solitude",
+       "maId": 78752,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Iron Void",
+       "maId": 3540269990,
+       "genre": "Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Night Gaunt",
+       "maId": 3540379837,
+       "genre": "Doom Metal",
+       "country": "Italy"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom XII",
+     "jahr": 2017,
+     "bands": [
+      {
+       "name": "Warning",
+       "maId": 10936,
+       "genre": "Doom Metal",
+       "country": "United Kingdom"
+      },
+      {
+       "name": "Lucifer’s Friend",
+       "maId": null
+      },
+      {
+       "name": "Procession",
+       "maId": 126977,
+       "genre": "Epic Doom Metal",
+       "country": "Chile"
+      },
+      {
+       "name": "Witchwood",
+       "maId": null
+      },
+      {
+       "name": "The Temple",
+       "maId": 121767,
+       "genre": "Doom Metal",
+       "country": "Greece"
+      },
+      {
+       "name": "Cirith Ungol",
+       "maId": 561,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Time Lord",
+       "maId": 58710,
+       "genre": "Power/Speed/Thrash Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Count Raven",
+       "maId": 764,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "The Doomsday Kingdom",
+       "maId": 3540409171,
+       "genre": "Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "The Vision Bleak",
+       "maId": 15041,
+       "genre": "Gothic Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Crippled Black Phoenix",
+       "maId": null
+      },
+      {
+       "name": "Naevus",
+       "maId": 3769,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Below",
+       "maId": 3540372509,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Cranial",
+       "maId": 3540404399,
+       "genre": "Atmospheric Sludge Metal",
+       "country": "Germany"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom XIII",
+     "jahr": 2018,
+     "bands": [
+      {
+       "name": "Goat Explosion",
+       "maId": 3540410988,
+       "genre": "Heavy/Doom/Stoner Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "The Wizards",
+       "maId": 3540448381,
+       "genre": "Heavy/Stoner/Doom Metal/Rock",
+       "country": "Spain"
+      },
+      {
+       "name": "Apostle of Solitude",
+       "maId": 78752,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Eric Clayton and the Nine",
+       "maId": null
+      },
+      {
+       "name": "While Heaven Wept",
+       "maId": 2228,
+       "genre": "Epic Progressive/Power/Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Smoulder",
+       "maId": 3540439938,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Canada"
+      },
+      {
+       "name": "Old Mother Hell",
+       "maId": 3540431285,
+       "genre": "Epic Doom/Heavy Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Dawn of Winter",
+       "maId": 2506,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Hällas",
+       "maId": null
+      },
+      {
+       "name": "Pale Divine",
+       "maId": 11866,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Stillborn",
+       "maId": 1613,
+       "genre": "Gothic/Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Sorcerer",
+       "maId": 5906,
+       "genre": "Epic Doom Metal",
+       "country": "Sweden"
+      },
+      {
+       "name": "Batuska",
+       "maId": null
+      },
+      {
+       "name": "Coven",
+       "maId": 3540476931,
+       "genre": "Heavy Metal",
+       "country": "France"
+      }
+     ]
+    },
+    {
+     "name": "Hammer of Doom XIV",
+     "jahr": 2019,
+     "bands": [
+      {
+       "name": "Crestfallen Queen",
+       "maId": 3540433956,
+       "genre": "Progressive Heavy/Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Orodruin",
+       "maId": 3966,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Antimatter",
+       "maId": null
+      },
+      {
+       "name": "The Skull",
+       "maId": 3540379216,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Uli Jon Roth",
+       "maId": null
+      },
+      {
+       "name": "Thronehammer",
+       "maId": 3540447603,
+       "genre": "Doom Metal",
+       "country": "International"
+      },
+      {
+       "name": "Iron Walrus",
+       "maId": 3540379680,
+       "genre": "Doom/Sludge Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Tanith",
+       "maId": 3540438120,
+       "genre": "Hard Rock/Heavy Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Messa",
+       "maId": 3540411369,
+       "genre": "Doom Metal/Rock",
+       "country": "Italy"
+      },
+      {
+       "name": "Mirror of Deception",
+       "maId": 3839,
+       "genre": "Doom Metal",
+       "country": "Germany"
+      },
+      {
+       "name": "Lord Vicar",
+       "maId": 122973,
+       "genre": "Doom Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Khemmis",
+       "maId": 3540375987,
+       "genre": "Doom Metal",
+       "country": "United States"
+      },
+      {
+       "name": "Swallow the Sun",
+       "maId": 12613,
+       "genre": "Melodic Doom/Death Metal",
+       "country": "Finland"
+      },
+      {
+       "name": "Scald",
+       "maId": 13927,
+       "genre": "Epic Doom Metal",
+       "country": "Russia"
+      },
+      {
+       "name": "Atlantean Kodex",
+       "maId": 75285,
+       "genre": "Epic Heavy/Doom Metal",
+       "country": "Germany"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

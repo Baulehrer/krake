@@ -2,7 +2,7 @@
 services:
   krake:
     build: .
-    image: krake:2.0.0-alpha.1
+    image: krake:2.1.0
     container_name: krake
     restart: unless-stopped
     ports:
@@ -14,6 +14,11 @@ services:
       KRAKE_AUFWAERMEN: "1"
       # auto (Standard: curl, bei Sperre Scrapling – das läuft nur mit --profile scrapling), curl oder scrapling
       KRAKE_MA_TRANSPORT: "${KRAKE_MA_TRANSPORT:-auto}"
+      # optional: Last.fm-API-Schlüssel (Last.fm verlangt dafür ein Pro-Abo) (in .env, nie ins Repo) – schaltet die Quelle „Last.fm“ frei
+      KRAKE_LASTFM_KEY: "${KRAKE_LASTFM_KEY:-}"
+      # optional: ListenBrainz-Token (kostenlos, nicht-kommerziell) für Top-Songs; Kontakt für MusicBrainz/ListenBrainz
+      KRAKE_LISTENBRAINZ_TOKEN: "${KRAKE_LISTENBRAINZ_TOKEN:-}"
+      KRAKE_KONTAKT: "${KRAKE_KONTAKT:-}"
       KRAKE_SCRAPLING_URL: "http://krake-scrapling:3100"
 
   # Optional: Chrome-Fingerabdruck über Scrapling (curl_cffi), ~700 MB

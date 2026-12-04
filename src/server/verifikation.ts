@@ -8,7 +8,11 @@ import { releaseGruppe } from "./quellen/ma-parser"
 import { istAndereFassung, sucheTitel, type YtVideo } from "./quellen/youtube"
 import { Vorrang } from "./warteschlange"
 import { titleKey } from "../shared/normalize"
-import type { MaRelease, MaTrack, ReleaseGruppe, Titel } from "../shared/types"
+import type { MaRelease, MaTrack, QuelleId, ReleaseGruppe, Titel } from "../shared/types"
+import { STANDARD_QUELLEN } from "../shared/types"
+import { analyseAusCache, analysiereAlbum } from "./quellen/rezensionen"
+import { lastfmAktiv, lastfmTopSongs, lfTopAusCache } from "./quellen/lastfm"
+import { lbTopAusCache, lbTopSongs, listenbrainzAktiv, maZuMbid, mbidAusCache } from "./quellen/listenbrainz"
 
 const MIN_BELEGE = 2
 const GUELTIG = 180 * TAG
@@ -19,6 +23,8 @@ export interface TitelWunsch {
   jahrVon?: number | null
   jahrBis?: number | null
   anzahl?: number
+  /** eingeschaltete DJ-Quellen: rz (Review-Highlights) und lf (Top-Songs) steuern die Songauswahl */
+  quellen?: Set<QuelleId>
 }
 
 /** Kein Song, sondern Zwischenspiel? */
@@ -139,6 +145,10 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   }
   if (new Set(tracks.map((t) => titleKey(t.title))).size < MIN_BELEGE) return []
 
+  // Beliebtheit einzelner Songs: von Rezensenten hervorgehoben (rz) und bei Last.fm oft gehört (lf)
+  const quellen = wunsch.quellen ?? new Set<QuelleId>(STANDARD_QUELLEN)
+  const beliebt = songBeliebtheit(maId, artist, reihenfolge.slice(0, 3), quellen)
+
   const kanalListe = await verifiziereKanaele(maId, artist, tracks)
   if (kanalListe.length === 0) return []
   const erlaubt = new Set(kanalListe.map((k) => k.channel_id))
@@ -177,6 +187,7 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   const bekannt = new Set(titel.map((t) => titleKey(t.title)))
   // fehlende Titel auf den verifizierten Kanälen nachsuchen (bevorzugt aus den besten Alben)
   const offen = tracks.filter((t) => !bekannt.has(titleKey(t.title)) && !ausTitel.has(titleKey(t.title)))
+    .sort((a, b) => (beliebt.get(titleKey(b.title)) ?? 0) - (beliebt.get(titleKey(a.title)) ?? 0))
   let suchen = 0
   for (const track of offen) {
     if (titel.length >= anzahl || suchen >= 3) break
@@ -192,7 +203,47 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   for (const t of titel) if (!einmalig.has(titleKey(t.title))) einmalig.set(titleKey(t.title), t)
   const wert = (t: Titel) => {
     const r = t.albumId ? albumById.get(t.albumId) : null
-    return (r ? albumWert(r) : 60) + Math.random() * 10
+    return (r ? albumWert(r) : 60) + (beliebt.get(titleKey(t.title)) ?? 0) + Math.random() * 10
   }
   return [...einmalig.values()].sort((a, b) => wert(b) - wert(a)).slice(0, Math.max(anzahl, 1))
+}
+
+/**
+ * Zusatzpunkte je Song (titleKey → 0 … ~16): Review-Highlights der besten Alben und Last.fm-Top-Songs.
+ * Fehlt etwas, wird es im Hintergrund geholt und wirkt beim nächsten Mal.
+ */
+const holtBeliebtheit = new Set<string>()
+function songBeliebtheit(maId: number, artist: string, alben: MaRelease[], quellen: Set<QuelleId>): Map<string, number> {
+  const out = new Map<string, number>()
+  const plus = (k: string, p: number) => out.set(k, (out.get(k) ?? 0) + p)
+  const nachladen = (key: string, fn: () => Promise<unknown>) => {
+    if (holtBeliebtheit.has(key)) return
+    holtBeliebtheit.add(key)
+    fn().catch(() => {}).finally(() => holtBeliebtheit.delete(key))
+  }
+  if (quellen.has("rz")) {
+    for (const album of alben) {
+      if (album.reviews <= 0) continue
+      const a = analyseAusCache(album.albumId)
+      if (!a) { nachladen(`rz:${album.albumId}`, () => analysiereAlbum(album.albumId, maId, Vorrang.Hintergrund)); continue }
+      for (const [k, n] of Object.entries(a.titel)) plus(k, 10 * (n / Math.max(1, a.reviews)))
+    }
+  }
+  if (quellen.has("bz") && listenbrainzAktiv()) {
+    const mbid = mbidAusCache(maId)
+    if (mbid === undefined) {
+      const ref = bandRef(maId)
+      if (ref) nachladen(`mb:${maId}`, () => maZuMbid(maId, ref.name, ref.country))
+    } else if (mbid) {
+      const top = lbTopAusCache(mbid)
+      if (top.size === 0) nachladen(`lbztop:${maId}`, () => lbTopSongs(mbid))
+      for (const [k, rang] of top) plus(k, rang <= 5 ? 6 : rang <= 15 ? 4 : 1)
+    }
+  }
+  if (quellen.has("lf") && lastfmAktiv()) {
+    const top = lfTopAusCache(artist)
+    if (top.size === 0) nachladen(`lftop:${maId}`, () => lastfmTopSongs(artist))
+    for (const [k, rang] of top) plus(k, rang <= 5 ? 8 : rang <= 15 ? 5 : 2)
+  }
+  return out
 }

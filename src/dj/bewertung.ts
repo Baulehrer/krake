@@ -32,12 +32,23 @@ export interface Bewertet {
   gross: boolean
 }
 
-/** 0 = völlig unbekannt … 1 = Weltstar (aus Deezer-Fans). */
-export function bekanntheit(k: Pick<Kandidat, "fans" | "belege">): number {
+/** 0 = völlig unbekannt … 1 = Weltstar (Last.fm-Hörer, sonst Deezer-Fans). */
+export function bekanntheit(k: Pick<Kandidat, "fans" | "belege" | "hoerer" | "lbHoerer">): number {
+  // Last.fm kennt den Metal-Untergrund besser als Deezer: 2.000 Hörer ≈ 0, 100.000 ≈ 0,57, 1 Mio. ≈ 0,9
+  if (k.hoerer != null && k.hoerer > 0) return clamp((Math.log10(k.hoerer) - 3.3) / 3, 0, 1)
+  // ListenBrainz hat rund ein Zehntel der Hörer: 200 ≈ 0, 5.000 ≈ 0,47, 100.000 ≈ 0,9
+  if (k.lbHoerer != null && k.lbHoerer > 0) return clamp((Math.log10(k.lbHoerer) - 2.3) / 3, 0, 1)
   if (k.fans !== null && k.fans >= 0) return clamp((Math.log10(Math.max(k.fans, 10)) - 2.3) / 4, 0, 1)
   // keine Fan-Zahl: steht er bei music-map/Deezer, ist er eher bekannt; nur MA → eher Untergrund
-  return k.belege.mm || k.belege.dz ? 0.5 : 0.22
+  return k.belege.mm || k.belege.dz || k.belege.lf || k.belege.bz ? 0.5 : 0.22
 }
+
+/** Ist die Bekanntheit wirklich gemessen (nicht nur geschätzt)? Ohne Messung kein 💎. */
+export const bekanntheitGemessen = (k: Pick<Kandidat, "fans" | "hoerer" | "lbHoerer">): boolean =>
+  k.fans !== null || (k.hoerer != null && k.hoerer > 0) || (k.lbHoerer != null && k.lbHoerer > 0)
+
+/** Kult-Faktor (Abspielungen je Hörer bei Last.fm): bis +20 % für Bands, die immer wieder gehört werden. */
+export const kultBonus = (k: Pick<Kandidat, "kult">): number => (k.kult != null ? clamp((k.kult - 35) / 100, 0, 0.2) : 0)
 
 export function aehnlichkeit(k: Kandidat): { wert: number; quellen: number } {
   const b = k.belege
@@ -46,6 +57,13 @@ export function aehnlichkeit(k: Kandidat): { wert: number; quellen: number } {
   if (b.mm) teile.push(0.35 + 0.55 * b.mm.weight)
   if (b.dz) teile.push(0.3 + 0.45 * (1 - Math.min(b.dz.rank, 50) / 50))
   if (b.yt) teile.push(Math.min(0.6, 0.3 + b.yt.count * 0.15))
+  if (b.lf) teile.push(0.3 + 0.6 * clamp(b.lf.match, 0, 1))
+  if (b.bz) teile.push(0.3 + 0.55 * clamp(b.bz.match, 0, 1))
+  if (b.rz) teile.push(0.35 + 0.1 * Math.min(b.rz.reviews, 5))
+  if (b.mu) teile.push(b.mu.nurLive ? 0.35 : (b.mu.aktuell ? 0.7 : 0.5) + 0.1 * Math.min(b.mu.musiker.length - 1, 2))
+  if (b.lb) teile.push(0.25 + 0.05 * Math.min(b.lb.alben, 5))
+  // Festival: zusammen mit der Startband auf dem Plakat = verwandt; sonst nur „gehört zur Szene“
+  if (b.fe) teile.push(b.fe.mitStart ? 0.6 : 0.12 + 0.04 * Math.min(b.fe.auftritte, 5))
   if (teile.length === 0) return { wert: 0, quellen: 0 }
   const konsens = 0.12 * (teile.length - 1)
   return { wert: clamp(Math.max(...teile) + konsens, 0, 1.3), quellen: teile.length }
@@ -85,8 +103,8 @@ export function bewerte(k: Kandidat, ctx: Kontext): Bewertet | null {
   // Entdeckerlaune: verschiebt zwischen bekannt und unbekannt (Qualität bleibt unberührt)
   const e = s.entdecker
   const entdecker = clamp(1 + (e - 0.5) * 2.4 * (0.5 - bek), 0.3, 2.2)
-  const score = aehnlich * fit ** 2 * aeraFit(ctx.aera, k) * qf * entdecker * g * (k.spielbar ? 1.1 : 1)
+  const score = aehnlich * fit ** 2 * aeraFit(ctx.aera, k) * qf * (1 + kultBonus(k)) * entdecker * g * (k.spielbar ? 1.1 : 1)
   // Geheimtipp nur bei bekannter Bekanntheit – „weiß nicht“ ist kein „unbekannt“
-  const geheimtipp = k.fans !== null && bek <= 0.4 && k.qualitaet !== null && k.qualitaet >= 77 && k.reviews >= 3 && stil.aehnlichkeit >= 0.6 && aehnlich >= 0.12
+  const geheimtipp = bekanntheitGemessen(k) && bek <= 0.4 && k.qualitaet !== null && k.qualitaet >= 77 && k.reviews >= 3 && stil.aehnlichkeit >= 0.6 && aehnlich >= 0.12
   return { k, score, aehnlich, stil, quellen, bekanntheit: bek, qualitaet: k.qualitaet, geheimtipp, gross: bek >= 0.6 }
 }

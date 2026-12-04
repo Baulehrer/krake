@@ -1,6 +1,6 @@
 /** Zugriff auf den KRAKE-Server. Adresse einstellbar – so funktioniert die HTML auch lokal geöffnet. */
 import type { DjApi } from "../dj/dj"
-import type { BandRef, KandidatenAntwort, MaAehnlich, MaBand, MaRelease, MaTrack, MaTreffer, Titel } from "../shared/types"
+import type { BandRef, FestivalInfo, KandidatenAntwort, MaAehnlich, MaBand, MaRelease, MaTrack, MaTreffer, QuelleId, Titel } from "../shared/types"
 import type { GenreSender } from "../shared/sender"
 
 let basis = ""
@@ -32,11 +32,17 @@ export const api = {
   release: (albumId: number, band: number) => hole<{ release: MaRelease & { releaseDate?: string; label?: string }; tracks: MaTrack[] }>(`/api/release/${albumId}?band=${band}`),
   lautheit: (videoId: string) => hole<{ db: number | null }>(`/api/lautheit/${videoId}`),
   defekt: (videoId: string) => hole<{ ok: boolean }>(`/api/defekt/${videoId}`).catch(() => null),
+  quellen: () => hole<{ verfuegbar: QuelleId[]; festivals: FestivalInfo[] }>(`/api/quellen`),
   bild: (url?: string | null) => (url ? `${serverAdresse()}/api/bild?url=${encodeURIComponent(url)}` : ""),
 }
 
 export const djApi: DjApi = {
-  kandidaten: (seeds, warm) => hole<KandidatenAntwort>(`/api/kandidaten?seeds=${seeds.join(",")}${warm.length ? `&warm=${warm.join(",")}` : ""}`),
+  kandidaten: (seeds, warm, wahl) => {
+    const p = new URLSearchParams({ seeds: seeds.join(",") })
+    if (warm.length) p.set("warm", warm.join(","))
+    if (wahl) { p.set("quellen", wahl.an.join(",")); if (wahl.festivals.length) p.set("fest", wahl.festivals.join(",")) }
+    return hole<KandidatenAntwort>(`/api/kandidaten?${p}`)
+  },
   titel: async (maId, q) => {
     const p = new URLSearchParams()
     if (q.aus.length) p.set("aus", q.aus.join(","))
@@ -45,6 +51,7 @@ export const djApi: DjApi = {
     if (q.bis) p.set("bis", String(q.bis))
     p.set("n", String(q.n))
     if (q.vorschau) p.set("vorschau", "1")
+    if (q.quellen) p.set("quellen", q.quellen.join(","))
     return (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${p}`)).titel
   },
 }

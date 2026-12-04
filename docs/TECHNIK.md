@@ -56,6 +56,10 @@ krake.baulehrer.de {
 | `KRAKE_MA_RESERVE_MIN` | `30` | so lange bleibt `auto` nach einer curl-Sperre bei Scrapling |
 | `KRAKE_SCRAPLING_URL` | `http://localhost:3100` | Adresse des Scrapling-Dienstes |
 | `KRAKE_USER_AGENT` | Chrome-UA | User-Agent für MA |
+| `KRAKE_LASTFM_KEY` | – | Last.fm-API-Schlüssel; **Last.fm verlangt dafür inzwischen ein Pro-Abo**. Ohne Schlüssel ist die Quelle „Last.fm“ aus. In `.env` eintragen, nie committen. |
+| `KRAKE_LISTENBRAINZ` | `1` | `0` schaltet ListenBrainz/MusicBrainz ab |
+| `KRAKE_LISTENBRAINZ_TOKEN` | – | optional: ListenBrainz-Token (für nicht-kommerzielle Nutzung kostenlos, nach Login unter listenbrainz.org/settings). Nur für die Top-Songs nötig; ähnliche Bands und Hörerzahlen gehen ohne. In `.env`, nie committen. |
+| `KRAKE_KONTAKT` | – | optional: Kontaktadresse im User-Agent für MusicBrainz/ListenBrainz (beide bitten darum) |
 
 ### Zugang zu Metal Archives
 
@@ -93,6 +97,38 @@ Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die T
 | `/` | Suche |
 | `1`–`5` | Vinyl · Liste · Lyrics · Archiv · Entdeckungen |
 
+## DJ-Quellen (Optionsmenü ⚙ → „DJ-Quellen“)
+
+Jede Quelle schlägt verwandte Bands vor und lässt sich einzeln an- und ausschalten („nur diese“ schaltet alle anderen aus).
+Die Sicherheitstore bleiben immer an: Jede Band wird einer MA-ID zugeordnet, muss zum Stil passen und wird nur von YouTube-Kanälen
+gespielt, die ihre MA-Diskografie tragen.
+
+| Id | Quelle | Woher | Was sie beiträgt |
+|---|---|---|---|
+| `ma` | Metal Archives | MA „Similar artists“, 2 Sprünge | Hauptquelle, von Fans abgestimmt |
+| `bz` | ListenBrainz | MusicBrainz-ID über die MA-Adresse, dann `similar-artists`, `popularity` | offene Hörer-Verwandtschaft · Hörerzahlen (Bekanntheit, Kult-Faktor) · Top-Songs (mit Token); ohne Schlüssel, 1 Abruf/s |
+| `lf` | Last.fm | `artist.getsimilar`, `getinfo`, `gettoptracks` | Hörer-Verwandtschaft · Bekanntheit (Hörer) · Kult-Faktor (Abspielungen je Hörer, bis +20 %) · Top-Songs werden bevorzugt |
+| `rz` | Rezensenten | MA-Reviews der 3 meistbesprochenen Alben | in Reviews genannte Vergleichsbands · von Rezensenten hervorgehobene Songs werden bevorzugt |
+| `mu` | Musiker-Netz | MA-Bandseite „See also“ | Bands mit gemeinsamen Musikern (aktuell > früher > nur live) |
+| `lb` | Labelkollegen | MA-Labelkatalog (nur Labels ≤ 400 Releases) | gleiches kleines Label, ±3 Jahre um das Album |
+| `mm` | music-map | gnod-Daten | breiter Kontext |
+| `dz` | Deezer | „related artists“, Fans | Kontext + Bekanntheit |
+| `yt` | YouTube-Radio | YouTube-Music-Radio aus deinen Likes | Klangnähe |
+| `fe` | Festival-Filter | Line-ups Keep It True / Hammer of Doom | **Filter:** nur Bands, die dort gespielt haben; mit der Startband auf einem Plakat = verwandt |
+
+Beispiele: nur `lf` = reine Last.fm-Verwandtschaft · nur `fe` (Keep It True) = Festival-Sender · `ma` + `fe` = Dio-Verwandte, die auf dem KIT standen.
+Langsame Quellen (Musiker, Labels, Reviews) liefern beim ersten Mal wenig und laden im Hintergrund nach. Ab dem nächsten Abruf (alle ~8 Titel) sind sie voll da.
+
+API: `/api/kandidaten?seeds=…&quellen=ma,lf,fe&fest=kit,hod` · `/api/quellen` (verfügbare Quellen + Festivals) ·
+Prüfstand: `bun scripts/dj-pruefstand.ts --start "Dio" --quellen ma,fe --fest kit`.
+
+Festival-Daten neu erzeugen: `bun scripts/festivals-holen.ts` (holt die Line-ups aus der deutschen Wikipedia und ordnet die Bands
+MA-IDs zu; mehrdeutige Namen über gegenseitige MA-Empfehlungen der Festival-Bands, dann Stil, dann kleinste MA-ID).
+
 ## Datenquellen
 
-Metal Archives (Bands, Empfehlungen, Diskografien, Wertungen) · YouTube · music-map.com · Deezer API · LRCLIB (Songtexte).
+Metal Archives (Bands, Empfehlungen, Diskografien, Wertungen, Reviews, Labels) · YouTube · music-map.com · Deezer API · Last.fm API · ListenBrainz/MusicBrainz (MetaBrainz Foundation) · LRCLIB (Songtexte).
+
+Festival-Line-ups in `src/server/daten/festivals.json` stammen aus den Wikipedia-Artikeln
+[Keep It True](https://de.wikipedia.org/wiki/Keep_It_True) und [Hammer of Doom](https://de.wikipedia.org/wiki/Hammer_of_Doom)
+(Autoren siehe Versionsgeschichte), Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); die Datei steht unter derselben Lizenz.

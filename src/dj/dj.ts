@@ -4,16 +4,20 @@
  */
 import { titleKey } from "../shared/normalize"
 import { stilProfil, type StilProfil } from "../shared/stil"
-import type { BandRef, Kandidat, KandidatenAntwort, Titel } from "../shared/types"
+import { STANDARD_QUELLEN, type BandRef, type Kandidat, type KandidatenAntwort, type QuelleId, type Titel } from "../shared/types"
 import { bewerte, type Bewertet, type Kontext } from "./bewertung"
 import { erklaere, type Erklaerung, type Sprache } from "./erklaerung"
 import { dislike, gehoert, istGesperrt, LEER, like, likeZurueck, type DislikeArt, type Geschmack } from "./geschmack"
 import { naechsterSlot, waehle, type Gespielt, type Slot } from "./planer"
 import { jahresSpanne, senderProfil, type Sender } from "./sender"
 
+/** Welche DJ-Quellen an sind und welche Festivals als Filter gelten (Optionsmenü). */
+export interface QuellenWahl { an: QuelleId[]; festivals: string[] }
+export const STANDARD_WAHL: QuellenWahl = { an: [...STANDARD_QUELLEN], festivals: ["kit"] }
+
 export interface DjApi {
-  kandidaten(seeds: number[], warm: string[]): Promise<KandidatenAntwort>
-  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean }): Promise<Titel[]>
+  kandidaten(seeds: number[], warm: string[], wahl?: QuellenWahl): Promise<KandidatenAntwort>
+  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean; quellen?: QuelleId[] }): Promise<Titel[]>
 }
 
 export interface Eintrag {
@@ -25,6 +29,8 @@ export interface Eintrag {
   via?: number
   geheimtipp: boolean
   erklaerung: Erklaerung
+  /** Quellen, die diese Band vorgeschlagen haben */
+  quellen?: QuelleId[]
   /** Zeitpunkt des Abspielens (nur im Verlauf) */
   gespieltAm?: number
 }
@@ -51,8 +57,10 @@ export class DJ {
   fokus: BandRef | null = null
   aktuell: Eintrag | null = null
   status: "leer" | "sucht" | "bereit" = "leer"
-  /** Für die Anzeige: wie viele Bands im Pool, wie viele passen */
-  statistik = { kandidaten: 0, passend: 0, offen: 0 }
+  /** Für die Anzeige: wie viele Bands im Pool, wie viele passen, was jede Quelle beigetragen hat */
+  statistik: { kandidaten: number; passend: number; offen: number; beitrag?: KandidatenAntwort["beitrag"]; ersatz?: boolean } = { kandidaten: 0, passend: 0, offen: 0 }
+  /** eingeschaltete Quellen (Optionsmenü) */
+  quellen: QuellenWahl = structuredClone(STANDARD_WAHL)
 
   private antwort: KandidatenAntwort | null = null
   private profil: StilProfil = {}
@@ -135,7 +143,7 @@ export class DJ {
     if (!this.sender) return
     const s = this.sender
     const gen = this.generation
-    const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos())
+    const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos(), this.quellen)
     if (gen !== this.generation || s !== this.sender) return // veraltet: anderer Sender läuft schon
     this.antwort = a
     for (const seed of a.seeds) {
@@ -160,7 +168,7 @@ export class DJ {
       .filter((k) => !this.fehlgeschlagen.has(k.maId))
       .map((k) => bewerte(k, ctx))
       .filter((b): b is Bewertet => b !== null)
-    this.statistik = { kandidaten: this.antwort.kandidaten.length, passend: this.bewertet.length, offen: this.antwort.offen }
+    this.statistik = { kandidaten: this.antwort.kandidaten.length, passend: this.bewertet.length, offen: this.antwort.offen, beitrag: this.antwort.beitrag, ersatz: this.antwort.ersatz }
     // Warteschlange bereinigen: gesperrte Bands/Songs raus
     this.warteschlange = this.warteschlange.filter((e) => !istGesperrt(this.geschmack, e.titel.maId) && !this.geschmack.songSperren[e.titel.videoId])
   }
@@ -193,7 +201,7 @@ export class DJ {
     const s = this.sender!
     const spanne = jahresSpanne(s)
     const titelVon = async (maId: number) => {
-      const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0 })
+      const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0, quellen: this.quellen.an })
       const songs = this.gespielteSongs()
       return liste.find((t) => !this.geschmack.songSperren[t.videoId] && !this.gespielteVideos[t.videoId] && !songs.has(songKey(t))
         && !this.warteschlange.some((e) => e.titel.videoId === t.videoId || songKey(e.titel) === songKey(t))) ?? null
@@ -207,7 +215,9 @@ export class DJ {
 
     const gedaechtnis = this.gedaechtnis(extra)
     if (slot === "seed") {
-      const seeds = s.seeds.filter((b) => !this.fehlgeschlagen.has(b.maId) && !istGesperrt(this.geschmack, b.maId))
+      // Startbands, die nicht zum Festival-Filter passen, spielen selbst nicht mit
+      const imFilter = (id: number) => this.antwort?.seeds.find((x) => x.maId === id)?.imFilter !== false
+      const seeds = s.seeds.filter((b) => !this.fehlgeschlagen.has(b.maId) && !istGesperrt(this.geschmack, b.maId) && imFilter(b.maId))
       // Startband, die am längsten nicht lief
       const seed = seeds.filter((b) => !this.inPlanung.has(b.maId)).sort((a, b) => {
         const la = gedaechtnis.findLastIndex((g) => g.maId === a.maId), lb = gedaechtnis.findLastIndex((g) => g.maId === b.maId)
@@ -245,6 +255,7 @@ export class DJ {
     return {
       id: neueId(), titel: t, slot, genre, country, via: b?.k.belege.ma?.via,
       geheimtipp: !!b?.geheimtipp,
+      quellen: b ? (Object.keys(b.k.belege) as QuelleId[]) : [],
       erklaerung: this.fokus
         ? { slot, kette: [t.artist], punkte: [this.sprache === "de" ? `„Nur diese Band“ ist aktiv.` : `"Only this band" is active.`], geheimtipp: false }
         : erklaere(b, slot, s.seeds, (id) => this.namen.get(id), this.sprache, t.artist),
@@ -365,6 +376,16 @@ export class DJ {
     this.warteschlange = []
     this.melde()
     void this.fuelle()
+  }
+
+  /** Quellen im Optionsmenü geändert: neue Kandidaten holen, Warteschlange neu planen. */
+  async setzeQuellen(w: QuellenWahl): Promise<boolean> {
+    this.quellen = { an: [...w.an], festivals: [...w.festivals] }
+    if (!this.sender) return true
+    const fokus = this.fokus
+    const ok = await this.starte(this.sender)
+    if (fokus) this.fokus = fokus
+    return ok
   }
 
   /** Sender-Einstellungen geändert (Filter, Treue …), ohne neue Startband. */

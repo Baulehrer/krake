@@ -172,3 +172,78 @@ export function releaseGruppe(type: string): ReleaseGruppe {
   if (t === "single") return "single"
   return "other"
 }
+
+// ---------- Musiker-Netz ----------
+
+export interface Verbindung {
+  maId: number
+  name: string
+  /** Musiker der Startband, über den die Verbindung läuft */
+  musiker: string
+  /** spielt dort noch (nicht „ex-“) */
+  aktuell: boolean
+  /** nur live ausgeholfen */
+  live: boolean
+}
+
+/** „See also“-Zeilen der Besetzung: andere Bands der Musiker (nur verlinkte, also mit MA-ID). */
+export function parseVerbindungen(body: string, maId: number): Verbindung[] {
+  const out: Verbindung[] = []
+  const re = /<tr class="lineupRow">[\s\S]*?<a href="[^"]*\/artists\/[^"]+"[^>]*>([\s\S]*?)<\/a>[\s\S]*?<\/tr>\s*<tr class="lineupBandsRow">\s*<td[^>]*>([\s\S]*?)<\/td>/g
+  for (const m of body.matchAll(re)) {
+    const musiker = stripTags(m[1]!)
+    const zeile = m[2]!.replace(/^[\s\S]*?See also:/, "")
+    for (const b of zeile.matchAll(/(ex-)?<a href="[^"]*\/bands\/[^/"]+\/(\d+)">([\s\S]*?)<\/a>(\s*\(live\))?/g)) {
+      const id = Number(b[2])
+      if (!id || id === maId) continue
+      out.push({ maId: id, name: decodeEntities(stripTags(b[3]!)), musiker, aktuell: !b[1], live: !!b[4] })
+    }
+  }
+  return out
+}
+
+// ---------- Labels ----------
+
+/** Label-ID und -Name eines Releases (aus der Albumseite). */
+export function parseLabel(body: string): { id: number; name: string } | null {
+  const m = body.match(/<dt>Label:<\/dt>\s*<dd>\s*<a href="[^"]*\/labels\/[^/"]+\/(\d+)[^"]*">([\s\S]*?)<\/a>/)
+  return m ? { id: Number(m[1]), name: decodeEntities(stripTags(m[2]!)) } : null
+}
+
+export function labelAlbenUrl(labelId: number, start: number): string {
+  return `${MA}/label/ajax-albums/nbrPerPage/100/id/${labelId}/json/1?sEcho=1&iDisplayStart=${start}&iDisplayLength=100`
+}
+
+export interface LabelAlbum { maId: number; band: string; type: string; year: number | null }
+
+export function parseLabelAlben(body: string): { gesamt: number; alben: LabelAlbum[] } {
+  const j = JSON.parse(body) as { iTotalRecords: number; aaData: string[][] }
+  const alben: LabelAlbum[] = []
+  for (const row of j.aaData ?? []) {
+    // Splits verlinken mehrere Bands – jede zählt
+    for (const b of (row[0] ?? "").matchAll(/\/bands\/[^/"]+\/(\d+)\\?">([\s\S]*?)<\/a>/g)) {
+      alben.push({ maId: Number(b[1]), band: decodeEntities(stripTags(b[2]!)), type: stripTags(row[2] ?? ""), year: parseYear(row[3] ?? "") })
+    }
+  }
+  return { gesamt: j.iTotalRecords ?? 0, alben }
+}
+
+// ---------- Reviews ----------
+
+export function reviewsUrl(albumId: number): string {
+  return `${MA}/reviews/_/_/${albumId}/`
+}
+
+export interface Review { titel: string; wertung: number | null; text: string }
+
+/** Alle Reviews eines Albums (MA zeigt sie auf einer Seite). Text ohne HTML, Absätze als Leerzeilen. */
+export function parseReviews(body: string): Review[] {
+  const out: Review[] = []
+  for (const m of body.matchAll(/<h3 class="reviewTitle">([\s\S]*?)<\/h3>[\s\S]*?<div class="reviewContent">([\s\S]*?)<\/div>/g)) {
+    const kopf = stripTags(m[1]!)
+    const w = kopf.match(/-\s*(\d{1,3})%\s*$/)
+    const text = decodeEntities(m[2]!.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "")).replace(/[ \t]+/g, " ").trim()
+    out.push({ titel: kopf.replace(/\s*-\s*\d{1,3}%\s*$/, ""), wertung: w ? Number(w[1]) : null, text })
+  }
+  return out
+}

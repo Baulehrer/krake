@@ -15,8 +15,11 @@ import { starteAufwaermen } from "./aufwaermen"
 import { bandKey } from "../shared/normalize"
 import { GENRE_SENDER } from "../shared/sender"
 import { stilAehnlichkeit, stilProfil } from "../shared/stil"
-import type { BandRef, MaBand, ReleaseGruppe } from "../shared/types"
-import { ALLE_RELEASE_GRUPPEN } from "../shared/types"
+import type { BandRef, MaBand, QuelleId, ReleaseGruppe } from "../shared/types"
+import { ALLE_QUELLEN, ALLE_RELEASE_GRUPPEN } from "../shared/types"
+import { lastfmAktiv } from "./quellen/lastfm"
+import { listenbrainzAktiv } from "./quellen/listenbrainz"
+import { festivalListe } from "./quellen/festivals"
 
 const VERSION = (await Bun.file(join(import.meta.dir, "../../package.json")).json()).version as string
 const DIST = process.env.KRAKE_DIST || join(import.meta.dir, "../../dist")
@@ -65,6 +68,8 @@ async function api(url: URL): Promise<Response> {
 
   if (p === "/api/health") return json({ ok: true, name: "KRAKE", version: VERSION })
   if (p === "/api/status") return json({ ma: { ...maStatus(), transport: transportStatus() }, version: VERSION })
+  // Welche DJ-Quellen dieser Server anbietet (Last.fm nur mit Schlüssel) und welche Festivals er kennt
+  if (p === "/api/quellen") return json({ verfuegbar: ALLE_QUELLEN.filter((x) => (x !== "lf" || lastfmAktiv()) && (x !== "bz" || listenbrainzAktiv())), festivals: festivalListe() })
 
   if (p === "/api/suche") {
     const text = (q.get("q") ?? "").trim()
@@ -88,7 +93,8 @@ async function api(url: URL): Promise<Response> {
   if (p === "/api/kandidaten") {
     const seeds = zahlen(q.get("seeds"))
     if (seeds.length === 0) return fehler("seeds fehlt")
-    return json(await sammleKandidaten({ seeds, warm: liste(q.get("warm")) }))
+    const quellen = liste(q.get("quellen")).filter((x): x is QuelleId => (ALLE_QUELLEN as string[]).includes(x))
+    return json(await sammleKandidaten({ seeds, warm: liste(q.get("warm")), quellen, festivals: liste(q.get("fest")) }))
   }
 
   m = p.match(/^\/api\/titel\/(\d+)$/)
@@ -101,6 +107,7 @@ async function api(url: URL): Promise<Response> {
       jahrVon: Number(q.get("von")) || null,
       jahrBis: Number(q.get("bis")) || null,
       anzahl: Math.min(8, Number(q.get("n")) || 4),
+      quellen: q.has("quellen") ? new Set(liste(q.get("quellen")) as QuelleId[]) : undefined,
     }, vorrang)
     return json({ titel })
   }

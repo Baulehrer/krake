@@ -41,11 +41,28 @@ export function erklaere(b: Bewertet | null, slot: Slot, seeds: BandRef[], namen
       ? (de ? `Metal-Archives-Nutzer empfehlen ${k.name} direkt zu ${seedVia?.name ?? startName}.` : `Metal Archives users recommend ${k.name} for ${seedVia?.name ?? startName}.`)
       : (de ? `Über ${namen(via!) ?? "eine verwandte Band"} verbunden (2 Schritte).` : `Connected via ${namen(via!) ?? "a related band"} (2 steps).`))
   }
+  const b2 = k.belege
+  const seedVon = (id: number | undefined) => seeds.find((x) => x.maId === id)?.name ?? startName
+  if (b2.mu) {
+    const wer = b2.mu.musiker.slice(0, 2).join(de ? " und " : " and ")
+    punkte.push(b2.mu.nurLive
+      ? (de ? `${wer} half dort live aus.` : `${wer} played live with them.`)
+      : (de ? `Gleiche Musiker: ${wer} (${seedVon(b2.mu.via)}) ${b2.mu.aktuell ? "spielt" : "spielte"} auch hier.` : `Shared musicians: ${wer} (${seedVon(b2.mu.via)}) ${b2.mu.aktuell ? "plays" : "played"} here too.`))
+  }
+  if (b2.rz) punkte.push(de ? `In ${b2.rz.reviews} Reviews zu ${seedVon(b2.rz.via)} als Vergleich genannt.` : `Named as a comparison in ${b2.rz.reviews} reviews of ${seedVon(b2.rz.via)}.`)
+  if (b2.lf) punkte.push(de ? `Last.fm-Hörer verbinden ${k.name} mit ${seedVon(b2.lf.via)} (${Math.round(b2.lf.match * 100)} %).` : `Last.fm listeners link ${k.name} to ${seedVon(b2.lf.via)} (${Math.round(b2.lf.match * 100)} %).`)
+  if (b2.bz) punkte.push(de ? `ListenBrainz-Hörer verbinden ${k.name} mit ${seedVon(b2.bz.via)} (${Math.round(b2.bz.match * 100)} %).` : `ListenBrainz listeners link ${k.name} to ${seedVon(b2.bz.via)} (${Math.round(b2.bz.match * 100)} %).`)
+  if (b2.lb) punkte.push(de ? `Labelkollege bei ${b2.lb.label} zur selben Zeit.` : `Label mate on ${b2.lb.label} at the same time.`)
+  if (b2.fe) punkte.push(b2.fe.mitStart
+    ? (de ? `Stand mit ${startName} auf dem Plakat von ${b2.fe.festivals.join(" & ")}.` : `Shared the bill with ${startName} at ${b2.fe.festivals.join(" & ")}.`)
+    : (de ? `Spielte ${b2.fe.auftritte}× auf ${b2.fe.festivals.join(" & ")}.` : `Played ${b2.fe.festivals.join(" & ")} ${b2.fe.auftritte}×.`))
   const fremd = [k.belege.mm && "music-map", k.belege.dz && "Deezer", k.belege.yt && (de ? "YouTube-Radio" : "YouTube radio")].filter(Boolean)
   if (fremd.length) punkte.push(de ? `Auch ${fremd.join(" & ")} sehen die Verwandtschaft.` : `${fremd.join(" & ")} agree.`)
   punkte.push(de ? `Stil: ${k.genre} (${Math.round(b.stil.aehnlichkeit * 100)} % passend).` : `Style: ${k.genre} (${Math.round(b.stil.aehnlichkeit * 100)} % match).`)
   if (k.qualitaet !== null && k.reviews > 0) punkte.push(de ? `Albumwertung bei MA: Ø ${k.qualitaet} % aus ${k.reviews} Reviews.` : `MA album rating: avg ${k.qualitaet} % from ${k.reviews} reviews.`)
-  if (k.fans !== null) punkte.push(de ? `${fmt(k.fans, sprache)} Fans bei Deezer.` : `${fmt(k.fans, sprache)} fans on Deezer.`)
+  if (k.hoerer) punkte.push(de ? `${fmt(k.hoerer, sprache)} Hörer bei Last.fm${k.kult ? `, ${fmt(k.kult, sprache)} Abspielungen je Hörer` : ""}.` : `${fmt(k.hoerer, sprache)} Last.fm listeners${k.kult ? `, ${fmt(k.kult, sprache)} plays each` : ""}.`)
+  else if (k.lbHoerer) punkte.push(de ? `${fmt(k.lbHoerer, sprache)} Hörer bei ListenBrainz${k.kult ? `, ${fmt(k.kult, sprache)} Abspielungen je Hörer` : ""}.` : `${fmt(k.lbHoerer, sprache)} ListenBrainz listeners${k.kult ? `, ${fmt(k.kult, sprache)} plays each` : ""}.`)
+  else if (k.fans !== null) punkte.push(de ? `${fmt(k.fans, sprache)} Fans bei Deezer.` : `${fmt(k.fans, sprache)} fans on Deezer.`)
   if (b.geheimtipp) punkte.push(de ? "💎 Geheimtipp: stark bewertet, aber kaum bekannt." : "💎 Hidden gem: highly rated, barely known.")
   return { slot, kette, punkte, geheimtipp: b.geheimtipp }
 }

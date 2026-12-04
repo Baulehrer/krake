@@ -62,6 +62,17 @@ export interface Titel {
   channelName: string
 }
 
+/**
+ * Die DJ-Quellen (Module). Jede kann im Optionsmenü an- und ausgeschaltet werden.
+ * Alle schlagen nur vor – gespielt wird nur, was einer MA-Band zugeordnet, auf YouTube
+ * verifiziert ist und das Stil-Tor passiert.
+ */
+export type QuelleId = "ma" | "mm" | "dz" | "yt" | "lf" | "bz" | "rz" | "mu" | "lb" | "fe"
+export const ALLE_QUELLEN: QuelleId[] = ["ma", "lf", "bz", "rz", "mu", "lb", "mm", "dz", "yt", "fe"]
+export const STANDARD_QUELLEN: QuelleId[] = ["ma", "lf", "bz", "rz", "mu", "lb", "mm", "dz", "yt"]
+
+export interface FestivalInfo { id: string; name: string; ausgaben: number; bands: number; zugeordnet: number }
+
 export interface Beleg {
   /** MA-Empfehlung: Stimmen, über welche Startband, Sprünge */
   ma?: { score: number; via: number; hops: number }
@@ -71,12 +82,29 @@ export interface Beleg {
   dz?: { rank: number; via: number }
   /** Wie oft im YouTube-Music-Radio aufgetaucht */
   yt?: { count: number }
+  /** Last.fm „similar“ (match 0–1) */
+  lf?: { match: number; via: number }
+  /** ListenBrainz: gemeinsame Hör-Sitzungen, match 0–1 */
+  bz?: { match: number; via: number }
+  /** In MA-Reviews der Startband genannt: in wie vielen Reviews */
+  rz?: { reviews: number; via: number }
+  /** Gemeinsame Musiker mit der Startband (aktuell = noch aktiv dort) */
+  mu?: { musiker: string[]; aktuell: boolean; nurLive: boolean; via: number }
+  /** Gleiches Label zur gleichen Zeit wie die Startband */
+  lb?: { label: string; alben: number; via: number }
+  /** Auf dem Festival gespielt; mitStart = zusammen mit einer Startband auf dem Plakat */
+  fe?: { festivals: string[]; auftritte: number; mitStart: boolean }
 }
 
 export interface Kandidat extends BandRef {
   belege: Beleg
   /** Deezer-Fans (Bekanntheit), null = unbekannt */
   fans: number | null
+  /** Last.fm-Hörer und Abspielungen je Hörer („Kult-Faktor“), null = unbekannt */
+  hoerer?: number | null
+  /** Hörer bei ListenBrainz (kleinere Nutzerschaft als Last.fm) */
+  lbHoerer?: number | null
+  kult?: number | null
   /** Bayes-geglättete Albumwertung (0–100), null = noch keine Diskografie */
   qualitaet: number | null
   reviews: number
@@ -87,10 +115,15 @@ export interface Kandidat extends BandRef {
 }
 
 export interface KandidatenAntwort {
-  seeds: Array<BandRef & { qualitaet: number | null; jahre: Kandidat["jahre"]; fans: number | null }>
+  /** imFilter = false: Startband passt nicht zum Festival-Filter und wird selbst nicht gespielt */
+  seeds: Array<BandRef & { qualitaet: number | null; jahre: Kandidat["jahre"]; fans: number | null; imFilter?: boolean }>
   kandidaten: Kandidat[]
   /** Namen, die noch einer MA-ID zugeordnet werden (kommen beim nächsten Abruf dazu) */
   offen: number
+  /** Welche Quellen wie viele Kandidaten beigetragen haben (für Anzeige und Prüfstand) */
+  beitrag?: Partial<Record<QuelleId, number>>
+  /** Die gewählten Quellen fanden zu wenig – Metal Archives hat ausgeholfen */
+  ersatz?: boolean
 }
 
 export interface YtRadioEintrag { artist: string; title: string; videoId: string; maId: number | null }

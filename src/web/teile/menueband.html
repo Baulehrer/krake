@@ -168,6 +168,32 @@
                 </button>
               </template>
             </div>
+            <div class="quellen-kopf">
+              <p class="popover-title" x-text="t('djQuellen')"></p>
+              <button type="button" class="btn-link small" @click="quellenStandard()" x-text="t('quellenStandard')"></button>
+            </div>
+            <p class="muted small" x-text="t('djQuellenHinweis')"></p>
+            <p class="hinweis-ersatz small" x-show="sender && statistik.ersatz" x-text="t('quellenErsatz')"></p>
+            <ul class="quellen-liste">
+              <template x-for="q in quellenListe" :key="q.id">
+                <li class="quelle" :class="{ 'ist-aus': !quelleAn(q.id), 'nicht-da': !quelleVerfuegbar(q.id) }">
+                  <button type="button" class="toggle" role="switch" :aria-checked="quelleAn(q.id) && quelleVerfuegbar(q.id)" :disabled="!quelleVerfuegbar(q.id)" @click="quelleUmschalten(q.id)">
+                    <span class="toggle-track"></span>
+                  </button>
+                  <span class="quelle-text">
+                    <span class="quelle-name"><span x-text="q.name[sprache === 'de' ? 0 : 1]"></span>
+                      <span class="quelle-zahl tabular" x-show="beitragVon(q.id) !== null" x-text="'· ' + beitragVon(q.id) + ' ' + t('bandsImPool')"></span></span>
+                    <span class="quelle-info muted" x-text="quelleVerfuegbar(q.id) ? q.text[sprache === 'de' ? 0 : 1] : t('quellenKeinSchluessel')"></span>
+                  </span>
+                  <button type="button" class="btn-link small quelle-nur" x-show="quelleVerfuegbar(q.id)" @click="quellenNur(q.id)" x-text="t('quellenNur')"></button>
+                  <div class="festival-wahl" x-show="q.id === 'fe' && quelleAn('fe')">
+                    <template x-for="f in festivalListe" :key="f.id">
+                      <button type="button" class="chip" :aria-pressed="quellen.festivals.includes(f.id)" @click="festivalUmschalten(f.id)" :title="f.ausgaben + ' × · ' + f.zugeordnet + ' ' + t('bandsImPool')" x-text="f.name"></button>
+                    </template>
+                  </div>
+                </li>
+              </template>
+            </ul>
             <p class="popover-title" x-text="t('sprache')"></p>
             <div class="segmented segmented-block">
               <button type="button" :aria-pressed="sprache === 'de'" @click="setzeSprache('de')">🇩🇪 Deutsch</button>
@@ -189,7 +215,7 @@
               <label class="btn btn-sm"><span x-text="t('importieren')"></span><input type="file" accept="application/json" hidden @change="importieren($event)" /></label>
               <button type="button" class="btn btn-sm btn-danger-ghost" @click="allesLoeschen()" x-text="loeschStufe ? t('wirklich') : t('loeschen')"></button>
             </div>
-            <p class="muted small versions-zeile">KRAKE <span x-text="version"></span> · <a href="https://www.metal-archives.com" target="_blank" rel="noopener">Metal Archives</a> · <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a></p>
+            <p class="muted small versions-zeile">KRAKE <span x-text="version"></span> · <a href="https://www.metal-archives.com" target="_blank" rel="noopener">Metal Archives</a> · <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> · <span x-text="t('festivalQuelle')"></span> <a href="https://de.wikipedia.org/wiki/Keep_It_True" target="_blank" rel="noopener">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>)</p>
           </div>
         </div>
       </div>
