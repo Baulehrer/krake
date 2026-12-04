@@ -11,7 +11,8 @@
       <template x-for="(p, i) in aktuell?.erklaerung.punkte ?? []" :key="i"><li x-text="p"></li></template>
     </ul>
   </section>
-  <section class="naechste">
+  <!-- In der Listen-Ansicht steht die Warteschlange schon groß in der Bühne – nicht doppelt zeigen -->
+  <section class="naechste" x-show="ansicht !== 'liste'">
     <p class="eyebrow"><span x-text="t('alsNaechstes')"></span> <span class="muted tabular" x-show="statistik.passend" x-text="'· ' + statistik.passend + ' ' + t('bandsPassen')"></span></p>
     <template x-for="e in warteschlange" :key="e.id">
       <div class="naechster">
