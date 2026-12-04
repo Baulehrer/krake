@@ -25,6 +25,8 @@ export interface TitelWunsch {
   anzahl?: number
   /** eingeschaltete DJ-Quellen: rz (Review-Highlights) und lf (Top-Songs) steuern die Songauswahl */
   quellen?: Set<QuelleId>
+  /** höchstens so viele Tracklisten neu bei MA holen (Standard 2; erster Titel eines Senders: 1) */
+  neueListen?: number
 }
 
 /** Kein Song, sondern Zwischenspiel? */
@@ -136,7 +138,7 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   const tracks: MaTrack[] = []
   for (const r of reihenfolge) {
     let t = tracksAusCache(r.albumId)
-    if (t.length === 0 && geholt < 2) {
+    if (t.length === 0 && geholt < (wunsch.neueListen ?? 2)) {
       geholt++
       t = await maTracks(r.albumId, maId, vorrang)
     }

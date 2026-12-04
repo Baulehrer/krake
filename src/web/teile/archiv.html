@@ -1,10 +1,16 @@
 <!-- Archiv: Metal-Archives-Browser -->
 <div class="archiv-ansicht" x-show="ansicht === 'archiv'">
   <p class="muted" x-show="!archiv.id" x-text="sprache === 'de' ? 'Such eine Band oder klick auf einen Bandnamen.' : 'Search a band or click a band name.'"></p>
-  <p class="muted" x-show="archiv.laedt">…</p>
-  <p class="notice small" x-show="archiv.fehler" x-text="archiv.fehler"></p>
-  <template x-if="archiv.daten && !archiv.laedt">
-    <div>
+  <div class="archiv-status" x-show="archiv.laedt || archiv.fehler || (aktuell && archiv.id && aktuell.titel.maId !== archiv.id)">
+    <span class="archiv-lade" x-show="archiv.laedt"><span class="lade-kreis" aria-hidden="true"></span><span x-text="sprache === 'de' ? 'Lädt aus Metal Archives …' : 'Loading from Metal Archives …'"></span></span>
+    <span class="archiv-fehler" x-show="archiv.fehler && !archiv.laedt"><span x-text="archiv.fehler"></span>
+      <button type="button" class="btn btn-sm" @click="archivNeuLaden()" x-text="sprache === 'de' ? 'Erneut versuchen' : 'Try again'"></button></span>
+    <button type="button" class="btn btn-sm btn-primary zur-laufenden" x-show="aktuell && archiv.id && aktuell.titel.maId !== archiv.id" @click="zurLaufendenBand()">
+      <svg class="icon-sm"><use href="#i-play" /></svg> <span x-text="(sprache === 'de' ? 'Läuft gerade: ' : 'Now playing: ') + (aktuell?.titel.artist ?? '')"></span>
+    </button>
+  </div>
+  <template x-if="archiv.daten">
+    <div :class="{ 'ist-veraltet': archiv.laedt }">
       <div class="archiv-kopf">
         <button type="button" class="icon-btn" x-show="archiv.stapel.length" @click="archivZurueck()" :aria-label="t('zurueck')"><svg class="icon"><use href="#i-back" /></svg></button>
         <img class="archiv-logo" x-show="archiv.daten.band?.logoUrl" :src="bild(archiv.daten.band?.logoUrl)" alt="" @error="$el.style.display = 'none'" />

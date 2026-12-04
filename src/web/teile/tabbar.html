@@ -1,7 +1,7 @@
 <!-- Untere Tab-Leiste (nur Handy) -->
 <nav class="tabbar" :aria-label="sprache === 'de' ? 'Ansichten' : 'Views'">
   <template x-for="[id, icon] in [['vinyl','i-disc'],['liste','i-list'],['lyrics','i-mic'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
-    <button type="button" :aria-current="ansicht === id ? 'page' : null" @click="ansicht = id; if (id === 'archiv' && !archiv.id && aktuell) oeffneArchiv(aktuell.titel.maId)">
+    <button type="button" :aria-current="ansicht === id ? 'page' : null" @click="id === 'archiv' ? oeffneArchivAktuell() : (ansicht = id)">
       <svg class="icon"><use :href="'#' + icon" /></svg><span x-text="t(id)"></span>
     </button>
   </template>

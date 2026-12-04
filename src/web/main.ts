@@ -40,6 +40,7 @@ const QUELLEN_INFO: Array<{ id: QuelleId; name: [string, string]; text: [string,
 ]
 
 const THEMES = [
+  { id: "huelle", label: "Plattenhülle", hint: "Hell, für Tageslicht", farbe: "#f2ede1", swatch: ["#f2ede1", "#2b2620", "#b5302a"] },
   { id: "classic", label: "Classic Metal", hint: "Schwarz · Signalrot", farbe: "#0b0b0c", swatch: ["#0b0b0c", "#1d1d21", "#d6202f"] },
   { id: "black", label: "Black Metal", hint: "Corpsepaint", farbe: "#040404", swatch: ["#040404", "#161616", "#e9e3d4"] },
   { id: "frost", label: "Frostbite", hint: "Eisblau", farbe: "#060c15", swatch: ["#060c15", "#122038", "#7cc6ff"] },
@@ -48,7 +49,6 @@ const THEMES = [
   { id: "pagan", label: "Pagan Forest", hint: "Moos · Bronze", farbe: "#0a100b", swatch: ["#0a100b", "#18241a", "#c79c4b"] },
   { id: "hair", label: "Hair Metal '84", hint: "Neon-Pink · Cyan", farbe: "#11051d", swatch: ["#11051d", "#ff3ea5", "#2ee6ff"] },
   { id: "gold", label: "Gold Record", hint: "Schwarz · Gold", farbe: "#0b0905", swatch: ["#0b0905", "#1d190f", "#d6b13c"] },
-  { id: "huelle", label: "Plattenhülle", hint: "Hell, für Tageslicht", farbe: "#f2ede1", swatch: ["#f2ede1", "#2b2620", "#b5302a"] },
 ]
 
 const JAHRZEHNTE = [1970, 1980, 1990, 2000, 2010, 2020]
@@ -72,7 +72,7 @@ function krake() {
   return {
     version: __KRAKE_VERSION__,
     themes: THEMES,
-    theme: document.documentElement.dataset.theme || "classic",
+    theme: document.documentElement.dataset.theme || "huelle",
     sprache: "de" as Sprache,
     genreSender: GENRE_SENDER,
     jahrzehnte: JAHRZEHNTE,
@@ -97,6 +97,10 @@ function krake() {
     warteschlange: [] as Eintrag[],
     verlauf: [] as Eintrag[],
     status: "leer" as DJ["status"],
+    // Ladering: Phase und Fortschritt (0–100) von der Senderwahl bis zum ersten Ton
+    ladePhase: null as null | "kandidaten" | "titel" | "player",
+    ladeFortschritt: 0,
+    _startZeit: 0,
     statistik: { kandidaten: 0, passend: 0, offen: 0 } as { kandidaten: number; passend: number; offen: number; beitrag?: KandidatenAntwort["beitrag"]; ersatz?: boolean },
     // DJ-Quellen (Optionsmenü)
     quellen: structuredClone(STANDARD_WAHL) as QuellenWahl,
@@ -116,7 +120,7 @@ function krake() {
     angleichen: true,
 
     lyr: { laedt: false, art: "missing" as "synced" | "plain" | "missing", zeilen: [] as Zeile[], text: "", aktiv: -1, versatz: 0, fuer: "" },
-    archiv: { laedt: false, id: 0, daten: null as any, release: null as any, releaseLaedt: false, stapel: [] as number[], fehler: "" },
+    archiv: { laedt: false, id: 0, daten: null as any, release: null as any, releaseLaedt: false, stapel: [] as number[], fehler: "", folgt: true },
 
     // ---------- Grundlagen ----------
     t(key: TextKey) { return t(key, this.sprache) },
@@ -142,10 +146,21 @@ function krake() {
       player = new Player("yt-player", {
         ende: () => void this.weiter(true),
         fehler: (code) => this.playerFehler(code),
-        zustand: (s) => { this.spielt = s; this.mediaZustand() },
+        zustand: (s) => {
+          this.spielt = s
+          this.mediaZustand()
+          if (s && this.ladePhase === "player") {
+            this.ladePhase = null
+            this.ladeFortschritt = 100
+            if (this._startZeit) console.info(`[KRAKE] Start in ${((performance.now() - this._startZeit) / 1000).toFixed(1)} s`)
+            this._startZeit = 0
+          }
+        },
         bereit: () => {},
       })
       player.lautstaerke = this.lautstaerke
+      // YouTube-API schon jetzt laden – spart beim ersten Sender die Ladezeit des Players
+      void player.init().catch(() => {})
 
       const speichern = spaeter(() => { void speicher.schreib("dj", dj.zustand()) })
       dj.beobachte(() => { this.sync(); speichern() })
@@ -157,8 +172,12 @@ function krake() {
       api.health().then(() => (this.serverFehler = false)).catch(() => (this.serverFehler = true))
       api.quellen().then((q) => { this.quellenVerfuegbar = q.verfuegbar; this.festivalListe = q.festivals }).catch(() => {})
       const beobachter = (this as any).$watch as (feld: string, fn: (wert: any) => void) => void
-      beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); this.speichereEinstellungen() })
+      beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); if (a === "archiv") this.oeffneArchivAktuell(); this.speichereEinstellungen() })
       beobachter("video", () => this.speichereEinstellungen())
+      // Archiv folgt dem Radio: neue Band läuft → Archiv zeigt sie (solange man nicht selbst woanders hingeklickt hat)
+      beobachter("aktuell", (e: Eintrag | null) => {
+        if (e && this.ansicht === "archiv" && this.archiv.folgt && e.titel.maId !== this.archiv.id) void this.oeffneArchiv(e.titel.maId, { merken: false, folgen: true })
+      })
     },
 
     speichereEinstellungen() {
@@ -213,6 +232,8 @@ function krake() {
       this.warteschlange = [...dj.warteschlange]
       this.verlauf = dj.verlauf.slice(-60).reverse()
       this.status = dj.status
+      if (dj.ladePhase) this.ladePhase = dj.ladePhase
+      else if (this.ladePhase !== "player") this.ladePhase = null
       this.statistik = { ...dj.statistik }
       this.fokus = dj.fokus
       const g = dj.geschmack
@@ -236,7 +257,7 @@ function krake() {
       this.theme = id
       document.documentElement.dataset.theme = id
       try { localStorage.setItem("krake.theme", id) } catch {}
-      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((x) => x.id === id)?.farbe ?? "#0b0b0c")
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((x) => x.id === id)?.farbe ?? "#f2ede1")
       if (speichern) this.speichereEinstellungen()
     },
     setzeSprache(s: Sprache) {
@@ -310,12 +331,17 @@ function krake() {
       this.suche.offen = false
       this.suche.text = ""
       this.status = "sucht"
+      this.ladePhase = "kandidaten"
+      this.ladeFortschritt = 0
+      this._startZeit = performance.now()
       try {
         const { seeds } = await api.genre(g.id)
         if (seeds.length === 0) throw new Error("leer")
         await this.starte(this.neuerSender({ art: "genre", name: this.sprache === "de" ? g.name : g.en, seeds, genreId: g.id, genre: g.genre, seedAnteil: 0 }))
       } catch {
         this.status = "leer"
+        this.ladePhase = null
+        this._startZeit = 0
         this.toast(this.t("serverWeg"))
       }
     },
@@ -323,15 +349,20 @@ function krake() {
       this.sender = s
       this.gespeicherterSender = s
       void speicher.schreib("sender", s)
-      player.init()
+      void player.init().catch(() => {})
       this.aktuell = null
       this.status = "sucht"
+      // Genre-Sender: Ring läuft schon seit dem Klick (Startbands holen) – nicht wieder bei 0 anfangen
+      if (!this._startZeit || this.ladePhase !== "kandidaten") { this.ladeFortschritt = 0; this._startZeit = performance.now() }
+      this.ladePhase = "kandidaten"
       try {
         if (!(await dj.starte(s))) return // inzwischen anderer Sender gewählt
         if (!dj.aktuell || dj.warteschlange.length) await this.weiter()
-        if (!dj.aktuell) this.toast(this.t("nichtsGefunden"))
+        if (!dj.aktuell) { this.ladePhase = null; this.toast(this.t("nichtsGefunden")) }
       } catch (err) {
         this.status = "leer"
+        this.ladePhase = null
+        this._startZeit = 0
         this.toast(`${this.t("serverWeg")} (${(err as Error).message})`)
       }
     },
@@ -382,6 +413,7 @@ function krake() {
       this.spiele(e)
     },
     spiele(e: Eintrag) {
+      if (!this.aktuell || this.ladePhase) this.ladePhase = "player"
       player.ausgleichDb = 0
       player.lade(e.titel.videoId)
       this.zeit = 0
@@ -419,7 +451,24 @@ function krake() {
       this.toast(this.sprache === "de" ? "Video nicht verfügbar – nächster Titel" : "Video unavailable – next track")
       void this.weiter()
     },
+    /** Ladering: jede Phase hat einen Zielbereich; innerhalb nähert sich der Ring dem Phasenende, ohne es zu erreichen. */
+    ladeTakt() {
+      const p = this.ladePhase
+      if (!p) return
+      const [von, bis] = p === "kandidaten" ? [2, 48] : p === "titel" ? [48, 86] : [86, 100]
+      const ziel = bis - 2
+      let f = Math.max(this.ladeFortschritt, von)
+      f += (ziel - f) * (p === "player" ? 0.12 : 0.05)
+      this.ladeFortschritt = Math.round(f * 10) / 10
+    },
+    ladeText() {
+      const de = this.sprache === "de"
+      return this.ladePhase === "titel" ? (de ? "Prüft Titel bei Metal Archives …" : "Verifying tracks on Metal Archives …")
+        : this.ladePhase === "player" ? (de ? "Legt die Platte auf …" : "Dropping the needle …")
+        : (de ? "Sucht passende Bands …" : "Looking for matching bands …")
+    },
     takt() {
+      this.ladeTakt()
       if (!player || !this.aktuell) return
       this.zeit = player.zeit()
       const d = player.dauer()
@@ -508,30 +557,66 @@ function krake() {
     lyricsSpringe(z: Zeile) { player.springe(Math.max(0, (z.ms - this.lyr.versatz) / 1000)) },
 
     // ---------- Archiv ----------
-    async oeffneArchiv(maId: number, merken = true) {
-      if (merken && this.archiv.id && this.archiv.id !== maId) this.archiv.stapel.push(this.archiv.id)
+    /**
+     * Archiv für eine Band öffnen. folgen = Archiv wechselt mit dem Radio mit (laufende Band);
+     * jede manuelle Navigation (Suche, ähnliche Band, Zurück) löst es vom Radio.
+     * Nur die jüngste Anfrage schreibt – ältere werden abgebrochen.
+     */
+    _archivAbruf: null as AbortController | null,
+    async oeffneArchiv(maId: number, opt: { merken?: boolean; folgen?: boolean; neu?: boolean } = {}) {
+      const merken = opt.merken ?? true
+      this.archiv.folgt = opt.folgen ?? maId === this.aktuell?.titel.maId
       this.ansicht = "archiv"
+      if (!opt.neu && maId === this.archiv.id && (this.archiv.daten || this.archiv.laedt) && !this.archiv.fehler) return
+      if (merken && this.archiv.id && this.archiv.id !== maId) this.archiv.stapel.push(this.archiv.id)
+      this._archivAbruf?.abort()
+      const abruf = new AbortController()
+      this._archivAbruf = abruf
+      const frist = setTimeout(() => abruf.abort(new DOMException("frist", "TimeoutError")), 20_000)
       this.archiv.id = maId
       this.archiv.laedt = true
       this.archiv.fehler = ""
       this.archiv.release = null
       try {
-        this.archiv.daten = await api.band(maId)
+        const daten = await api.band(maId, abruf.signal)
+        if (this._archivAbruf === abruf) this.archiv.daten = daten
       } catch (err) {
-        this.archiv.fehler = (err as Error).message
+        if (this._archivAbruf !== abruf) return
+        const zeit = abruf.signal.aborted
+        this.archiv.fehler = zeit ? (this.sprache === "de" ? "Metal Archives antwortet gerade nicht." : "Metal Archives is not responding right now.") : (err as Error).message
       } finally {
-        this.archiv.laedt = false
+        clearTimeout(frist)
+        if (this._archivAbruf === abruf) { this.archiv.laedt = false; this._archivAbruf = null }
       }
+    },
+    /** Archiv-Tab: laufende Band zeigen, außer man hat sich bewusst woanders hingeklickt. */
+    oeffneArchivAktuell() {
+      const id = this.aktuell?.titel.maId
+      if (id && id !== this.archiv.id && (this.archiv.folgt || !this.archiv.id)) void this.oeffneArchiv(id, { merken: !!this.archiv.id, folgen: true })
+      else if (this.ansicht !== "archiv") this.ansicht = "archiv"
+    },
+    archivNeuLaden() {
+      const id = this.archiv.id
+      if (!id) return
+      void this.oeffneArchiv(id, { merken: false, folgen: this.archiv.folgt, neu: true })
+    },
+    zurLaufendenBand() {
+      const id = this.aktuell?.titel.maId
+      if (id) void this.oeffneArchiv(id, { folgen: true })
     },
     archivZurueck() {
       const id = this.archiv.stapel.pop()
-      if (id) void this.oeffneArchiv(id, false)
+      if (id) void this.oeffneArchiv(id, { merken: false })
     },
     async oeffneRelease(albumId: number) {
       if (this.archiv.release?.release?.albumId === albumId) { this.archiv.release = null; return }
       this.archiv.releaseLaedt = true
+      const band = this.archiv.id
       try {
-        this.archiv.release = await api.release(albumId, this.archiv.id)
+        const r = await api.release(albumId, band)
+        if (this.archiv.id === band) this.archiv.release = r
+      } catch {
+        this.toast(this.sprache === "de" ? "Release konnte nicht geladen werden" : "Could not load release")
       } finally {
         this.archiv.releaseLaedt = false
       }

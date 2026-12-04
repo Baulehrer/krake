@@ -28,7 +28,7 @@ export const api = {
   status: () => hole<{ ma: { wartend: number; gesperrtBis: number } }>("/api/status"),
   suche: (q: string, signal?: AbortSignal) => hole<{ bands: MaTreffer[]; genres: GenreSender[] }>(`/api/suche?q=${encodeURIComponent(q)}`, signal),
   genre: (id: string) => hole<{ seeds: BandRef[] }>(`/api/genre/${id}`),
-  band: (id: number) => hole<{ band: MaBand | null; disko: MaRelease[]; aehnlich: MaAehnlich[]; qualitaet: { wert: number | null; reviews: number }; jahre: { von: number | null; bis: number | null }; fans: number | null }>(`/api/band/${id}`),
+  band: (id: number, signal?: AbortSignal) => hole<{ band: MaBand | null; disko: MaRelease[]; aehnlich: MaAehnlich[]; qualitaet: { wert: number | null; reviews: number }; jahre: { von: number | null; bis: number | null }; fans: number | null }>(`/api/band/${id}`, signal),
   release: (albumId: number, band: number) => hole<{ release: MaRelease & { releaseDate?: string; label?: string }; tracks: MaTrack[] }>(`/api/release/${albumId}?band=${band}`),
   lautheit: (videoId: string) => hole<{ db: number | null }>(`/api/lautheit/${videoId}`),
   defekt: (videoId: string) => hole<{ ok: boolean }>(`/api/defekt/${videoId}`).catch(() => null),
@@ -51,6 +51,7 @@ export const djApi: DjApi = {
     if (q.bis) p.set("bis", String(q.bis))
     p.set("n", String(q.n))
     if (q.vorschau) p.set("vorschau", "1")
+    if (q.eilig) p.set("eilig", "1")
     if (q.quellen) p.set("quellen", q.quellen.join(","))
     return (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${p}`)).titel
   },

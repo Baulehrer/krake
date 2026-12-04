@@ -14,7 +14,7 @@ Type a band (say **Dio**) or a genre, press play, and KRAKE keeps going for hour
 - **Tells you why.** Every track comes with a short explanation, for example *Dio → Black Sabbath → Witchfinder General*.
 - **Learns from you.** 👍 saves the song and plays the band more often. 👎 lets you skip the song, play the band less, or never play it again.
 - **Five views:** spinning vinyl, list, synced lyrics, a band archive with discography and members, and your discoveries. Video is optional.
-- **Desktop, tablet and phone.** Installable as an app (PWA), with 9 metal themes.
+- **Desktop, tablet and phone.** Installable as an app (PWA), with 9 metal themes (default: the light "Plattenhülle").
 - **Private by design.** Likes and history stay in your browser. The server only caches public music data.
 
 | Queue and history | Band archive |

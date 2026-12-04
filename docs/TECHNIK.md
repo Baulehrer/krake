@@ -18,6 +18,12 @@ Browser (eine HTML-Datei, Alpine.js)          Docker-Container „krake“ (Bun)
 
 Der Server kennt **keine Nutzer**. Alles Persönliche bleibt im Browser (Export/Import als JSON in den Einstellungen).
 
+### Schnellstart (seit 2.2.0)
+
+Beim Senderstart holt der DJ **gleichzeitig** die Kandidaten und schon einen Titel einer Startband (Genre-Sender: eine der Genre-Bands). Was zuerst spielbar ist, läuft. Den Rest der Warteschlange plant der DJ, sobald die Kandidaten da sind. Der erste Titel geht als `eilig=1` an `/api/titel`: Er überholt in der MA-Warteschlange alles andere und lädt höchstens eine neue Trackliste. Der Server wärmt außerdem beim Start die Startbands aller Genre-Sender vor. Kalte Bands: vorher 7–23 s bis zum ersten Titel, jetzt etwa 2–3 s. Den Fortschritt zeigt ein Ring um die drehende Platte (Phasen: Bands suchen → Titel prüfen → Platte auflegen). Die Browser-Konsole meldet `[KRAKE] Start in x s`.
+
+Das **Archiv folgt dem Radio**: Läuft eine neue Band, zeigt das offene Archiv sie automatisch. Wer selbst eine andere Band öffnet (Suche, ähnliche Band), löst es vom Radio. „Läuft gerade: …“ holt es zurück.
+
 ## Starten
 
 ```bash

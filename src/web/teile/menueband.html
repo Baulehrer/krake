@@ -80,7 +80,7 @@
       <!-- Ansichten -->
       <div class="segmented ansicht-tabs" role="tablist" :aria-label="sprache === 'de' ? 'Ansicht' : 'View'">
         <template x-for="[id, icon] in [['vinyl','i-disc'],['liste','i-list'],['lyrics','i-mic'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
-          <button type="button" role="tab" :aria-selected="ansicht === id" @click="ansicht = id; if (id === 'archiv' && !archiv.id && aktuell) oeffneArchiv(aktuell.titel.maId)" :title="t(id)">
+          <button type="button" role="tab" :aria-selected="ansicht === id" @click="id === 'archiv' ? oeffneArchivAktuell() : (ansicht = id)" :title="t(id)">
             <svg class="icon-sm"><use :href="'#' + icon" /></svg><span class="tab-label" x-text="t(id)"></span>
           </button>
         </template>

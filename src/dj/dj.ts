@@ -17,7 +17,7 @@ export const STANDARD_WAHL: QuellenWahl = { an: [...STANDARD_QUELLEN], festivals
 
 export interface DjApi {
   kandidaten(seeds: number[], warm: string[], wahl?: QuellenWahl): Promise<KandidatenAntwort>
-  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean; quellen?: QuelleId[] }): Promise<Titel[]>
+  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean; eilig?: boolean; quellen?: QuelleId[] }): Promise<Titel[]>
 }
 
 export interface Eintrag {
@@ -57,6 +57,8 @@ export class DJ {
   fokus: BandRef | null = null
   aktuell: Eintrag | null = null
   status: "leer" | "sucht" | "bereit" = "leer"
+  /** Für den Ladering: woran der DJ gerade arbeitet, bis der erste Titel bereitsteht. */
+  ladePhase: "kandidaten" | "titel" | null = null
   /** Für die Anzeige: wie viele Bands im Pool, wie viele passen, was jede Quelle beigetragen hat */
   statistik: { kandidaten: number; passend: number; offen: number; beitrag?: KandidatenAntwort["beitrag"]; ersatz?: boolean } = { kandidaten: 0, passend: 0, offen: 0 }
   /** eingeschaltete Quellen (Optionsmenü) */
@@ -70,6 +72,8 @@ export class DJ {
   private fehlgeschlagen = new Set<number>()
   private generation = 0
   private fuellt: Promise<void> | null = null
+  /** Kandidatenabruf beim Senderstart – das Auffüllen wartet darauf (Schnellstart spielt schon vorher). */
+  private kandidatenLauf: Promise<unknown> | null = null
   private seitKandidaten = 0
   private beobachter = new Set<() => void>()
 
@@ -108,12 +112,67 @@ export class DJ {
     this.antwort = null
     this.bewertet = []
     this.status = "sucht"
+    this.ladePhase = "kandidaten"
     this.melde()
     const gen = this.generation
-    await this.holeKandidaten()
+    // Kandidaten und (parallel) ein Titel der Startband – was zuerst spielbar ist, gewinnt
+    let kandFehler: unknown = null
+    const kand = this.holeKandidaten().then(() => "kand" as const, (err) => { kandFehler = err; return "fehler" as const })
+    this.kandidatenLauf = kand
+    void kand.finally(() => { if (this.kandidatenLauf === kand) this.kandidatenLauf = null })
+    const schnell = this.schnellstart(gen)
+    const sieger = await Promise.race([schnell.then((ok) => (ok ? "schnell" as const : kand)), kand])
     if (gen !== this.generation) return false
+    if (sieger === "schnell") {
+      // Rest der Warteschlange planen, sobald die Kandidaten da sind
+      void kand.then((r) => { if (r === "kand" && gen === this.generation) void this.fuelle() })
+      return true
+    }
+    if (sieger === "fehler") {
+      if (await schnell) return gen === this.generation
+      throw kandFehler
+    }
+    if (this.warteschlange.length === 0) { this.ladePhase = "titel"; this.melde() }
     await this.bisErsterTitel()
     return gen === this.generation
+  }
+
+  /**
+   * Schnellstart: Während der Server noch Kandidaten sammelt, schon einen Titel einer Startband holen.
+   * Band-Sender → Startband (Slot „seed“), Genre-Sender → eine der Genre-Bands (Slot „gross“).
+   * true = ein Titel liegt in der Warteschlange.
+   */
+  private async schnellstart(gen: number): Promise<boolean> {
+    const s = this.sender
+    if (!s || this.fokus || s.seeds.length === 0) return false
+    if (this.quellen.an.includes("fe")) return false // Startband passt evtl. nicht zum Festival-Filter
+    if (s.art === "band" && s.seedAnteil <= 0) return false
+    const moeglich = s.seeds.filter((b) => !istGesperrt(this.geschmack, b.maId))
+    if (moeglich.length === 0) return false
+    let seed: BandRef
+    if (s.art === "genre") seed = moeglich[Math.floor(this.zufall() * moeglich.length)]!
+    else {
+      const ged = this.gedaechtnis()
+      seed = [...moeglich].sort((a, b) => ged.findLastIndex((g) => g.maId === a.maId) - ged.findLastIndex((g) => g.maId === b.maId) || this.zufall() - 0.5)[0]!
+    }
+    this.inPlanung.add(seed.maId)
+    try {
+      const t = await this.titelVon(seed.maId).catch(() => null)
+      if (!t || gen !== this.generation || this.warteschlange.length > 0) return false
+      const e = this.eintrag(t, s.art === "genre" ? "gross" : "seed", null, seed.genre ?? "", seed.country ?? "")
+      if (s.art === "genre") {
+        e.erklaerung = { slot: "gross", kette: [s.name, t.artist], geheimtipp: false,
+          punkte: [this.sprache === "de" ? `Zum Einstieg eine prägende Band für ${s.name}.` : `A defining ${s.name} band to start with.`] }
+      }
+      this.warteschlange.push(e)
+      this.status = "bereit"
+      this.ladePhase = null
+      this.melde()
+      this.titelDa()
+      return true
+    } finally {
+      this.inPlanung.delete(seed.maId)
+    }
   }
 
   /** Wartet nur, bis der erste Titel geplant ist – der Rest der Warteschlange füllt sich im Hintergrund. */
@@ -197,15 +256,19 @@ export class DJ {
   /** Plant einen Titel: Slot → Band → Titel. null = nichts Passendes gefunden. */
   private inPlanung = new Set<number>()
 
-  private async planeEinen(slot: Slot, extra: Gespielt[]): Promise<Eintrag | null> {
+  /** Einen noch nicht gespielten, nicht gesperrten Titel einer Band holen. */
+  private async titelVon(maId: number): Promise<Titel | null> {
     const s = this.sender!
     const spanne = jahresSpanne(s)
-    const titelVon = async (maId: number) => {
-      const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0, quellen: this.quellen.an })
-      const songs = this.gespielteSongs()
-      return liste.find((t) => !this.geschmack.songSperren[t.videoId] && !this.gespielteVideos[t.videoId] && !songs.has(songKey(t))
-        && !this.warteschlange.some((e) => e.titel.videoId === t.videoId || songKey(e.titel) === songKey(t))) ?? null
-    }
+    const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0, eilig: this.warteschlange.length === 0 && this.status !== "bereit", quellen: this.quellen.an })
+    const songs = this.gespielteSongs()
+    return liste.find((t) => !this.geschmack.songSperren[t.videoId] && !this.gespielteVideos[t.videoId] && !songs.has(songKey(t))
+      && !this.warteschlange.some((e) => e.titel.videoId === t.videoId || songKey(e.titel) === songKey(t))) ?? null
+  }
+
+  private async planeEinen(slot: Slot, extra: Gespielt[]): Promise<Eintrag | null> {
+    const titelVon = (maId: number) => this.titelVon(maId)
+    const s = this.sender!
 
     if (this.fokus) {
       const t = await titelVon(this.fokus.maId)
@@ -267,6 +330,9 @@ export class DJ {
     if (this.fuellt) return this.fuellt
     const lauf: Promise<void> = (async () => {
       const gen = this.generation
+      // nach einem Schnellstart: erst planen, wenn die Kandidaten da sind
+      if (this.kandidatenLauf) await this.kandidatenLauf
+      if (gen !== this.generation) return
       let leereRunden = 0
       while (this.sender && this.warteschlange.length < this.zielLaenge && leereRunden < 3) {
         // erster Titel allein (schnell), danach bis zu 3 parallel
@@ -289,12 +355,12 @@ export class DJ {
           this.warteschlange.push(e)
           neu++
         }
-        if (neu) this.titelDa()
+        if (neu) { this.ladePhase = null; this.titelDa() }
         leereRunden = neu === 0 ? leereRunden + 1 : 0
         this.status = this.warteschlange.length ? "bereit" : "sucht"
         this.melde()
       }
-      if (this.warteschlange.length === 0 && this.status === "sucht") this.status = "leer"
+      if (this.warteschlange.length === 0 && this.status === "sucht") { this.status = "leer"; this.ladePhase = null }
       this.melde()
       this.titelDa() // auch „nichts gefunden“ beendet das Warten (nur für den aktuellen Sender)
     })().finally(() => { if (this.fuellt === lauf) this.fuellt = null })
@@ -398,6 +464,7 @@ export class DJ {
     this.fuellt = null
     this.warteschlange = []
     this.neuBewerten()
+    this.ladePhase = "titel"
     this.melde()
     await this.bisErsterTitel()
   }

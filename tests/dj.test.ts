@@ -191,6 +191,48 @@ describe("Schneller Start", () => {
     expect((await dj.naechster())?.titel.artist).toBe("Dio")
     freigeben()
   })
+
+  test("Schnellstart: erster Titel der Startband, während die Kandidaten noch laden", async () => {
+    let kandidatenFrei: () => void = () => {}
+    const kandidatenGesperrt = new Promise<void>((r) => { kandidatenFrei = r })
+    const basis = await api()
+    const langsam: DjApi = { titel: basis.titel, async kandidaten(...a) { await kandidatenGesperrt; return basis.kandidaten(...a) } }
+    const dj = new DJ(langsam, "de", zufall(4))
+    const zuSpaet = new Promise<string>((r) => setTimeout(() => r("hängt"), 300))
+    expect(await Promise.race([dj.starte(sender({ seedAnteil: 20 })).then(() => "fertig"), zuSpaet])).toBe("fertig")
+    expect(dj.warteschlange[0]?.titel.maId).toBe(163)
+    expect(dj.warteschlange[0]?.slot).toBe("seed")
+    const erster = await dj.naechster(0)
+    expect(erster?.titel.artist).toBe("Dio")
+    // erst mit den Kandidaten füllt sich der Rest – mit anderen Bands
+    kandidatenFrei()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(dj.warteschlange.length).toBeGreaterThan(2)
+    expect(dj.warteschlange.some((e) => e.titel.maId !== 163)).toBe(true)
+  })
+
+  test("Schnellstart eines alten Senders landet nicht im neuen", async () => {
+    const basis = await api()
+    const langsam: DjApi = {
+      async kandidaten(seeds, ...r) { if (seeds[0] === 1) await new Promise((r) => setTimeout(r, 200)); return basis.kandidaten(seeds, ...r) },
+      async titel(maId, q) { if (maId === 1) await new Promise((r) => setTimeout(r, 80)); return basis.titel(maId, q) },
+    }
+    const dj = new DJ(langsam, "de", zufall(9))
+    const alt = dj.starte(sender({ name: "Alt", seeds: [{ maId: 1, name: "Alt", genre: "Heavy Metal", country: "X" }] }))
+    await new Promise((r) => setTimeout(r, 5))
+    await dj.starte(sender())
+    expect(await alt).toBe(false)
+    await new Promise((r) => setTimeout(r, 250))
+    expect(dj.warteschlange.some((e) => e.titel.maId === 1)).toBe(false)
+  })
+
+  test("Genre-Sender starten mit einer Genre-Band im Slot „gross“", async () => {
+    const dj = new DJ(await api(), "de", zufall(2))
+    await dj.starte(sender({ art: "genre", name: "Heavy Metal", seedAnteil: 0 }))
+    const e = await dj.naechster(0)
+    expect(e?.titel.maId).toBe(163)
+    expect(e?.slot).toBe("gross")
+  })
 })
 
 describe("Senderwechsel", () => {

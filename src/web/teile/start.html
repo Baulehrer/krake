@@ -2,12 +2,19 @@
 <div class="start" x-show="!aktuell && ansicht !== 'archiv' && ansicht !== 'entdeckungen'">
   <template x-if="status === 'sucht'">
     <div class="tauchen">
-      <div class="tauch-krake" aria-hidden="true">
+      <div class="lade-platte" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(ladeFortschritt)" :aria-label="ladeText()">
         <span class="blase b1"></span><span class="blase b2"></span><span class="blase b3"></span>
-        <svg class="tauch-platte" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" style="fill: var(--vinyl)" /><circle cx="50" cy="50" r="40" fill="none" style="stroke: var(--vinyl-rille)" stroke-width="6" /><circle cx="50" cy="50" r="17" style="fill: var(--color-primary)" /><circle cx="50" cy="50" r="2.5" style="fill: var(--color-bg)" /></svg>
+        <!-- Ring füllt sich mit dem Fortschritt; Umfang 2π·56 ≈ 351,9 -->
+        <svg class="lade-ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="lade-ring-spur" cx="60" cy="60" r="56" />
+          <circle class="lade-ring-wert" cx="60" cy="60" r="56" pathLength="100" :style="{ strokeDashoffset: 100 - ladeFortschritt }" />
+        </svg>
+        <svg class="tauch-platte" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" style="fill: var(--vinyl)" /><circle cx="50" cy="50" r="40" fill="none" style="stroke: var(--vinyl-rille)" stroke-width="6" /><circle cx="50" cy="50" r="31" fill="none" style="stroke: var(--vinyl-rille)" stroke-width="3" /><circle cx="50" cy="50" r="17" style="fill: var(--color-primary)" /><path d="M38 44 a14 14 0 0 1 24 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" /><circle cx="50" cy="50" r="2.5" style="fill: var(--color-bg)" /></svg>
+        <span class="lade-prozent tabular" x-text="Math.round(ladeFortschritt) + ' %'"></span>
       </div>
       <h2 x-text="t('taucht')"></h2>
-      <p class="muted" x-text="t('tauchtText')"></p>
+      <p class="lade-phase" x-text="ladeText()"></p>
+      <p class="muted small" x-show="sender?.name" x-text="sender?.name"></p>
       <p class="muted small tabular" x-show="statistik.kandidaten" x-text="statistik.passend + ' / ' + statistik.kandidaten + ' ' + t('bandsPassen')"></p>
     </div>
   </template>

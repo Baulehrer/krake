@@ -43,7 +43,7 @@ function liste(v: string | null): string[] {
 }
 
 /** Genre-Sender → MA-Startbands (eindeutig über Name + Stil). */
-async function genreSeeds(id: string): Promise<BandRef[] | null> {
+async function genreSeeds(id: string, vorrang = Vorrang.Sofort): Promise<BandRef[] | null> {
   const sender = GENRE_SENDER.find((s) => s.id === id)
   if (!sender) return null
   const key = `genre:${id}:${sender.bands.join("|")}`
@@ -51,8 +51,10 @@ async function genreSeeds(id: string): Promise<BandRef[] | null> {
   if (c) return JSON.parse(c.value) as BandRef[]
   const profil = stilProfil(sender.genre)
   const out: BandRef[] = []
-  for (const name of sender.bands) {
-    const treffer = (await maSuche(name, Vorrang.Sofort)).filter((t) => bandKey(t.name) === bandKey(name))
+  // alle Suchen auf einmal einreihen (die MA-Warteschlange arbeitet sie ab), Reihenfolge bleibt
+  const ergebnisse = await Promise.all(sender.bands.map((name) => maSuche(name, vorrang).catch(() => [])))
+  for (const [i, name] of sender.bands.entries()) {
+    const treffer = ergebnisse[i]!.filter((t) => bandKey(t.name) === bandKey(name))
     const best = treffer
       .map((t) => ({ t, s: stilAehnlichkeit(profil, stilProfil(t.genre)) }))
       .sort((a, b) => b.s - a.s)[0]
@@ -100,7 +102,9 @@ async function api(url: URL): Promise<Response> {
   m = p.match(/^\/api\/titel\/(\d+)$/)
   if (m) {
     const gruppen = liste(q.get("gruppen")).filter((g): g is ReleaseGruppe => (ALLE_RELEASE_GRUPPEN as string[]).includes(g))
-    const vorrang = q.get("vorschau") === "1" ? Vorrang.Vorschau : Vorrang.Wiedergabe
+    // eilig = erster Titel, der Nutzer wartet: vor allem anderen (auch vor dem Kandidatenabruf) und nur eine neue Trackliste
+    const eilig = q.get("eilig") === "1"
+    const vorrang = eilig ? Vorrang.Sofort : q.get("vorschau") === "1" ? Vorrang.Vorschau : Vorrang.Wiedergabe
     const titel = await titelFuer(Number(m[1]), {
       ausschluss: new Set(liste(q.get("aus"))),
       gruppen,
@@ -108,6 +112,7 @@ async function api(url: URL): Promise<Response> {
       jahrBis: Number(q.get("bis")) || null,
       anzahl: Math.min(8, Number(q.get("n")) || 4),
       quellen: q.has("quellen") ? new Set(liste(q.get("quellen")) as QuelleId[]) : undefined,
+      neueListen: eilig ? 1 : 2,
     }, vorrang)
     return json({ titel })
   }
@@ -222,3 +227,7 @@ const server = Bun.serve({
 
 console.log(`🐙 KRAKE ${VERSION} läuft auf http://localhost:${server.port}`)
 starteAufwaermen()
+// Genre-Sender vorwärmen: deren Startbands sind danach sofort da (statt ~5 MA-Suchen beim ersten Klick)
+if (process.env.KRAKE_AUFWAERMEN !== "0") setTimeout(() => {
+  void (async () => { for (const g of GENRE_SENDER) await genreSeeds(g.id, Vorrang.Hintergrund).catch(() => null) })()
+}, 5000)

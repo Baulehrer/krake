@@ -68,7 +68,7 @@ a { color: var(--color-primary); }
   align-items: center;
   gap: var(--space-4);
 }
-.band-mitte { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-3); }
+.band-mitte { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: var(--space-3); container-type: inline-size; }
 .band-aktionen { display: flex; align-items: center; gap: var(--space-1); flex: none; }
 
 .marke {
@@ -117,7 +117,7 @@ a { color: var(--color-primary); }
 @keyframes ruf { 20% { opacity: 1; transform: translateY(-2px) rotate(-8deg); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-12px) rotate(-8deg); } }
 
 /* ---------- Suche ---------- */
-.suchfeld { position: relative; flex: 1 1 320px; max-width: 420px; }
+.suchfeld { position: relative; flex: 1 1 320px; min-width: 160px; max-width: 420px; }
 .suchfeld input {
   width: 100%; height: 40px; padding: 0 36px 0 38px;
   border-radius: var(--radius-pill); border: 1px solid var(--color-border);
@@ -143,7 +143,17 @@ button.such-zeile:hover, .such-zeile:hover { background: var(--color-surface-alt
 button.such-zeile .such-info { margin-left: auto; }
 .such-leer { padding: 4px 8px; }
 
+.ansicht-tabs { flex: none; overflow: visible; }
 .ansicht-tabs button { display: inline-flex; align-items: center; gap: var(--space-2); }
+/* Labels nur, wenn Suche + alle fünf Tabs wirklich Platz haben */
+@container (max-width: 440px) {
+  .ansicht-tabs { gap: 2px; padding: 3px; }
+  .ansicht-tabs button { padding: 0 var(--space-2) !important; }
+}
+@container (max-width: 860px) {
+  .ansicht-tabs .tab-label { display: none; }
+  .ansicht-tabs button { padding: 0 var(--space-3); }
+}
 .ansicht-tabs button[aria-selected="true"] { color: var(--color-text-strong); background: var(--color-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 .ansicht-tabs button[aria-selected="true"] .icon-sm { color: var(--color-primary); }
 .segmented button[aria-pressed="true"] { color: var(--color-text-strong); background: var(--color-surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
@@ -179,11 +189,11 @@ button.such-zeile .such-info { margin-left: auto; }
   grid-template-columns: minmax(0, 1fr) var(--seite-breite);
 }
 .app:not(.hat-titel) .haupt { grid-template-columns: minmax(0, 1fr); }
-.buehne { position: relative; min-height: 0; overflow: auto; padding: var(--space-5) var(--space-5) var(--space-6); scrollbar-width: thin; }
+.buehne { position: relative; min-height: 0; overflow: auto; padding: var(--space-5) var(--space-5) var(--space-6); }
 .seite {
   min-height: 0; overflow: auto; padding: var(--space-4); border-left: 1px solid var(--color-hairline);
   background: color-mix(in srgb, var(--color-surface) 55%, transparent);
-  display: flex; flex-direction: column; gap: var(--space-4); scrollbar-width: thin;
+  display: flex; flex-direction: column; gap: var(--space-4);
 }
 
 /* ---------- Video ---------- */
