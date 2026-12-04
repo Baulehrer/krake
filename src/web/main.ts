@@ -64,6 +64,9 @@ const istRadio = (a: string): a is RadioAnsicht => (RADIO_ANSICHTEN as string[])
 
 const dj = new DJ(djApi)
 let player: Player
+/** Erst wenn Einstellungen und DJ-Gedächtnis geladen sind, darf ein Sender starten. */
+let initFertig: () => void = () => {}
+const bereit = new Promise<void>((r) => { initFertig = r })
 
 function fmtZeit(s: number): string {
   if (!Number.isFinite(s) || s < 0) s = 0
@@ -137,21 +140,7 @@ function krake() {
     zahl(n: number | null | undefined) { return n === null || n === undefined ? "–" : n.toLocaleString(this.sprache === "de" ? "de-DE" : "en-US") },
 
     async init() {
-      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: string; ansicht?: string; radioAnsicht?: RadioAnsicht; quellen?: QuellenWahl }>("einstellungen")) ?? {}
-      if (e.quellen?.an?.length) { this.quellen = { an: e.quellen.an, festivals: e.quellen.festivals ?? ["kit"] }; dj.quellen = structuredClone(this.quellen) }
-      if (e.theme) this.setzeTheme(e.theme, false)
-      if (e.sprache) this.sprache = e.sprache
-      if (typeof e.lautstaerke === "number") this.lautstaerke = e.lautstaerke
-      if (typeof e.angleichen === "boolean") this.angleichen = e.angleichen
-      if (e.server) { setzeServer(e.server); this.serverEingabe = e.server }
-      // bis 2.2: Video war ein eigener Modus („gross“) – jetzt eine Ansicht im Radio
-      if (e.radioAnsicht && istRadio(e.radioAnsicht)) this.radioAnsicht = e.radioAnsicht
-      else if (e.video === "gross") this.radioAnsicht = "video"
-      this.ansicht = this.radioAnsicht
-      dj.sprache = this.sprache
-      dj.laden((await speicher.lies("dj")) ?? {})
-      this.gespeicherterSender = (await speicher.lies<Sender>("sender")) ?? null
-
+      // Player sofort anlegen: die Startseite ist klickbar, bevor IndexedDB geantwortet hat
       player = new Player("yt-player", {
         ende: () => void this.weiter(true),
         fehler: (code) => this.playerFehler(code),
@@ -167,10 +156,30 @@ function krake() {
         },
         bereit: () => {},
       })
+      try { await this.ladeGespeichertes() } catch (err) { console.error("[KRAKE] Gespeicherte Daten nicht lesbar", err) }
+      initFertig()
       player.lautstaerke = this.lautstaerke
       // YouTube-API schon jetzt laden – spart beim ersten Sender die Ladezeit des Players
       void player.init().catch(() => {})
-
+      this.weiterInit()
+    },
+    async ladeGespeichertes() {
+      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: string; ansicht?: string; radioAnsicht?: RadioAnsicht; quellen?: QuellenWahl }>("einstellungen")) ?? {}
+      if (e.quellen?.an?.length) { this.quellen = { an: e.quellen.an, festivals: e.quellen.festivals ?? ["kit"] }; dj.quellen = structuredClone(this.quellen) }
+      if (e.theme) this.setzeTheme(e.theme, false)
+      if (e.sprache) this.sprache = e.sprache
+      if (typeof e.lautstaerke === "number") this.lautstaerke = e.lautstaerke
+      if (typeof e.angleichen === "boolean") this.angleichen = e.angleichen
+      if (e.server) { setzeServer(e.server); this.serverEingabe = e.server }
+      // bis 2.2: Video war ein eigener Modus („gross“) – jetzt eine Ansicht im Radio
+      if (e.radioAnsicht && istRadio(e.radioAnsicht)) this.radioAnsicht = e.radioAnsicht
+      else if (e.video === "gross") this.radioAnsicht = "video"
+      this.ansicht = this.radioAnsicht
+      dj.sprache = this.sprache
+      dj.laden((await speicher.lies("dj")) ?? {})
+      this.gespeicherterSender = (await speicher.lies<Sender>("sender")) ?? null
+    },
+    weiterInit() {
       const speichern = spaeter(() => { void speicher.schreib("dj", dj.zustand()) })
       dj.beobachte(() => { this.sync(); speichern() })
       this.sync()
@@ -401,6 +410,7 @@ function krake() {
       this.toast(de ? "Metal Archives bremst gerade – bitte gleich noch einmal versuchen." : "Metal Archives is throttling right now – please try again in a moment.")
     },
     async starte(s: Sender, wiederholt = false): Promise<void> {
+      await bereit
       this.sender = s
       this.gespeicherterSender = s
       void speicher.schreib("sender", s)
