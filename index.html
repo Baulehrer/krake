@@ -33,8 +33,30 @@
         <!-- @teil src/web/teile/seite.html -->
       </main>
       <!-- Der Player ist immer da (Ton); sichtbar nur in der Ansicht „Video“, dort liegt er über dem Platzhalter in der Bühne -->
-      <div class="video-rahmen" :class="ansicht === 'video' && aktuell ? 'video-buehne' : 'video-aus'" x-show="!!aktuell">
+      <div class="video-rahmen" :class="{ 'video-buehne': ansicht === 'video' && aktuell, 'video-aus': !(ansicht === 'video' && aktuell), 'ist-vollbild': vollbild, 'steuerung-an': steuerungSichtbar }" x-show="!!aktuell"
+        @mousemove="steuerungZeigen()" @touchstart.passive="steuerungZeigen()">
         <div id="yt-player"></div>
+        <!-- Klickfläche über dem Video: Klick = Play/Pause, Doppelklick = Vollbild (das iframe selbst nimmt keine Klicks an) -->
+        <div class="video-klick" @click="videoKlick()" @dblclick="videoDoppelklick()"></div>
+        <div class="video-leiste" x-show="ansicht === 'video'">
+          <div class="video-leiste-titel" x-show="vollbild">
+            <b x-text="aktuell?.titel.title"></b>
+            <span x-text="(aktuell?.titel.artist ?? '') + (aktuell?.titel.album ? ' · ' + aktuell.titel.album : '') + (aktuell?.titel.year ? ' (' + aktuell.titel.year + ')' : '')"></span>
+          </div>
+          <div class="video-leiste-knoepfe">
+            <template x-if="vollbild">
+              <div class="video-leiste-steuer">
+                <button type="button" class="video-knopf" @click="zurueckSpulen()" :aria-label="sprache === 'de' ? 'Zurück' : 'Previous'"><svg class="icon"><use href="#i-prev" /></svg></button>
+                <button type="button" class="video-knopf gross" @click="playPause()" :aria-label="spielt ? 'Pause' : 'Play'"><svg class="icon"><use :href="spielt ? '#i-pause' : '#i-play'" /></svg></button>
+                <button type="button" class="video-knopf" @click="weiter()" :aria-label="sprache === 'de' ? 'Nächster Titel' : 'Next track'"><svg class="icon"><use href="#i-next" /></svg></button>
+                <span class="video-zeit tabular" x-text="fmt(zeit) + ' / ' + fmt(dauer)"></span>
+              </div>
+            </template>
+            <button type="button" class="video-knopf vollbild-knopf" @click="vollbildUmschalten()" :title="(vollbild ? (sprache === 'de' ? 'Vollbild beenden' : 'Exit fullscreen') : (sprache === 'de' ? 'Vollbild' : 'Fullscreen')) + ' (F)'" :aria-label="vollbild ? (sprache === 'de' ? 'Vollbild beenden' : 'Exit fullscreen') : (sprache === 'de' ? 'Vollbild' : 'Fullscreen')">
+              <svg class="icon"><use :href="vollbild ? '#i-vollbild-aus' : '#i-vollbild'" /></svg>
+            </button>
+          </div>
+        </div>
       </div>
       <!-- @teil src/web/teile/transport.html -->
       <!-- @teil src/web/teile/tabbar.html -->

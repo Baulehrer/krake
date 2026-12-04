@@ -37,7 +37,7 @@ export class Player {
         host: "https://www.youtube-nocookie.com",
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, origin: location.origin.startsWith("http") ? location.origin : undefined } as YT.PlayerVars,
+        playerVars: { autoplay: 1, cc_load_policy: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1, rel: 0, origin: location.origin.startsWith("http") ? location.origin : undefined } as YT.PlayerVars,
         events: {
           onReady: () => {
             this.setzeLautstaerke(this.lautstaerke)
@@ -47,7 +47,11 @@ export class Player {
           },
           onStateChange: (ev) => {
             if (ev.data === YT.PlayerState.ENDED) this.e.ende()
-            if (ev.data === YT.PlayerState.PLAYING) this.e.zustand(true)
+            if (ev.data === YT.PlayerState.PLAYING) {
+              this.e.zustand(true)
+              // automatische Untertitel („[Music]“) stören über dem Musikvideo
+              try { (this.p as any)?.unloadModule?.("captions"); (this.p as any)?.unloadModule?.("cc") } catch {}
+            }
             if (ev.data === YT.PlayerState.PAUSED) this.e.zustand(false)
           },
           onError: (ev) => this.e.fehler(ev.data as number),

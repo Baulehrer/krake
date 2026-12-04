@@ -28,7 +28,7 @@ Jeder Genre-Sender in `src/shared/sender.ts` hat **feste Startbands** (MA-ID, Ge
 
 ### Ansichten und Krake
 
-Das Menüband hat nur noch **Radio · Archiv · Entdeckungen**. Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (📻 Genre · 🎸 Band · 🎯 Nur diese Band). Ein Klick darauf öffnet die Sender-Einstellungen. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
+Das Menüband hat nur noch **Radio · Archiv · Entdeckungen**. Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (📻 Genre · 🎸 Band · 🎯 Nur diese Band). Ein Klick darauf öffnet die Sender-Einstellungen. Im Video sitzt rechts unten ein Vollbild-Knopf. Im Vollbild zeigt eine Leiste Titel, Album, ⏮ ⏯ ⏭ und die Zeit; sie blendet sich nach 2,5 s ohne Mausbewegung aus. Wo der Browser kein Element-Vollbild kann (iPhone), füllt ein Kinomodus per CSS den Bildschirm. Das YouTube-iframe bekommt `pointer-events: none`, damit Klicks bei KRAKE ankommen. Ein einfacher Klick wartet 230 ms, damit ein Doppelklick die Musik nicht kurz anhält. Automatische YouTube-Untertitel werden abgeschaltet. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
 
 Das **Archiv folgt dem Radio**: Läuft eine neue Band, zeigt das offene Archiv sie automatisch. Wer selbst eine andere Band öffnet (Suche, ähnliche Band), löst es vom Radio. „Läuft gerade: …“ holt es zurück.
 
@@ -108,6 +108,7 @@ Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die T
 | `L` | Like (Song merken, Band öfter) |
 | `D` | Dislike-Menü (Song · Band seltener · Band nie) |
 | `V` | Vinyl ⇄ Video |
+| `F` / Doppelklick ins Video | Video-Vollbild an/aus (Klick ins Video = Play/Pause) |
 | `/` | Suche |
 | `1`–`4` | Radio-Ansicht: Vinyl · Video · Lyrics · Liste |
 | `5` / `6` | Archiv · Entdeckungen |
