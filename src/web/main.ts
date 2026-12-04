@@ -262,7 +262,7 @@ function krake() {
       this.aktuell = null
       this.status = "sucht"
       try {
-        await dj.starte(s)
+        if (!(await dj.starte(s))) return // inzwischen anderer Sender gewählt
         if (!dj.aktuell || dj.warteschlange.length) await this.weiter()
         if (!dj.aktuell) this.toast(this.t("nichtsGefunden"))
       } catch (err) {

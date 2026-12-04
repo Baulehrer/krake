@@ -192,3 +192,33 @@ describe("Schneller Start", () => {
     freigeben()
   })
 })
+
+describe("Senderwechsel", () => {
+  test("zwei Sender schnell nacheinander: der zweite startet und füllt seine Warteschlange", async () => {
+    const seedInfo = (maId: number, name: string) => ({ maId, name, genre: "Heavy Metal", country: "United States", formedIn: null, belege: {}, fans: 350_000, qualitaet: 85, reviews: 10, jahre: { von: 1983, bis: 2004, mitte: 1988 }, spielbar: true })
+    const api: DjApi = {
+      async kandidaten(seeds) {
+        if (seeds[0] === 1) await new Promise((r) => setTimeout(r, 100)) // alter Sender antwortet erst nach dem neuen
+        return { seeds: [seedInfo(seeds[0]!, seeds[0] === 1 ? "Alt" : "Neu")], kandidaten: [], offen: 0 }
+      },
+      async titel(maId, q) {
+        if (maId === 1) await new Promise((r) => setTimeout(r, 150)) // alter Sender plant langsam
+        return [1, 2, 3, 4, 5, 6].map((n) => ({
+          maId, artist: maId === 1 ? "Alt" : "Neu", title: `Song ${n}`, album: "A", albumId: 1, year: 1983, releaseType: "Full-length",
+          albumRating: 90, albumReviews: 10, coverUrl: "", duration: 240, videoId: `v${maId}-${n}`, videoTitle: "", channelId: "c", channelName: "",
+        })).filter((t) => !q.aus.includes(t.videoId))
+      },
+    }
+    const dj = new DJ(api, "de", zufall(5))
+    const band = (maId: number, name: string) => ({ maId, name, genre: "Heavy Metal", country: "United States", formedIn: null })
+    const alt = dj.starte({ ...STANDARD_SENDER, art: "band", name: "Alt", seeds: [band(1, "Alt")], seedAnteil: 100 })
+    await new Promise((r) => setTimeout(r, 10))
+    expect(await dj.starte({ ...STANDARD_SENDER, art: "band", name: "Neu", seeds: [band(2, "Neu")], seedAnteil: 100 })).toBe(true)
+    expect(await alt).toBe(false) // die Oberfläche weiß so: nicht mehr weiterschalten
+    expect(dj["antwort"]?.seeds[0]?.name).toBe("Neu") // späte Antwort des alten Senders überschreibt nichts
+    const e = await dj.naechster()
+    expect(e?.titel.artist).toBe("Neu")
+    await new Promise((r) => setTimeout(r, 400))
+    expect(dj.warteschlange.every((x) => x.titel.artist === "Neu")).toBe(true)
+  })
+})

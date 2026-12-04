@@ -89,10 +89,12 @@ export class DJ {
   }
 
   /** Neuer Sender: Warteschlange verwerfen, Kandidaten holen, sofort den ersten Titel planen. */
-  async starte(sender: Sender): Promise<void> {
+  /** false = inzwischen wurde ein anderer Sender gestartet. */
+  async starte(sender: Sender): Promise<boolean> {
     this.sender = sender
     this.fokus = null
     this.generation++
+    this.fuellt = null // Planung des alten Senders nicht abwarten
     this.warteschlange = []
     this.fehlgeschlagen.clear()
     this.antwort = null
@@ -101,16 +103,22 @@ export class DJ {
     this.melde()
     const gen = this.generation
     await this.holeKandidaten()
-    if (gen !== this.generation) return
+    if (gen !== this.generation) return false
     await this.bisErsterTitel()
+    return gen === this.generation
   }
 
   /** Wartet nur, bis der erste Titel geplant ist – der Rest der Warteschlange füllt sich im Hintergrund. */
   private titelWarter: (() => void)[] = []
-  private bisErsterTitel(): Promise<void> {
-    if (this.warteschlange.length > 0) { void this.fuelle(); return Promise.resolve() }
-    const da = new Promise<void>((r) => this.titelWarter.push(r))
-    return Promise.race([this.fuelle(), da])
+  private async bisErsterTitel(): Promise<void> {
+    const gen = this.generation
+    // mehrere Runden, falls eine Planung des vorigen Senders zuerst endet
+    for (let runde = 0; runde < 3 && this.warteschlange.length === 0 && gen === this.generation; runde++) {
+      const da = new Promise<void>((r) => this.titelWarter.push(r))
+      await Promise.race([this.fuelle(), da])
+      if (this.status === "leer") return
+    }
+    if (this.warteschlange.length > 0) void this.fuelle()
   }
   private titelDa(): void {
     for (const r of this.titelWarter.splice(0)) r()
@@ -126,7 +134,9 @@ export class DJ {
   private async holeKandidaten(): Promise<void> {
     if (!this.sender) return
     const s = this.sender
+    const gen = this.generation
     const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos())
+    if (gen !== this.generation || s !== this.sender) return // veraltet: anderer Sender läuft schon
     this.antwort = a
     for (const seed of a.seeds) {
       this.namen.set(seed.maId, seed.name)
@@ -244,7 +254,7 @@ export class DJ {
   /** Füllt die Warteschlange auf (bis zu 3 Titel parallel). */
   fuelle(): Promise<void> {
     if (this.fuellt) return this.fuellt
-    this.fuellt = (async () => {
+    const lauf: Promise<void> = (async () => {
       const gen = this.generation
       let leereRunden = 0
       while (this.sender && this.warteschlange.length < this.zielLaenge && leereRunden < 3) {
@@ -276,8 +286,9 @@ export class DJ {
       if (this.warteschlange.length === 0 && this.status === "sucht") this.status = "leer"
       this.melde()
       this.titelDa() // auch „nichts gefunden“ beendet das Warten (nur für den aktuellen Sender)
-    })().finally(() => { this.fuellt = null })
-    return this.fuellt
+    })().finally(() => { if (this.fuellt === lauf) this.fuellt = null })
+    this.fuellt = lauf
+    return lauf
   }
 
   /** Nächster Titel aus der Warteschlange; plant im Hintergrund nach. */
@@ -359,7 +370,7 @@ export class DJ {
   /** Sender-Einstellungen geändert (Filter, Treue …), ohne neue Startband. */
   async aendereSender(s: Sender): Promise<void> {
     const neueSeeds = JSON.stringify(s.seeds.map((b) => b.maId).sort()) !== JSON.stringify(this.sender?.seeds.map((b) => b.maId).sort())
-    if (neueSeeds || !this.antwort) return this.starte(s)
+    if (neueSeeds || !this.antwort) { await this.starte(s); return }
     this.sender = s
     this.profil = senderProfil(s)
     this.generation++
