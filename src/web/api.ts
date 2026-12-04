@@ -14,11 +14,25 @@ export function serverAdresse(): string {
   return location.protocol === "file:" ? "http://localhost:3000" : ""
 }
 
+/** netz = Server gar nicht erreichbar · server = Server antwortet mit Fehler (z. B. Metal Archives bremst) */
+export class ApiFehler extends Error {
+  constructor(public art: "netz" | "server", nachricht: string, public status = 0) { super(nachricht) }
+}
+
 async function hole<T>(pfad: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`${serverAdresse()}${pfad}`, { signal })
+  let res: Response
+  try {
+    res = await fetch(`${serverAdresse()}${pfad}`, { signal })
+  } catch (err) {
+    if ((err as Error).name === "AbortError") throw err
+    throw new ApiFehler("netz", (err as Error).message)
+  }
   if (!res.ok) {
     const text = await res.text().catch(() => "")
-    throw new Error(text ? (JSON.parse(text).fehler ?? text) : `HTTP ${res.status}`)
+    let nachricht = text || `HTTP ${res.status}`
+    try { nachricht = JSON.parse(text).fehler ?? nachricht } catch {}
+    // 502/503/504 kommen vom Proxy davor: dann ist KRAKE selbst nicht erreichbar
+    throw new ApiFehler(res.status >= 502 && res.status <= 504 ? "netz" : "server", nachricht, res.status)
   }
   return res.json() as Promise<T>
 }

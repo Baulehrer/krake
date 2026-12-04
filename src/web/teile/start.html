@@ -43,7 +43,7 @@
         <template x-for="g in genreSender" :key="g.id">
           <button type="button" class="genre-karte" @click="starteGenre(g)">
             <span class="genre-name" x-text="sprache === 'de' ? g.name : g.en"></span>
-            <span class="genre-bands" x-text="g.bands.slice(0, 3).join(' · ')"></span>
+            <span class="genre-bands" x-text="g.seeds.slice(0, 3).map((s) => s.name).join(' · ')"></span>
           </button>
         </template>
       </div>

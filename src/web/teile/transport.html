@@ -4,11 +4,12 @@
     <span class="fortschritt-balken" :style="{ width: fortschritt() + '%' }"></span>
   </div>
   <div class="transport-innen">
-    <button type="button" class="transport-titel" @click="ansicht = 'vinyl'">
+    <button type="button" class="transport-titel" @click="ansicht = radioAnsicht">
       <img class="transport-cover" x-show="aktuell" :src="cover(aktuell)" alt="" />
       <span class="transport-text">
         <span class="transport-song" x-text="aktuell?.titel.title ?? (gespeicherterSender ? t('weiterhoeren') + ': ' + gespeicherterSender.name : '')"></span>
         <span class="transport-band muted"><span x-text="aktuell?.titel.artist ?? ''"></span><span x-show="aktuell?.geheimtipp"> 💎</span></span>
+        <span class="transport-modus-klein" x-show="aktuell && sender" x-text="modusText()"></span>
       </span>
     </button>
     <div class="transport-steuer">
@@ -31,6 +32,7 @@
       </div>
     </div>
     <div class="transport-extra">
+      <button type="button" class="modus-chip" x-show="sender && aktuell" @click.stop="senderOeffnen()" :title="modusTitel()"><span x-text="modusText()"></span></button>
       <span class="zeit tabular muted" x-text="fmt(zeit) + ' / ' + fmt(dauer)"></span>
       <button type="button" class="btn btn-sm fokus-knopf" :class="{ an: !!fokus }" @click="fokusUmschalten()" :disabled="!aktuell" :title="t('nurDieseBand')">
         <svg class="icon-sm"><use href="#i-focus" /></svg> <span class="tab-label" x-text="t('nurDieseBand')"></span>

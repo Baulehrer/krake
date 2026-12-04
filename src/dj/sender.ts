@@ -32,7 +32,8 @@ export const STANDARD_SENDER: Omit<Sender, "art" | "name" | "seeds"> = {
 
 export function senderProfil(s: Sender): StilProfil {
   const teile = s.seeds.filter((b) => b.genre).map((b) => ({ profil: stilProfil(b.genre), gewicht: 1 }))
-  if (s.genre) teile.push({ profil: stilProfil(s.genre), gewicht: Math.max(1, teile.length) })
+  // Genre-Sender: die Genre-Vorgabe wiegt doppelt so viel wie alle Startbands zusammen
+  if (s.genre) teile.push({ profil: stilProfil(s.genre), gewicht: Math.max(1, 2 * teile.length) })
   return mischeProfile(teile)
 }
 

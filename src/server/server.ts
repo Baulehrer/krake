@@ -46,14 +46,16 @@ function liste(v: string | null): string[] {
 async function genreSeeds(id: string, vorrang = Vorrang.Sofort): Promise<BandRef[] | null> {
   const sender = GENRE_SENDER.find((s) => s.id === id)
   if (!sender) return null
-  const key = `genre:${id}:${sender.bands.join("|")}`
+  if (sender.seeds.length) return sender.seeds // fest hinterlegt – kein MA-Abruf nötig
+  const key = `genre:${id}:${sender.seeds.map((s) => s.name).join("|")}`
   const c = db.query("SELECT value FROM such_cache WHERE key = ?").get(key) as { value: string } | null
   if (c) return JSON.parse(c.value) as BandRef[]
   const profil = stilProfil(sender.genre)
   const out: BandRef[] = []
   // alle Suchen auf einmal einreihen (die MA-Warteschlange arbeitet sie ab), Reihenfolge bleibt
-  const ergebnisse = await Promise.all(sender.bands.map((name) => maSuche(name, vorrang).catch(() => [])))
-  for (const [i, name] of sender.bands.entries()) {
+  const namen = sender.seeds.map((s) => s.name)
+  const ergebnisse = await Promise.all(namen.map((name) => maSuche(name, vorrang).catch(() => [])))
+  for (const [i, name] of namen.entries()) {
     const treffer = ergebnisse[i]!.filter((t) => bandKey(t.name) === bandKey(name))
     const best = treffer
       .map((t) => ({ t, s: stilAehnlichkeit(profil, stilProfil(t.genre)) }))
@@ -227,7 +229,3 @@ const server = Bun.serve({
 
 console.log(`🐙 KRAKE ${VERSION} läuft auf http://localhost:${server.port}`)
 starteAufwaermen()
-// Genre-Sender vorwärmen: deren Startbands sind danach sofort da (statt ~5 MA-Suchen beim ersten Klick)
-if (process.env.KRAKE_AUFWAERMEN !== "0") setTimeout(() => {
-  void (async () => { for (const g of GENRE_SENDER) await genreSeeds(g.id, Vorrang.Hintergrund).catch(() => null) })()
-}, 5000)

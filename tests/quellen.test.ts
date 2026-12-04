@@ -152,3 +152,17 @@ describe("ListenBrainz", () => {
     expect(bekanntheit({ fans: null, belege: {}, hoerer: null, lbHoerer: 108_000 })).toBeGreaterThan(0.85)
   })
 })
+
+describe("Kandidaten bei MA-Ausfall", () => {
+  test("sammleKandidaten wirft nicht, wenn jeder MA-Abruf scheitert (z. B. MA-Pause)", async () => {
+    const { setzeTestAbruf } = await import("../src/server/warteschlange")
+    const { sammleKandidaten } = await import("../src/server/kandidaten")
+    setzeTestAbruf(() => null) // jeder Abruf scheitert
+    try {
+      const a = await sammleKandidaten({ seeds: [987654321], quellen: ["ma"] })
+      expect(Array.isArray(a.kandidaten)).toBe(true)
+    } finally {
+      setzeTestAbruf(null)
+    }
+  })
+})

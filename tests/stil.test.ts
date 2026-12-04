@@ -42,3 +42,33 @@ describe("Stil-Tor bei DIO (streng)", () => {
     expect(stilTor(dio, "Melodic Death Metal", "offen").passt).toBe(false)
   })
 })
+
+describe("Genre-Kern", () => {
+  const { GENRE_SENDER, passtZumGenre } = require("../src/shared/sender") as typeof import("../src/shared/sender")
+  const g = (id: string) => GENRE_SENDER.find((x) => x.id === id)!
+  test("Iron Maiden gehört nicht zu Epic, Doom oder Epic Doom", () => {
+    for (const id of ["epic", "doom", "epicdoom"]) expect(passtZumGenre(g(id), "Heavy Metal, NWOBHM", "United Kingdom")).toBe(false)
+    expect(passtZumGenre(g("nwobhm"), "Heavy Metal, NWOBHM", "United Kingdom")).toBe(true)
+    expect(passtZumGenre(g("heavy"), "Heavy Metal, NWOBHM", "United Kingdom")).toBe(true)
+  })
+  test("Epic & US Metal: epische Bands und US-Heavy-Metal", () => {
+    expect(passtZumGenre(g("epic"), "Epic Heavy/Power Metal", "United States")).toBe(true) // Manilla Road
+    expect(passtZumGenre(g("epic"), "Heavy/Power Metal", "United States")).toBe(true) // Omen
+    expect(passtZumGenre(g("epic"), "Epic Heavy Metal", "Greece")).toBe(true)
+    expect(passtZumGenre(g("epic"), "Power Metal", "Germany")).toBe(false)
+  })
+  test("Epic Doom: Candlemass ja, Saint Vitus nein; Doom: beide", () => {
+    expect(passtZumGenre(g("epicdoom"), "Epic Doom Metal", "Sweden")).toBe(true)
+    expect(passtZumGenre(g("epicdoom"), "Doom Metal", "United States")).toBe(false)
+    expect(passtZumGenre(g("doom"), "Epic Doom Metal", "Sweden")).toBe(true)
+    expect(passtZumGenre(g("doom"), "Doom Metal", "United States")).toBe(true)
+    expect(passtZumGenre(g("doom"), "Heavy Metal", "United States")).toBe(false)
+  })
+  test("jeder Genre-Sender hat Startbands, die zu seinem eigenen Kern passen (mindestens die Hälfte)", () => {
+    for (const s of GENRE_SENDER) {
+      expect(s.seeds.length).toBeGreaterThanOrEqual(6)
+      const passend = s.seeds.filter((b) => passtZumGenre(s, b.genre, b.country)).length
+      if (passend < s.seeds.length / 2) throw new Error(`${s.id}: nur ${passend}/${s.seeds.length} Startbands im Kern`)
+    }
+  })
+})

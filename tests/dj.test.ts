@@ -284,3 +284,24 @@ describe("DJ-Quellen", () => {
     expect(gefragt[0]).toEqual({ an: ["ma", "fe"], festivals: ["kit"] })
   })
 })
+
+describe("Krake taucht ab", () => {
+  test("geheimtippJetzt holt einen 💎 nach vorne", async () => {
+    const dj = new DJ(await api(), "de", zufall(11))
+    await dj.starte(sender({ entdecker: 0.8 }))
+    await dj.naechster(0)
+    const e = await dj.geheimtippJetzt()
+    expect(e?.geheimtipp).toBe(true)
+    expect(dj.warteschlange[0]?.id).toBe(e!.id)
+    expect(e!.erklaerung.punkte[0]).toContain("Krake")
+    expect((await dj.naechster(10))?.id).toBe(e!.id)
+  })
+
+  test("ohne Sender oder mit „Nur diese Band“ kein Tauchgang", async () => {
+    const dj = new DJ(await api(), "de", zufall(1))
+    expect(await dj.geheimtippJetzt()).toBeNull()
+    await dj.starte(sender())
+    dj.setzeFokus(dio)
+    expect(await dj.geheimtippJetzt()).toBeNull()
+  })
+})

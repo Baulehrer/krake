@@ -403,6 +403,29 @@ export class DJ {
     this.melde()
   }
 
+  /**
+   * „Die Krake taucht ab“: sofort einen Geheimtipp aus dem Pool holen und vorne einreihen.
+   * null = in diesem Pool gibt es (gerade) keinen Geheimtipp.
+   */
+  async geheimtippJetzt(): Promise<Eintrag | null> {
+    if (!this.sender || this.fokus) return null
+    // bereits geplanten Geheimtipp vorziehen statt neu zu suchen
+    const da = this.warteschlange.findIndex((e) => e.geheimtipp)
+    let e: Eintrag | null
+    if (da >= 0) e = this.warteschlange.splice(da, 1)[0]!
+    else {
+      const gen = this.generation
+      e = await this.planeEinen("geheim", []).catch(() => null)
+      if (gen !== this.generation) return null
+    }
+    if (!e) return null
+    if (!e.geheimtipp) { this.warteschlange.push(e); this.melde(); return null } // kein 💎 im Pool – Titel nicht verschenken
+    e.erklaerung = { ...e.erklaerung, punkte: [this.sprache === "de" ? "🐙 Die Krake ist dafür abgetaucht." : "🐙 The kraken dove for this one.", ...e.erklaerung.punkte] }
+    this.warteschlange.unshift(e)
+    this.melde()
+    return e
+  }
+
   /** Titel von außen einreihen (z. B. aus dem Archiv). */
   einreihen(t: Titel, genre: string, country: string, vorne = true): void {
     const e: Eintrag = {

@@ -7,6 +7,10 @@
   --transport-hoehe: 76px;
   --tabbar-hoehe: 0px;
   --seite-breite: 340px;
+  --umschalter-hoehe: 60px;
+  /* Bühnenbreite für das Video (Desktop: neben der Seitenleiste) */
+  --buehne-breite: calc(100vw - var(--seite-breite) - 2 * var(--space-5));
+  --video-hoehe: min(calc(var(--buehne-breite) * 9 / 16), calc(100dvh - var(--band-hoehe) - var(--transport-hoehe) - var(--tabbar-hoehe) - var(--umschalter-hoehe) - 215px));
   --krake-koerper: var(--color-primary);
   --krake-dunkel: color-mix(in srgb, var(--color-primary) 38%, #000);
 }
@@ -95,6 +99,18 @@ a { color: var(--color-primary); }
 .krake-augen { animation: blinzeln 6s infinite; transform-origin: 24px 22.5px; }
 @keyframes blinzeln { 0%, 96%, 100% { transform: scaleY(1); } 98% { transform: scaleY(0.1); } }
 
+/* Die Krake taucht nach Geheimtipps */
+.marke.kann-tauchen { cursor: pointer; }
+.krake-zeichen { position: relative; }
+.tauch-blasen { position: absolute; inset: 0; pointer-events: none; display: none; }
+.tauch-blasen .blase { bottom: 10%; width: 7px; height: 7px; animation-duration: 0.9s; }
+.tauch-blasen .blase.b2 { width: 5px; height: 5px; animation-delay: 0.25s; }
+.tauch-blasen .blase.b3 { animation-delay: 0.5s; }
+.marke.taucht .tauch-blasen { display: block; }
+.marke.taucht .krake-zeichen svg { animation: abtauchen 0.9s var(--ease-out) infinite; }
+@keyframes abtauchen { 0% { transform: translateY(0) rotate(0); } 40% { transform: translateY(9px) rotate(-6deg) scale(0.92); opacity: 0.7; } 100% { transform: translateY(0) rotate(0); } }
+.marke.nein .krake-zeichen { animation: kopfschuetteln 0.8s var(--ease-out); }
+@keyframes kopfschuetteln { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-5px) rotate(-6deg); } 40%, 80% { transform: translateX(5px) rotate(6deg); } }
 .marke-text { display: flex; flex-direction: column; line-height: 1.02; }
 .marke-name {
   position: relative;
@@ -201,21 +217,24 @@ button.such-zeile .such-info { margin-left: auto; }
 .video-rahmen #yt-player, .video-rahmen iframe { width: 100%; height: 100%; display: block; border: 0; }
 /* aus: technisch sichtbar (YouTube braucht das), praktisch unsichtbar */
 .video-aus { width: 2px; height: 2px; left: 0; bottom: 0; opacity: 0.01; pointer-events: none; }
-.video-rahmen.video-gross {
-  top: calc(var(--band-hoehe) + var(--space-5)); left: var(--space-5);
-  width: calc(100vw - var(--seite-breite) - 2 * var(--space-5)); max-width: 1100px;
-  aspect-ratio: 16 / 9; max-height: calc(100dvh - var(--band-hoehe) - var(--transport-hoehe) - 220px);
+/* Ansicht „Video“: Player liegt genau über dem Platzhalter .video-platz in der Bühne (zentriert) */
+.video-rahmen.video-buehne {
+  top: calc(var(--band-hoehe) + var(--space-5) + var(--umschalter-hoehe));
+  left: calc((var(--buehne-breite) - var(--video-hoehe) * 16 / 9) / 2 + var(--space-5));
+  height: var(--video-hoehe); aspect-ratio: 16 / 9;
   border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
 }
-.video-mini { right: var(--space-4); bottom: calc(var(--transport-hoehe) + var(--tabbar-hoehe) + var(--space-4)); width: 320px; aspect-ratio: 16 / 9; border-radius: var(--radius-md); box-shadow: var(--shadow-pop); }
-.video-zu { position: absolute; top: 6px; right: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; }
-/* Video groß: Platz in der Bühne freihalten (nur Vinyl-Ansicht) */
-.app.mit-video .vinyl-ansicht { padding-top: min(calc((100vw - var(--seite-breite) - 48px) * 9 / 16), calc(100dvh - var(--band-hoehe) - var(--transport-hoehe) - 220px)); }
-.app.mit-video:not(:has(.vinyl-ansicht[style*="display: none"])) .video-rahmen.video-gross { visibility: visible; }
-.app:has(.vinyl-ansicht[style*="display: none"]) .video-rahmen.video-gross {
-  top: auto; left: auto; right: var(--space-4); bottom: calc(var(--transport-hoehe) + var(--tabbar-hoehe) + var(--space-4));
-  width: 320px; max-height: none; border-radius: var(--radius-md);
-}
+.video-ansicht { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); }
+.video-platz { width: 100%; height: var(--video-hoehe); flex: none; }
+.jetzt-kompakt .jetzt-titel { font-size: clamp(1.3rem, 2.4vw, 2rem); }
+
+/* Radio-Umschalter oben in der Bühne */
+.radio-umschalter { display: flex; justify-content: center; height: var(--umschalter-hoehe); }
+.radio-umschalter .segmented { align-self: flex-start; }
+.radio-umschalter button { display: inline-flex; align-items: center; gap: var(--space-2); }
+.radio-umschalter button[aria-selected="true"] .icon-sm { color: var(--color-primary); }
+/* Die Ansichten unter dem Umschalter füllen den Rest der Bühne */
+.radio-umschalter:not([style*="display: none"]) ~ .vinyl-ansicht { min-height: calc(100% - var(--umschalter-hoehe)); }
 
 /* ---------- Transport ---------- */
 .transport {
@@ -230,7 +249,7 @@ button.such-zeile .such-info { margin-left: auto; }
 .fortschritt:hover::before, .fortschritt:hover .fortschritt-balken { top: 3px; height: 5px; }
 .transport-innen {
   height: var(--transport-hoehe); padding: 0 var(--space-4);
-  display: grid; grid-template-columns: minmax(0, 1.3fr) auto auto minmax(0, 1fr); align-items: center; gap: var(--space-4);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1.25fr); align-items: center; gap: var(--space-4);
 }
 .transport-titel { display: flex; align-items: center; gap: var(--space-3); min-width: 0; border: 0; background: none; text-align: left; padding: 0; }
 .transport-cover { width: 52px; height: 52px; border-radius: var(--radius-sm); object-fit: cover; flex: none; background: var(--color-surface-alt); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
@@ -251,8 +270,16 @@ button.such-zeile .such-info { margin-left: auto; }
 .daumen.an { color: var(--color-primary); background: var(--color-primary-soft); }
 .transport-extra { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); min-width: 0; }
 .zeit { font-size: var(--fs-xs); white-space: nowrap; }
+/* Welcher Sender läuft */
+.modus-chip {
+  flex: none; max-width: 220px; min-width: 0; padding: 4px 12px; border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border); background: var(--color-surface-alt); color: var(--color-text-strong);
+  font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.modus-chip:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.transport-modus-klein { display: none; font-size: var(--fs-2xs); color: var(--color-primary); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fokus-knopf.an { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-soft); }
-.lautstaerke { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); width: 130px; }
+.lautstaerke { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); width: 130px; min-width: 56px; flex: 0 1 130px; }
 
 /* ---------- Tab-Leiste (Handy) ---------- */
 .tabbar { display: none; }
@@ -275,8 +302,8 @@ button.such-zeile .such-info { margin-left: auto; }
     transform: translateX(105%); transition: transform var(--dur-med) var(--ease-out);
   }
   .app.seite-offen .seite { transform: none; }
-  .video-rahmen.video-gross { width: calc(100vw - 2 * var(--space-5)); }
-  .app.mit-video .vinyl-ansicht { padding-top: min(calc((100vw - 48px) * 9 / 16), calc(100dvh - var(--band-hoehe) - var(--transport-hoehe) - 220px)); }
+  :root { --buehne-breite: calc(100vw - 2 * var(--space-5)); }
+  .modus-chip { max-width: 160px; }
   .transport-innen { grid-template-columns: minmax(0, 1fr) auto auto auto; }
   .fokus-knopf .tab-label, .zeit { display: none; }
   .lautstaerke { width: 100px; }
@@ -306,9 +333,12 @@ button.such-zeile .such-info { margin-left: auto; }
   }
   .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; background: none; color: var(--color-text-muted); font-size: 0.66rem; font-weight: 650; }
   .tabbar button[aria-current="page"] { color: var(--color-primary); }
-  .video-rahmen.video-gross { top: calc(var(--band-hoehe) + var(--space-3)); left: var(--space-3); width: calc(100vw - 2 * var(--space-3)); }
-  .app.mit-video .vinyl-ansicht { padding-top: calc((100vw - 24px) * 9 / 16 + 8px); }
-  .video-mini, .app:has(.vinyl-ansicht[style*="display: none"]) .video-rahmen.video-gross { width: 200px; right: var(--space-2); }
+  :root { --buehne-breite: calc(100vw - 2 * var(--space-3)); --umschalter-hoehe: 56px; }
+  .video-rahmen.video-buehne { top: calc(var(--band-hoehe) + var(--space-4) + var(--umschalter-hoehe)); left: calc((var(--buehne-breite) - var(--video-hoehe) * 16 / 9) / 2 + var(--space-3)); }
+  .umschalter-label { display: none; }
+  .radio-umschalter button { padding: 0 var(--space-4); }
+  .transport-modus-klein { display: block; }
+  .karussell { height: clamp(200px, 40vh, 400px); }
   .dislike-pop { left: auto; right: 0; transform: none; }
 }
 

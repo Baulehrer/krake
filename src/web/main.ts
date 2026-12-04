@@ -15,7 +15,7 @@ import { STANDARD_SENDER, type Sender } from "../dj/sender"
 import { GENRE_SENDER, type GenreSender } from "../shared/sender"
 import { stilEtikett } from "../shared/stil"
 import type { BandRef, FestivalInfo, KandidatenAntwort, MaTreffer, QuelleId, ReleaseGruppe, Titel } from "../shared/types"
-import { api, djApi, serverAdresse, setzeServer } from "./api"
+import { api, ApiFehler, djApi, serverAdresse, setzeServer } from "./api"
 import { t, type Sprache, type TextKey } from "./i18n"
 import { aktiveZeile, holeLyrics, type Zeile } from "./lyrics"
 import { Player } from "./player"
@@ -57,8 +57,10 @@ const GRUPPEN_NAME: Record<ReleaseGruppe, [string, string]> = {
   studio: ["Studioalben", "Albums"], ep: ["EPs", "EPs"], single: ["Singles", "Singles"], live: ["Live", "Live"], demo: ["Demos", "Demos"], other: ["Sonstige", "Other"],
 }
 
-type Ansicht = "vinyl" | "liste" | "lyrics" | "archiv" | "entdeckungen"
-type VideoModus = "aus" | "gross" | "mini"
+type RadioAnsicht = "vinyl" | "video" | "lyrics" | "liste"
+type Ansicht = RadioAnsicht | "archiv" | "entdeckungen"
+const RADIO_ANSICHTEN: RadioAnsicht[] = ["vinyl", "video", "lyrics", "liste"]
+const istRadio = (a: string): a is RadioAnsicht => (RADIO_ANSICHTEN as string[]).includes(a)
 
 const dj = new DJ(djApi)
 let player: Player
@@ -79,7 +81,11 @@ function krake() {
     gruppen: GRUPPEN,
 
     ansicht: "vinyl" as Ansicht,
-    video: "aus" as VideoModus,
+    radioAnsicht: "vinyl" as RadioAnsicht,
+    radioAnsichten: RADIO_ANSICHTEN,
+    // Krake taucht nach Geheimtipps (Klick aufs Logo)
+    taucht: false,
+    nein: false,
     popover: null as null | "sender" | "einstellungen" | "dislike" | "warum",
     muh: false,
     seiteOffen: false,
@@ -131,14 +137,17 @@ function krake() {
     zahl(n: number | null | undefined) { return n === null || n === undefined ? "–" : n.toLocaleString(this.sprache === "de" ? "de-DE" : "en-US") },
 
     async init() {
-      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: VideoModus; ansicht?: Ansicht; quellen?: QuellenWahl }>("einstellungen")) ?? {}
+      const e = (await speicher.lies<{ theme?: string; sprache?: Sprache; lautstaerke?: number; angleichen?: boolean; server?: string; video?: string; ansicht?: string; radioAnsicht?: RadioAnsicht; quellen?: QuellenWahl }>("einstellungen")) ?? {}
       if (e.quellen?.an?.length) { this.quellen = { an: e.quellen.an, festivals: e.quellen.festivals ?? ["kit"] }; dj.quellen = structuredClone(this.quellen) }
       if (e.theme) this.setzeTheme(e.theme, false)
       if (e.sprache) this.sprache = e.sprache
       if (typeof e.lautstaerke === "number") this.lautstaerke = e.lautstaerke
       if (typeof e.angleichen === "boolean") this.angleichen = e.angleichen
       if (e.server) { setzeServer(e.server); this.serverEingabe = e.server }
-      if (e.video) this.video = e.video
+      // bis 2.2: Video war ein eigener Modus („gross“) – jetzt eine Ansicht im Radio
+      if (e.radioAnsicht && istRadio(e.radioAnsicht)) this.radioAnsicht = e.radioAnsicht
+      else if (e.video === "gross") this.radioAnsicht = "video"
+      this.ansicht = this.radioAnsicht
       dj.sprache = this.sprache
       dj.laden((await speicher.lies("dj")) ?? {})
       this.gespeicherterSender = (await speicher.lies<Sender>("sender")) ?? null
@@ -172,8 +181,7 @@ function krake() {
       api.health().then(() => (this.serverFehler = false)).catch(() => (this.serverFehler = true))
       api.quellen().then((q) => { this.quellenVerfuegbar = q.verfuegbar; this.festivalListe = q.festivals }).catch(() => {})
       const beobachter = (this as any).$watch as (feld: string, fn: (wert: any) => void) => void
-      beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); if (a === "archiv") this.oeffneArchivAktuell(); this.speichereEinstellungen() })
-      beobachter("video", () => this.speichereEinstellungen())
+      beobachter("ansicht", (a: Ansicht) => { if (a === "lyrics") void this.ladeLyrics(); if (a === "archiv") this.oeffneArchivAktuell(); if (istRadio(a)) this.radioAnsicht = a; this.speichereEinstellungen() })
       // Archiv folgt dem Radio: neue Band läuft → Archiv zeigt sie (solange man nicht selbst woanders hingeklickt hat)
       beobachter("aktuell", (e: Eintrag | null) => {
         if (e && this.ansicht === "archiv" && this.archiv.folgt && e.titel.maId !== this.archiv.id) void this.oeffneArchiv(e.titel.maId, { merken: false, folgen: true })
@@ -181,7 +189,7 @@ function krake() {
     },
 
     speichereEinstellungen() {
-      void speicher.schreib("einstellungen", { theme: this.theme, sprache: this.sprache, lautstaerke: this.lautstaerke, angleichen: this.angleichen, server: this.serverEingabe, video: this.video, ansicht: this.ansicht, quellen: this.quellen })
+      void speicher.schreib("einstellungen", { theme: this.theme, sprache: this.sprache, lautstaerke: this.lautstaerke, angleichen: this.angleichen, server: this.serverEingabe, radioAnsicht: this.radioAnsicht, quellen: this.quellen })
     },
 
     // ---------- DJ-Quellen ----------
@@ -272,10 +280,49 @@ function krake() {
       api.health().then(() => { this.serverFehler = false; this.toast("✔ Server erreichbar") }).catch(() => { this.serverFehler = true; this.toast(this.t("serverWeg")) })
     },
 
-    klickLogo() {
-      this.muh = false
-      requestAnimationFrame(() => (this.muh = true))
-      setTimeout(() => (this.muh = false), 1000)
+    /** Die Krake taucht ab: holt einen 💎 Geheimtipp aus dem Pool und spielt ihn sofort. */
+    async klickLogo() {
+      if (this.taucht) return
+      if (!this.sender || !this.aktuell) {
+        this.muh = false
+        requestAnimationFrame(() => (this.muh = true))
+        setTimeout(() => (this.muh = false), 1000)
+        return
+      }
+      this.taucht = true
+      const de = this.sprache === "de"
+      const mindestens = new Promise((r) => setTimeout(r, 900)) // die Tauch-Animation darf man sehen
+      const e = await dj.geheimtippJetzt()
+      await mindestens
+      this.taucht = false
+      if (e) {
+        await this.weiter()
+        this.toast(`💎 ${e.titel.artist} – ${e.titel.title}`)
+      } else {
+        this.nein = true
+        setTimeout(() => (this.nein = false), 900)
+        this.toast(dj.fokus ? (de ? "Bei „Nur diese Band“ taucht die Krake nicht." : "No diving in “only this band” mode.")
+          : (de ? "Keine Geheimtipps in diesem Sender – stell die Entdeckerlaune höher." : "No hidden gems in this station – turn discovery up."))
+      }
+    },
+    logoTitel() {
+      const de = this.sprache === "de"
+      return this.aktuell ? (de ? "Krake taucht nach einem Geheimtipp 💎" : "Kraken dives for a hidden gem 💎") : "KRAKE"
+    },
+    istRadio(a: string) { return istRadio(a) },
+    /** Welcher Sender läuft – für die Transportleiste. */
+    modusText() {
+      const de = this.sprache === "de"
+      if (this.fokus) return `🎯 ${de ? "Nur" : "Only"} ${this.fokus.name}`
+      const s = this.sender
+      if (!s) return ""
+      return s.art === "genre" ? `📻 ${s.name}` : `🎸 ${s.seeds.map((b) => b.name).join(" + ")}`
+    },
+    modusTitel() {
+      const de = this.sprache === "de"
+      const s = this.sender
+      if (!s) return ""
+      return (s.art === "genre" ? (de ? "Genre-Sender: " : "Genre station: ") : (de ? "Band-Sender: " : "Band station: ")) + s.name + (de ? " – Sender anpassen" : " – adjust station")
     },
 
     // ---------- Suche ----------
@@ -335,17 +382,25 @@ function krake() {
       this.ladeFortschritt = 0
       this._startZeit = performance.now()
       try {
-        const { seeds } = await api.genre(g.id)
-        if (seeds.length === 0) throw new Error("leer")
-        await this.starte(this.neuerSender({ art: "genre", name: this.sprache === "de" ? g.name : g.en, seeds, genreId: g.id, genre: g.genre, seedAnteil: 0 }))
-      } catch {
-        this.status = "leer"
-        this.ladePhase = null
-        this._startZeit = 0
-        this.toast(this.t("serverWeg"))
+        // Startbands stehen fest im Genre-Sender; nur ältere Server-Antworten ohne Seeds fragen nach
+        const seeds = g.seeds?.length ? g.seeds : (await api.genre(g.id)).seeds
+        if (seeds.length === 0) throw new ApiFehler("server", "leer")
+        await this.starte(this.neuerSender({ art: "genre", name: this.sprache === "de" ? g.name : g.en, seeds: JSON.parse(JSON.stringify(seeds)), genreId: g.id, genre: g.genre, seedAnteil: 0 }))
+      } catch (err) {
+        this.startFehler(err)
       }
     },
-    async starte(s: Sender) {
+    /** Ehrliche Fehlermeldung: „nicht erreichbar“ nur, wenn der Server wirklich nicht antwortet. */
+    startFehler(err: unknown) {
+      this.status = "leer"
+      this.ladePhase = null
+      this._startZeit = 0
+      const de = this.sprache === "de"
+      if (err instanceof ApiFehler && err.art === "netz") { this.serverFehler = true; this.toast(this.t("serverWeg")); return }
+      if (!(err instanceof ApiFehler)) { console.error("[KRAKE] Start fehlgeschlagen", err); this.toast(`${de ? "Fehler" : "Error"}: ${(err as Error).message}`); return }
+      this.toast(de ? "Metal Archives bremst gerade – bitte gleich noch einmal versuchen." : "Metal Archives is throttling right now – please try again in a moment.")
+    },
+    async starte(s: Sender, wiederholt = false): Promise<void> {
       this.sender = s
       this.gespeicherterSender = s
       void speicher.schreib("sender", s)
@@ -360,10 +415,14 @@ function krake() {
         if (!dj.aktuell || dj.warteschlange.length) await this.weiter()
         if (!dj.aktuell) { this.ladePhase = null; this.toast(this.t("nichtsGefunden")) }
       } catch (err) {
-        this.status = "leer"
-        this.ladePhase = null
-        this._startZeit = 0
-        this.toast(`${this.t("serverWeg")} (${(err as Error).message})`)
+        // Server antwortet, aber MA bremst: einmal nach 5 s still neu versuchen
+        if (err instanceof ApiFehler && err.art === "server" && !wiederholt && this.sender === s) {
+          this.ladePhase = "kandidaten"
+          await new Promise((r) => setTimeout(r, 5000))
+          if (this.sender === s) return this.starte(s, true)
+          return
+        }
+        this.startFehler(err)
       }
     },
     async weiterhoeren() {
@@ -688,10 +747,10 @@ function krake() {
       else if (k === "n" || k === "arrowright") void this.weiter()
       else if (k === "l") this.like()
       else if (k === "d") this.popover = "dislike"
-      else if (k === "v") this.video = this.video === "aus" ? "gross" : "aus"
+      else if (k === "v") this.ansicht = this.ansicht === "video" ? "vinyl" : "video"
       else if (k === "/") { ev.preventDefault(); (document.querySelector(".suchfeld input") as HTMLInputElement)?.focus() }
       else if (k === "escape") this.popover = null
-      else if (["1", "2", "3", "4", "5"].includes(k)) this.ansicht = (["vinyl", "liste", "lyrics", "archiv", "entdeckungen"] as Ansicht[])[Number(k) - 1]!
+      else if (["1", "2", "3", "4", "5", "6"].includes(k)) this.ansicht = ([...RADIO_ANSICHTEN, "archiv", "entdeckungen"] as Ansicht[])[Number(k) - 1]!
     },
     mediaSession() {
       if (!("mediaSession" in navigator)) return

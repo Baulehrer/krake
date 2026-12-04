@@ -1,6 +1,6 @@
 <!-- Vinyl: Plattenkarussell aus Verlauf, aktuellem Titel und Warteschlange -->
 <div class="vinyl-ansicht" x-show="aktuell && ansicht === 'vinyl'">
-  <div class="karussell" x-show="video !== 'gross'"
+  <div class="karussell"
     @touchstart.passive="$el._x = $event.touches[0].clientX"
     @touchend.passive="($event.changedTouches[0].clientX - ($el._x ?? 0)) < -60 && weiter()">
     <template x-for="s in vinylScheiben()" :key="s.e.id">

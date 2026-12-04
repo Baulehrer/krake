@@ -132,12 +132,16 @@ export async function sammleKandidaten(w: KandidatenWunsch): Promise<KandidatenA
   const festIds = an.has("fe") ? (w.festivals?.length ? w.festivals : ["kit"]) : []
 
   // 1) Grundlage: Diskografie der Startbands (Profil, Ära, Reviews, Labels) + MA-Nachbarn
-  await Promise.all(seeds.map(async (s) => {
+  // Fehler (z. B. MA-Pause) brechen nichts ab: dann zählt, was im Cache liegt. Viele Startbands
+  // (Genre-Sender) bekommen eine Frist – der Rest lädt im Hintergrund weiter und hilft beim nächsten Auffrischen.
+  const grundlage = Promise.all(seeds.map(async (s) => {
     await Promise.all([
-      an.has("ma") ? maAehnlich(s, Vorrang.Wiedergabe) : Promise.resolve(),
-      maDisko(s, Vorrang.Wiedergabe),
+      an.has("ma") ? maAehnlich(s, Vorrang.Wiedergabe).catch(() => undefined) : Promise.resolve(),
+      maDisko(s, Vorrang.Wiedergabe).catch(() => undefined),
     ])
   }))
+  if (seeds.length > 3) await mitFrist(grundlage, 8000)
+  else await grundlage
   const seedRefs = seeds.map((s) => bandRef(s)).filter((r): r is BandRef => !!r)
   const profil = mischeProfile(seedRefs.map((r) => ({ profil: stilProfil(r.genre), gewicht: 1 })))
 

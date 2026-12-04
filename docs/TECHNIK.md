@@ -22,6 +22,14 @@ Der Server kennt **keine Nutzer**. Alles Persönliche bleibt im Browser (Export/
 
 Beim Senderstart holt der DJ **gleichzeitig** die Kandidaten und schon einen Titel einer Startband (Genre-Sender: eine der Genre-Bands). Was zuerst spielbar ist, läuft. Den Rest der Warteschlange plant der DJ, sobald die Kandidaten da sind. Der erste Titel geht als `eilig=1` an `/api/titel`: Er überholt in der MA-Warteschlange alles andere und lädt höchstens eine neue Trackliste. Der Server wärmt außerdem beim Start die Startbands aller Genre-Sender vor. Kalte Bands: vorher 7–23 s bis zum ersten Titel, jetzt etwa 2–3 s. Den Fortschritt zeigt ein Ring um die drehende Platte (Phasen: Bands suchen → Titel prüfen → Platte auflegen). Die Browser-Konsole meldet `[KRAKE] Start in x s`.
 
+### Genre-Sender (seit 2.3.0)
+
+Jeder Genre-Sender in `src/shared/sender.ts` hat **feste Startbands** (MA-ID, Genre, Land): Beim Start wird nichts gesucht, also kann dabei auch nichts scheitern. Dazu kommt ein harter **Kern**: Eine Band gehört nur dazu, wenn ihr MA-Genre die Kernstile in ausreichendem Anteil enthält (z. B. Epic Doom: Doom ≥ 30 % *und* Epic ≥ 5 %; Epic & US Metal: Epic ≥ 8 % *oder* US-Band mit ≥ 60 % Heavy/Power). Der Kern gilt auch für „große Namen“: Iron Maiden läuft bei Heavy Metal und NWOBHM, aber nicht bei Epic oder Doom. Prüfen mit `bun run pruefstand -- --genre epicdoom --titel 30`.
+
+### Ansichten und Krake
+
+Das Menüband hat nur noch **Radio · Archiv · Entdeckungen**. Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (📻 Genre · 🎸 Band · 🎯 Nur diese Band). Ein Klick darauf öffnet die Sender-Einstellungen. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
+
 Das **Archiv folgt dem Radio**: Läuft eine neue Band, zeigt das offene Archiv sie automatisch. Wer selbst eine andere Band öffnet (Suche, ähnliche Band), löst es vom Radio. „Läuft gerade: …“ holt es zurück.
 
 ## Starten
@@ -99,9 +107,11 @@ Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die T
 | `N` / → | nächster Titel |
 | `L` | Like (Song merken, Band öfter) |
 | `D` | Dislike-Menü (Song · Band seltener · Band nie) |
-| `V` | Video an/aus |
+| `V` | Vinyl ⇄ Video |
 | `/` | Suche |
-| `1`–`5` | Vinyl · Liste · Lyrics · Archiv · Entdeckungen |
+| `1`–`4` | Radio-Ansicht: Vinyl · Video · Lyrics · Liste |
+| `5` / `6` | Archiv · Entdeckungen |
+| Klick auf die Krake | Krake taucht ab: nächster Titel ist ein 💎 Geheimtipp aus dem Pool |
 
 ## DJ-Quellen (Optionsmenü ⚙ → „DJ-Quellen“)
 

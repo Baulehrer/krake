@@ -5,6 +5,7 @@
  */
 import { clamp } from "../shared/normalize"
 import { stilAehnlichkeit, stilProfil, stilTor, type StilProfil, type StilUrteil } from "../shared/stil"
+import { GENRE_SENDER, passtZumGenre } from "../shared/sender"
 import type { Kandidat } from "../shared/types"
 import { geschmackFaktor, type Geschmack } from "./geschmack"
 import type { Sender } from "./sender"
@@ -83,6 +84,11 @@ export function qualitaetsFaktor(q: number | null): number {
 export function bewerte(k: Kandidat, ctx: Kontext): Bewertet | null {
   const s = ctx.sender
   if (s.laender.length && !s.laender.includes(k.country)) return null
+  // Genre-Sender: harter Kern – nur was wirklich zum Genre gehört (auch für „große Namen“)
+  if (s.art === "genre" && s.genreId) {
+    const g = GENRE_SENDER.find((x) => x.id === s.genreId)
+    if (g && !passtZumGenre(g, k.genre, k.country)) return null
+  }
   const stil = stilTor(ctx.profil, k.genre, s.treue)
   if (!stil.passt) return null
   const g = geschmackFaktor(ctx.geschmack, k.maId, k.genre, k.belege.ma?.via)

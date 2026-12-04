@@ -1,0 +1,12 @@
+<!-- Video: der YouTube-Player liegt (fest positioniert) über diesem Platzhalter -->
+<div class="video-ansicht" x-show="aktuell && ansicht === 'video'">
+  <div class="video-platz" aria-hidden="true"></div>
+  <div class="jetzt jetzt-kompakt">
+    <p class="jetzt-slot" :class="{ gem: aktuell?.geheimtipp }" x-text="aktuell ? slotText(aktuell) : ''"></p>
+    <h2 class="jetzt-titel" x-text="aktuell?.titel.title"></h2>
+    <button type="button" class="jetzt-band" @click="oeffneArchiv(aktuell.titel.maId)" x-text="aktuell?.titel.artist"></button>
+    <p class="jetzt-meta muted">
+      <span x-text="aktuell?.titel.album"></span><span x-show="aktuell?.titel.year" x-text="' · ' + aktuell?.titel.year"></span><span x-show="aktuell?.country" x-text="' · ' + aktuell?.country"></span>
+    </p>
+  </div>
+</div>

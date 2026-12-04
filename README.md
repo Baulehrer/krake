@@ -10,10 +10,11 @@ Type a band (say **Dio**) or a genre, press play, and KRAKE keeps going for hour
 
 - **Picks by real fan knowledge.** Suggestions come from the "similar artists" votes and album ratings on [Metal Archives](https://www.metal-archives.com), cross-checked with music-map and Deezer.
 - **Build your own DJ.** In the settings you switch each source on or off: Metal Archives, ListenBrainz, Last.fm, comparisons in reviews, shared musicians, label mates, music-map, Deezer, YouTube radio. A festival filter plays only bands that were on the bill of *Keep It True* or *Hammer of Doom*.
-- **Hidden gems.** Highly rated bands that few people know get a 💎. You choose how adventurous it gets, from *Classics* to *Hidden gems!*
+- **Hidden gems.** Highly rated bands that few people know get a 💎. You choose how adventurous it gets, from *Classics* to *Hidden gems!* Click the kraken and it dives for one right away.
 - **Tells you why.** Every track comes with a short explanation, for example *Dio → Black Sabbath → Witchfinder General*.
 - **Learns from you.** 👍 saves the song and plays the band more often. 👎 lets you skip the song, play the band less, or never play it again.
-- **Five views:** spinning vinyl, list, synced lyrics, a band archive with discography and members, and your discoveries. Video is optional.
+- **Strict genre stations.** 17 curated stations, from NWOBHM to Epic Doom. Each one has a hard core rule, so Iron Maiden never shows up on an Epic Doom station.
+- **Radio, archive, discoveries.** The radio switches between spinning vinyl, video, synced lyrics and the queue. The archive shows discography and members, and follows the band that is playing.
 - **Desktop, tablet and phone.** Installable as an app (PWA), with 9 metal themes (default: the light "Plattenhülle").
 - **Private by design.** Likes and history stay in your browser. The server only caches public music data.
 

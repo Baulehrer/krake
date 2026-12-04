@@ -17,12 +17,14 @@
   </head>
   <body>
     <!-- @teil src/web/teile/icons.html -->
-    <div class="app" x-data="krake" x-cloak :class="{ 'hat-titel': !!aktuell, 'mit-video': video === 'gross' && !!aktuell, 'seite-offen': seiteOffen }">
+    <div class="app" x-data="krake" x-cloak :class="{ 'hat-titel': !!aktuell, 'seite-offen': seiteOffen }">
       <!-- @teil src/web/teile/menueband.html -->
       <main class="haupt">
         <section class="buehne" aria-live="polite">
+          <!-- @teil src/web/teile/umschalter.html -->
           <!-- @teil src/web/teile/start.html -->
           <!-- @teil src/web/teile/vinyl.html -->
+          <!-- @teil src/web/teile/video.html -->
           <!-- @teil src/web/teile/liste.html -->
           <!-- @teil src/web/teile/lyrics.html -->
           <!-- @teil src/web/teile/archiv.html -->
@@ -30,10 +32,9 @@
         </section>
         <!-- @teil src/web/teile/seite.html -->
       </main>
-      <!-- Der Player ist immer da (Ton); sichtbar nur im Video-Modus -->
-      <div class="video-rahmen" :class="'video-' + video" x-show="!!aktuell">
+      <!-- Der Player ist immer da (Ton); sichtbar nur in der Ansicht „Video“, dort liegt er über dem Platzhalter in der Bühne -->
+      <div class="video-rahmen" :class="ansicht === 'video' && aktuell ? 'video-buehne' : 'video-aus'" x-show="!!aktuell">
         <div id="yt-player"></div>
-        <button type="button" class="icon-btn video-zu" x-show="video !== 'aus'" @click="video = 'aus'" :aria-label="t('video')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
       </div>
       <!-- @teil src/web/teile/transport.html -->
       <!-- @teil src/web/teile/tabbar.html -->

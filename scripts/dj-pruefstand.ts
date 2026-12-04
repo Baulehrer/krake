@@ -11,6 +11,7 @@
  */
 import { DJ, STANDARD_WAHL, type DjApi, type Eintrag, type QuellenWahl } from "../src/dj/dj"
 import { STANDARD_SENDER, senderProfil, type Sender } from "../src/dj/sender"
+import { GENRE_SENDER } from "../src/shared/sender"
 import { stilEtikett, stilTor, type Treue } from "../src/shared/stil"
 import type { BandRef, KandidatenAntwort, MaTreffer, QuelleId, Titel } from "../src/shared/types"
 
@@ -65,7 +66,8 @@ async function baueSender(): Promise<Sender> {
   const basis = { ...STANDARD_SENDER, treue: TREUE, entdecker: ENTDECKER }
   if (GENRE) {
     const { seeds } = await hole<{ seeds: BandRef[] }>(`/api/genre/${GENRE}`)
-    return { ...basis, art: "genre", name: GENRE, genreId: GENRE, seeds, seedAnteil: 0 }
+    const g = GENRE_SENDER.find((x) => x.id === GENRE)
+    return { ...basis, art: "genre", name: g?.name ?? GENRE, genreId: GENRE, genre: g?.genre, seeds, seedAnteil: 0 }
   }
   if (!START) throw new Error('Bitte --start "Band" oder --genre <id> angeben')
   const seeds: BandRef[] = []

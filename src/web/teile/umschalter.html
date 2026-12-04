@@ -1,0 +1,10 @@
+<!-- Radio-Ansichten: ein Schalter für Vinyl · Video · Lyrics · Liste -->
+<div class="radio-umschalter" x-show="aktuell && istRadio(ansicht)">
+  <div class="segmented" role="tablist" :aria-label="t('radio')">
+    <template x-for="[id, icon, taste] in [['vinyl','i-disc','1'],['video','i-video','2'],['lyrics','i-mic','3'],['liste','i-list','4']]" :key="id">
+      <button type="button" role="tab" :aria-selected="ansicht === id" @click="ansicht = id" :title="t(id) + ' (' + taste + ')'">
+        <svg class="icon-sm"><use :href="'#' + icon" /></svg><span class="umschalter-label" x-text="t(id)"></span>
+      </button>
+    </template>
+  </div>
+</div>

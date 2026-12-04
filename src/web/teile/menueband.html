@@ -1,8 +1,9 @@
 <header class="band">
   <div class="band-innen">
     <!-- Marke: Krake mit Kopfhörern, ein Tentakel zeigt die Pommesgabel -->
-    <button type="button" class="marke" :class="{ 'ist-muh': muh, 'spielt': spielt }" @click="klickLogo()" aria-label="KRAKE">
+    <button type="button" class="marke" :class="{ 'ist-muh': muh || taucht, 'spielt': spielt, 'taucht': taucht, 'nein': nein, 'kann-tauchen': !!aktuell }" @click="klickLogo()" :title="logoTitel()" :aria-label="logoTitel()">
       <span class="krake-zeichen" aria-hidden="true">
+        <span class="tauch-blasen"><span class="blase b1"></span><span class="blase b2"></span><span class="blase b3"></span></span>
         <svg viewBox="0 0 48 48" width="42" height="42">
           <g class="krake-tentakel" fill="none" stroke-linecap="round" stroke-width="3.4" style="stroke: var(--krake-koerper)">
             <path class="t1" d="M14 29c-4 6-3 10 0 12 1.6 1 3 0 2.4-1.4" />
@@ -32,7 +33,7 @@
         </svg>
       </span>
       <span class="marke-text">
-        <span class="marke-name">KRAKE<span class="marke-ruf" x-text="t('hoerner')"></span></span>
+        <span class="marke-name">KRAKE<span class="marke-ruf" x-text="taucht ? (sprache === 'de' ? 'Abtauchen! 💎' : 'Diving! 💎') : t('hoerner')"></span></span>
         <span class="marke-zusatz" x-html="t('untertitel')"></span>
       </span>
     </button>
@@ -53,7 +54,7 @@
                 <button type="button" class="such-zeile" @click="starteGenre(g)">
                   <span class="such-symbol"><svg class="icon-sm"><use href="#i-disc" /></svg></span>
                   <span class="such-name" x-text="sprache === 'de' ? g.name : g.en"></span>
-                  <span class="such-info" x-text="g.bands.slice(0, 3).join(', ') + ' …'"></span>
+                  <span class="such-info" x-text="g.seeds.slice(0, 3).map((s) => s.name).join(', ') + ' …'"></span>
                 </button>
               </template>
             </div>
@@ -79,8 +80,8 @@
 
       <!-- Ansichten -->
       <div class="segmented ansicht-tabs" role="tablist" :aria-label="sprache === 'de' ? 'Ansicht' : 'View'">
-        <template x-for="[id, icon] in [['vinyl','i-disc'],['liste','i-list'],['lyrics','i-mic'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
-          <button type="button" role="tab" :aria-selected="ansicht === id" @click="id === 'archiv' ? oeffneArchivAktuell() : (ansicht = id)" :title="t(id)">
+        <template x-for="[id, icon] in [['radio','i-disc'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
+          <button type="button" role="tab" :aria-selected="id === 'radio' ? istRadio(ansicht) : ansicht === id" @click="id === 'archiv' ? oeffneArchivAktuell() : (ansicht = id === 'radio' ? radioAnsicht : id)" :title="t(id)">
             <svg class="icon-sm"><use :href="'#' + icon" /></svg><span class="tab-label" x-text="t(id)"></span>
           </button>
         </template>
@@ -145,9 +146,6 @@
         </div>
       </div>
 
-      <button type="button" class="icon-btn" :aria-pressed="video !== 'aus'" @click="video = video === 'aus' ? 'gross' : 'aus'" :title="t('video') + ' (V)'" :aria-label="t('video')">
-        <svg class="icon"><use href="#i-video" /></svg>
-      </button>
       <button type="button" class="icon-btn seite-knopf" :aria-pressed="seiteOffen" @click="seiteOffen = !seiteOffen" :title="t('alsNaechstes')" :aria-label="t('alsNaechstes')">
         <svg class="icon"><use href="#i-panel" /></svg>
       </button>

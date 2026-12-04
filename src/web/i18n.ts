@@ -6,6 +6,7 @@ const T = {
   hoerner: ["Hörner hoch!", "Horns up!"],
   sucheFeld: ["Band oder Genre …", "Band or genre …"],
   vinyl: ["Vinyl", "Vinyl"],
+  radio: ["Radio", "Radio"],
   liste: ["Liste", "List"],
   lyrics: ["Lyrics", "Lyrics"],
   archiv: ["Archiv", "Archive"],
