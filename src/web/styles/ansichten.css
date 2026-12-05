@@ -64,7 +64,10 @@
 /* ---------- Vinyl ---------- */
 /* Vinyl füllt genau die Bühne: die Platte nimmt sich, was neben Titel & Co. übrig bleibt (kein Scrollen) */
 .vinyl-ansicht { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2.2vh, var(--space-5)); }
-.karussell { position: relative; width: 100%; flex: 1 1 0; min-height: 150px; max-height: 470px; perspective: 1400px; container-type: size; }
+.karussell { position: relative; width: 100%; flex: 1 1 0; min-height: 150px; max-height: 470px; perspective: 1400px; container-type: size; overflow-x: clip; }
+/* overflow-x: clip – die Nachbarplatten ragen seitlich hinaus und dürfen keinen Scrollbalken erzeugen.
+   Das Karussell reicht über den Innenabstand der Bühne, damit sie erst am Bühnenrand abgeschnitten werden. */
+.vinyl-ansicht .karussell { width: calc(100% + 2 * var(--space-5)); margin-inline: calc(-1 * var(--space-5)); }
 .jetzt { flex: none; }
 .platte {
   --groesse: min(430px, 92cqh, 60cqw);
@@ -226,8 +229,13 @@
   .genre-raster { grid-template-columns: 1fr 1fr; gap: var(--space-2); }
   .genre-karte { min-height: 76px; padding: var(--space-3); }
   .genre-name { font-size: 1rem; }
-  .karussell { height: clamp(220px, 44vh, 380px); }
-  .platte { --groesse: min(72vw, 40vh); }
+  /* Platte richtet sich nach dem Karussell (Container), nicht nach vh – sonst ragt sie über Umschalter und Titel */
+  /* Karussell reicht bis an den Bildschirmrand – die Nachbarplatten werden dort abgeschnitten, nicht im Innenabstand */
+  .vinyl-ansicht .karussell { width: calc(100% + 2 * var(--space-3)); margin-inline: calc(-1 * var(--space-3)); min-height: 120px; }
+  .platte { --groesse: min(430px, 92cqh, 70cqw); }
+  .jetzt-titel { font-size: clamp(1.4rem, 6.5vw, 2rem); }
+  .jetzt-meta { margin-bottom: var(--space-2); }
+  .kette { margin-top: var(--space-2); }
   .titel-zeile { grid-template-columns: 44px minmax(0, 1fr) auto; }
   .zeile-aktionen { opacity: 1; }
   .zeile-album, .zeile-land, .zeile-stil { display: none; }
