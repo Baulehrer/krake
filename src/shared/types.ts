@@ -60,6 +60,8 @@ export interface Titel {
   videoTitle: string
   channelId: string
   channelName: string
+  /** Stil der Band zur Zeit dieses Albums; fehlt, wenn die Band ihren Stil nie gewechselt hat */
+  stil?: string
 }
 
 /**
@@ -105,6 +107,14 @@ export interface Kandidat extends BandRef {
   /** Hörer bei ListenBrainz (kleinere Nutzerschaft als Last.fm) */
   lbHoerer?: number | null
   kult?: number | null
+  /** Nähe zur Startband im Beziehungsnetz (0–1), siehe src/server/netz.ts */
+  naehe?: number
+  /** Wahrscheinlichster Weg dorthin: Bandnamen zwischen Startband und Kandidat */
+  weg?: string[]
+  /** Summe aller MA-Empfehlungsstimmen – grobes Maß für Bekanntheit, solange keine Hörerzahl vorliegt */
+  stimmen?: number
+  /** Bestes Album, vorsichtig gewertet (wenige Reviews zählen wenig) */
+  spitze?: number | null
   /** Bayes-geglättete Albumwertung (0–100), null = noch keine Diskografie */
   qualitaet: number | null
   reviews: number

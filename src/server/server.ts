@@ -7,14 +7,14 @@ import { db } from "./cache"
 import { maRoh, transportStatus } from "./ma-transport"
 import { sammleKandidaten } from "./kandidaten"
 import { aehnlichAusCache, bandRef, lokaleSuche, jahre, maAehnlich, maBand, maDisko, maSuche, maTracks, qualitaet } from "./quellen/ma"
-import { fansAusCache, deezerKuenstler } from "./quellen/fremd"
+import { fansAusCache, deezerKuenstler, gepruefteFans } from "./quellen/fremd"
 import { lautheit } from "./quellen/youtube"
-import { titelFuer } from "./verifikation"
+import { titelFuer, type AlbumTor } from "./verifikation"
 import { maStatus, Vorrang } from "./warteschlange"
-import { starteAufwaermen } from "./aufwaermen"
+import { starteAufwaermen, tiefgangStatus } from "./aufwaermen"
 import { bandKey } from "../shared/normalize"
 import { GENRE_SENDER } from "../shared/sender"
-import { stilAehnlichkeit, stilProfil } from "../shared/stil"
+import { stilAehnlichkeit, stilProfil, TREUE, type Treue } from "../shared/stil"
 import type { BandRef, MaBand, QuelleId, ReleaseGruppe } from "../shared/types"
 import { ALLE_QUELLEN, ALLE_RELEASE_GRUPPEN } from "../shared/types"
 import { lastfmAktiv } from "./quellen/lastfm"
@@ -40,6 +40,19 @@ function zahlen(v: string | null): number[] {
 }
 function liste(v: string | null): string[] {
   return (v ?? "").split(",").map((x) => x.trim()).filter(Boolean)
+}
+
+/** Stil des Senders für die Albumauswahl: ?stil={"heavy":0.5,…}&treue=streng&genre=epicdoom */
+function leseTor(q: URLSearchParams): AlbumTor | undefined {
+  const roh = q.get("stil")
+  if (!roh || roh.length > 2000) return undefined
+  try {
+    const profil: Record<string, number> = {}
+    for (const [k, v] of Object.entries(JSON.parse(roh) as Record<string, unknown>)) if (typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 1) profil[k] = v
+    const treue = q.get("treue") as Treue
+    if (Object.keys(profil).length === 0 || !(treue in TREUE)) return undefined
+    return { profil, treue, genre: GENRE_SENDER.find((g) => g.id === q.get("genre")) }
+  } catch { return undefined }
 }
 
 /** Genre-Sender → MA-Startbands (eindeutig über Name + Stil). */
@@ -71,7 +84,7 @@ async function api(url: URL): Promise<Response> {
   const q = url.searchParams
 
   if (p === "/api/health") return json({ ok: true, name: "KRAKE", version: VERSION })
-  if (p === "/api/status") return json({ ma: { ...maStatus(), transport: transportStatus() }, version: VERSION })
+  if (p === "/api/status") return json({ ma: { ...maStatus(), transport: transportStatus() }, tiefgang: tiefgangStatus(), version: VERSION })
   // Welche DJ-Quellen dieser Server anbietet (Last.fm nur mit Schlüssel) und welche Festivals er kennt
   if (p === "/api/quellen") return json({ verfuegbar: ALLE_QUELLEN.filter((x) => (x !== "lf" || lastfmAktiv()) && (x !== "bz" || listenbrainzAktiv())), festivals: festivalListe() })
 
@@ -98,7 +111,7 @@ async function api(url: URL): Promise<Response> {
     const seeds = zahlen(q.get("seeds"))
     if (seeds.length === 0) return fehler("seeds fehlt")
     const quellen = liste(q.get("quellen")).filter((x): x is QuelleId => (ALLE_QUELLEN as string[]).includes(x))
-    return json(await sammleKandidaten({ seeds, warm: liste(q.get("warm")), quellen, festivals: liste(q.get("fest")) }))
+    return json(await sammleKandidaten({ seeds, warm: liste(q.get("warm")), quellen, festivals: liste(q.get("fest")), spuren: zahlen(q.get("spuren")) }))
   }
 
   m = p.match(/^\/api\/titel\/(\d+)$/)
@@ -115,6 +128,9 @@ async function api(url: URL): Promise<Response> {
       anzahl: Math.min(8, Number(q.get("n")) || 4),
       quellen: q.has("quellen") ? new Set(liste(q.get("quellen")) as QuelleId[]) : undefined,
       neueListen: eilig ? 1 : 2,
+      tor: leseTor(q),
+      zuletzt: new Set(zahlen(q.get("alben"))),
+      bestesAlbum: q.get("wahl") === "beste",
     }, vorrang)
     return json({ titel })
   }
@@ -128,7 +144,8 @@ async function api(url: URL): Promise<Response> {
     // Ohne Bandseite (MA nicht erreichbar): Grunddaten aus dem Bestand
     const band: MaBand = voll ?? { ...ref!, formedIn: ref!.formedIn ?? null, location: "", status: "", yearsActive: "", themes: "", label: "", logoUrl: "", photoUrl: "", members: [] }
     const dz = await deezerKuenstler(band.name).catch(() => null)
-    return json({ band, disko, aehnlich: aehnlich.slice(0, 40), qualitaet: qualitaet(disko), jahre: jahre(disko), fans: dz?.fans ?? (band ? fansAusCache(band.name) : null) }, 200, 300)
+    const geprueft = gepruefteFans(id) // gleichnamige Bands: Albumvergleich schlägt Namenssuche
+    return json({ band, disko, aehnlich: aehnlich.slice(0, 40), qualitaet: qualitaet(disko), jahre: jahre(disko), fans: geprueft !== undefined ? geprueft : dz?.fans ?? (band ? fansAusCache(band.name) : null) }, 200, 300)
   }
 
   m = p.match(/^\/api\/release\/(\d+)$/)

@@ -258,6 +258,97 @@ export function stilTor(sender: StilProfil, genre: string, treue: Treue): StilUr
   return { passt: true, aehnlichkeit, fremd }
 }
 
+// ---------- Phasen: „Thrash Metal (early); Hard Rock (mid)“ ----------
+
+type PhasenName = "frueh" | "mitte" | "spaet"
+export interface Phase { text: string; namen: PhasenName[]; jahre?: [number, number] }
+
+const phasenCache = new Map<string, Phase[]>()
+
+/** Zerlegt einen MA-Genretext in seine Schaffensphasen. Ohne Phasenangabe: eine Phase für alles. */
+export function phasen(genre: string): Phase[] {
+  const cached = phasenCache.get(genre)
+  if (cached) return cached
+  const teile = genre.split(";").map((t) => t.trim()).filter(Boolean).map((t): Phase => {
+    const klammer = [...t.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]!.toLowerCase()).join(" ")
+    const namen: PhasenName[] = []
+    if (/\bearly\b/.test(klammer)) namen.push("frueh")
+    if (/\bmid\b/.test(klammer)) namen.push("mitte")
+    if (/\b(later|now|current)\b/.test(klammer)) namen.push("spaet")
+    const j = klammer.match(/\b(?:19|20)\d{2}\b/g)?.map(Number)
+    return { text: t.replace(/\s*\([^)]*\)/g, "").trim(), namen, ...(j?.length && !namen.length ? { jahre: [Math.min(...j), Math.max(...j)] as [number, number] } : {}) }
+  }).filter((p) => p.text)
+  const benannt = new Set(teile.flatMap((t) => t.namen))
+  let out: Phase[]
+  if (benannt.size === 0 && !teile.some((t) => t.jahre)) out = [{ text: genre, namen: [] }]
+  else {
+    // Teil ohne Angabe neben benannten Phasen: gilt für die übrige Zeit
+    const rest = (["frueh", "mitte", "spaet"] as PhasenName[]).filter((n) => !benannt.has(n) && (n !== "mitte" || benannt.size !== 1))
+    out = teile.map((t) => (t.namen.length || t.jahre ? t : { ...t, namen: rest.length ? rest : ["spaet"] }))
+  }
+  phasenCache.set(genre, out)
+  return out
+}
+
+/**
+ * Wo in der Karriere liegt ein Jahr? 0 = erstes Studioalbum, 1 = letztes.
+ * MA nennt zu „early/mid/later“ keine Jahre – die Zahl der Studioalben ist die beste Näherung.
+ */
+export function karrierePosition(jahr: number | null, alben: number[]): number | null {
+  if (!jahr || alben.length === 0) return null
+  const ys = [...alben].sort((a, b) => a - b)
+  if (jahr < ys[0]!) return 0
+  if (ys.length === 1) return jahr > ys[0]! ? 1 : 0.35
+  if (jahr >= ys[ys.length - 1]!) return 1
+  const davor = ys.filter((y) => y < jahr).length
+  return (ys.includes(jahr) ? davor : davor - 0.5) / (ys.length - 1)
+}
+
+/** Welche Genretexte kommen für diese Stelle der Karriere infrage? Mehrere = Übergangszeit, nicht sicher. */
+export function genreZurZeit(genre: string, position: number | null, jahr: number | null = null): string[] {
+  const alle = phasen(genre)
+  if (alle.length === 1) return [alle[0]!.text]
+  const imJahr = jahr ? alle.filter((p) => p.jahre && jahr >= p.jahre[0] && jahr <= p.jahre[1]) : []
+  if (imJahr.length) return [...new Set(imJahr.map((p) => p.text))]
+  const benannt = alle.filter((p) => p.namen.length)
+  if (position === null) return [...new Set(benannt.map((p) => p.text))]
+  const hat = new Set(benannt.flatMap((p) => p.namen))
+  const x = position
+  // Grenzen überlappen absichtlich: im Überlapp ist die Phase unklar
+  const gilt: Record<PhasenName, boolean> = hat.has("frueh") && hat.has("mitte") && hat.has("spaet")
+    ? { frueh: x < 0.42, mitte: x > 0.2 && x < 0.78, spaet: x > 0.58 }
+    : hat.has("mitte") && !hat.has("spaet")
+      ? { frueh: x < 0.6, mitte: x > 0.3, spaet: false }
+      : hat.has("mitte")
+        ? { frueh: false, mitte: x < 0.6, spaet: x > 0.3 }
+        : { frueh: x < 0.5, mitte: false, spaet: x > 0.2 }
+  const passend = benannt.filter((p) => p.namen.some((n) => gilt[n]))
+  return [...new Set((passend.length ? passend : benannt).map((p) => p.text))]
+}
+
+/**
+ * Stil-Tor für eine ganze Band: Es reicht, wenn eine ihrer Phasen passt – gespielt werden dann nur
+ * Alben aus dieser Zeit (albumPasst). `zusatz` ist z. B. der harte Kern eines Genre-Senders.
+ */
+export function bandTor(sender: StilProfil, genre: string, treue: Treue, zusatz: (genre: string) => boolean = () => true): StilUrteil {
+  const alle = phasen(genre)
+  const urteile = alle.map((p) => ({ ...stilTor(sender, p.text, treue), kern: zusatz(p.text) }))
+  const gut = urteile.filter((u) => u.passt && u.kern)
+  if (gut.length === 0) return { ...urteile.sort((a, b) => b.aehnlichkeit - a.aehnlichkeit)[0]!, passt: false, grund: urteile[0]?.grund ?? "nicht im Genre-Kern" }
+  const beste = gut.sort((a, b) => b.aehnlichkeit - a.aehnlichkeit)[0]!
+  if (alle.length === 1) return { passt: true, aehnlichkeit: beste.aehnlichkeit, fremd: beste.fremd }
+  // Nur zum Teil passende Bands bleiben hinter durchgehend passenden zurück
+  const gesamt = stilAehnlichkeit(sender, stilProfil(genre))
+  return { passt: true, aehnlichkeit: (beste.aehnlichkeit + gesamt) / 2, fremd: beste.fremd }
+}
+
+/** Passt ein Album (nach seiner Zeit) zum Sender? Im Zweifel: „streng“ sagt nein, sonst genügt eine mögliche Phase. */
+export function albumPasst(sender: StilProfil, genre: string, treue: Treue, jahr: number | null, alben: number[], zusatz: (genre: string) => boolean = () => true): boolean {
+  const texte = genreZurZeit(genre, karrierePosition(jahr, alben), jahr)
+  const passt = (g: string) => stilTor(sender, g, treue).passt && zusatz(g)
+  return treue === "streng" ? texte.every(passt) : texte.some(passt)
+}
+
 /** Kurzer Anzeigename des Hauptstils („Heavy“, „Doom“ …). */
 export function stilEtikett(genre: string): string {
   return genre.replace(/\s*\([^)]*\)/g, "").split(";").pop()!.trim()

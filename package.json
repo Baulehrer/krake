@@ -1,6 +1,6 @@
 {
   "name": "krake",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "description": "KRAKE – Kaufis Radio für Ausgewählten Krach & Entdeckungen. Ein DJ für Rock und Metal, der wirklich passende Musik und Geheimtipps findet.",
   "type": "module",
   "private": true,
@@ -11,6 +11,7 @@
     "test": "KRAKE_DB_PATH=:memory: bun test",
     "typecheck": "bunx tsc --noEmit",
     "pruefstand": "bun scripts/dj-pruefstand.ts",
+    "vergleich": "bun scripts/dj-vergleich.ts",
     "v1-import": "bun src/server/v1-import.ts"
   },
   "dependencies": {

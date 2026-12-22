@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { DJ, type DjApi } from "../src/dj/dj"
+import { DJ, type DjApi, type TitelFrage } from "../src/dj/dj"
+import { bekanntheit, GEM_AB, gemWert, GROSS_AB } from "../src/dj/bewertung"
 import { STANDARD_SENDER, type Sender } from "../src/dj/sender"
 import { istSeedDran, rotation } from "../src/dj/planer"
 import { parseAehnlich } from "../src/server/quellen/ma-parser"
@@ -303,5 +304,92 @@ describe("Krake taucht ab", () => {
     await dj.starte(sender())
     dj.setzeFokus(dio)
     expect(await dj.geheimtippJetzt()).toBeNull()
+  })
+})
+
+describe("Klare Rollen", () => {
+  test("„Tiefer gegraben“ spielt keine großen Namen, 💎 nur einmal je Band als Geheimtipp", async () => {
+    const dj = new DJ(await api(), "de", zufall(21))
+    await dj.starte(sender({ seedAnteil: 0 }))
+    const folge = await spiele(dj, 80)
+    const bek = (id: number) => { const x = dj.kandidat(id)!; return bekanntheit(x) }
+    for (const e of folge.filter((e) => e.slot === "tief")) expect(bek(e.titel.maId)).toBeLessThan(GROSS_AB)
+    for (const e of folge.filter((e) => e.slot === "gross")) expect(bek(e.titel.maId)).toBeGreaterThanOrEqual(GROSS_AB)
+    const gems = folge.filter((e) => e.geheimtipp).map((e) => e.titel.maId)
+    expect(gems.length).toBeGreaterThan(5)
+    expect(new Set(gems).size).toBe(gems.length)
+  })
+  test("eine schon gehörte Band ist kein Geheimtipp mehr", async () => {
+    const dj = new DJ(await api(), "de", zufall(22))
+    await dj.starte(sender())
+    const gem = dj.pool().find((b) => b.geheimtipp)!
+    dj.geschmack.bands[gem.k.maId] = { name: gem.k.name, faktor: 1, likes: 0, dislikes: 0, skips: 0, durch: 1, gesperrt: false }
+    dj.neuBewerten()
+    expect(dj.pool().find((b) => b.k.maId === gem.k.maId)?.geheimtipp).toBe(false)
+  })
+})
+
+describe("💎-Wert", () => {
+  const k = (x: Partial<Kandidat> = {}): Kandidat => ({ maId: 1, name: "X", genre: "Heavy Metal", country: "Greece", belege: {}, fans: 400, qualitaet: 82, spitze: 85, reviews: 8, jahre: { von: 1985, bis: 1990, mitte: 1986 }, spielbar: true, ...x })
+  const wert = (x: Partial<Kandidat> = {}, stil = 0.95, nah = 0.6) => { const y = k(x); return gemWert(y, stil, nah, bekanntheit(y)) }
+  test("starkes Album, unbekannt, stiltreu, nah → Geheimtipp", () => expect(wert()).toBeGreaterThanOrEqual(GEM_AB))
+  test("Star, mittelmäßiges Album oder keine Messung → keiner", () => {
+    expect(wert({ fans: 1_500_000 })).toBeLessThan(GEM_AB)
+    expect(wert({ qualitaet: 72, spitze: 73 })).toBeLessThan(GEM_AB)
+    expect(wert({ fans: null })).toBe(0)
+    expect(wert({ reviews: 120, spitze: 90 })).toBeLessThan(GEM_AB) // in der Szene längst bekannt
+    expect(wert({ qualitaet: null, spitze: null, reviews: 0 })).toBe(0)
+  })
+  test("mehr Stiltreue und Nähe heben den Wert", () => {
+    expect(wert({}, 0.95)).toBeGreaterThan(wert({}, 0.6))
+    expect(wert({}, 0.95, 0.6)).toBeGreaterThan(wert({}, 0.95, 0.1))
+  })
+})
+
+describe("Songwahl", () => {
+  test("Startband: gespielte Alben werden gemeldet; Geheimtipps wünschen ihr bestes Album; fremde Bands gehen durchs Stil-Tor", async () => {
+    const a = await api()
+    const fragen: Array<{ maId: number } & TitelFrage> = []
+    const basis = a.titel.bind(a)
+    a.titel = (maId, q) => { fragen.push({ maId, ...q }); return basis(maId, q) }
+    const dj = new DJ(a, "de", zufall(23))
+    await dj.starte(sender({ seedAnteil: 30 }))
+    const folge = await spiele(dj, 30)
+    const dios = fragen.filter((f) => f.maId === 163)
+    expect(dios[0]!.alben).toEqual([])
+    expect(dios[dios.length - 1]!.alben).toEqual([1630])
+    expect(dios.every((f) => f.tor === undefined)).toBe(true)
+    expect(fragen.filter((f) => f.maId !== 163).every((f) => f.tor?.treue === "streng")).toBe(true)
+    for (const e of folge.filter((e) => e.slot === "geheim")) expect(fragen.some((f) => f.maId === e.titel.maId && f.bestesAlbum)).toBe(true)
+  })
+})
+
+describe("Spur aufnehmen", () => {
+  test("👍 für einen 💎 fragt sofort nach dessen Nachbarn; ein Like für große Namen nicht", async () => {
+    const a = await api()
+    const gefragt: number[][] = []
+    const basis = a.kandidaten.bind(a)
+    a.kandidaten = (seeds, warm, wahl, spuren) => { gefragt.push(spuren ?? []); return basis(seeds, warm, wahl) }
+    const dj = new DJ(a, "de", zufall(24))
+    await dj.starte(sender({ entdecker: 0.9, seedAnteil: 0 }))
+    let gem = await dj.naechster(200)
+    while (gem && !gem.geheimtipp) gem = await dj.naechster(200)
+    const vorher = gefragt.length
+    dj.like({ ...gem!, geheimtipp: false, titel: { ...gem!.titel, videoId: "anderes" } })
+    expect(gefragt.length).toBe(vorher)
+    dj.like(gem!)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(gefragt.length).toBe(vorher + 1)
+    expect(gefragt[gefragt.length - 1]).toEqual([gem!.titel.maId])
+    // selbst eingereihte Songs überstehen die Neuplanung
+    for (const n of [1, 2, 3, 4]) dj.einreihen({ ...gem!.titel, videoId: `eigen-${n}`, title: `Eigener ${n}` }, "Heavy Metal", "Greece", false)
+    dj.likeZurueck(gem!)
+    dj.like(gem!)
+    await new Promise((r) => setTimeout(r, 20))
+    expect(dj.warteschlange.filter((e) => e.eigen).length).toBe(4)
+    // „nie wieder“ beendet auch die Spur
+    dj.dislike(gem!, "nie")
+    await dj.starte(sender())
+    expect(gefragt[gefragt.length - 1]).toEqual([])
   })
 })

@@ -3,11 +3,11 @@
  * holt Kandidaten vom Server, bewertet, plant die Folge, löst Titel auf, lernt aus Feedback.
  */
 import { titleKey } from "../shared/normalize"
-import { stilProfil, type StilProfil } from "../shared/stil"
+import { bandTor, stilProfil, type StilProfil, type Treue } from "../shared/stil"
 import { STANDARD_QUELLEN, type BandRef, type Kandidat, type KandidatenAntwort, type QuelleId, type Titel } from "../shared/types"
-import { bewerte, type Bewertet, type Kontext } from "./bewertung"
+import { bekanntheit, bewerte, kernVon, type Bewertet, type Kontext } from "./bewertung"
 import { erklaere, type Erklaerung, type Sprache } from "./erklaerung"
-import { dislike, gehoert, istGesperrt, LEER, like, likeZurueck, type DislikeArt, type Geschmack } from "./geschmack"
+import { dislike, gehoert, istGesperrt, LEER, like, likeZurueck, spuren, type DislikeArt, type Geschmack } from "./geschmack"
 import { naechsterSlot, waehle, type Gespielt, type Slot } from "./planer"
 import { jahresSpanne, senderProfil, type Sender } from "./sender"
 
@@ -16,8 +16,18 @@ export interface QuellenWahl { an: QuelleId[]; festivals: string[] }
 export const STANDARD_WAHL: QuellenWahl = { an: [...STANDARD_QUELLEN], festivals: ["kit"] }
 
 export interface DjApi {
-  kandidaten(seeds: number[], warm: string[], wahl?: QuellenWahl): Promise<KandidatenAntwort>
-  titel(maId: number, q: { aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean; eilig?: boolean; quellen?: QuelleId[] }): Promise<Titel[]>
+  kandidaten(seeds: number[], warm: string[], wahl?: QuellenWahl, spuren?: number[]): Promise<KandidatenAntwort>
+  titel(maId: number, q: TitelFrage): Promise<Titel[]>
+}
+
+export interface TitelFrage {
+  aus: string[]; gruppen: string[]; von: number | null; bis: number | null; n: number; vorschau: boolean; eilig?: boolean; quellen?: QuelleId[]
+  /** Stil des Senders: Der Server wählt nur Alben aus einer passenden Phase der Band */
+  tor?: { profil: StilProfil; treue: Treue; genreId?: string }
+  /** Alben, aus denen zuletzt gespielt wurde */
+  alben?: number[]
+  /** Geheimtipp: mit dem besten Album vorstellen */
+  bestesAlbum?: boolean
 }
 
 export interface Eintrag {
@@ -31,6 +41,8 @@ export interface Eintrag {
   erklaerung: Erklaerung
   /** Quellen, die diese Band vorgeschlagen haben */
   quellen?: QuelleId[]
+  /** vom Hörer selbst eingereiht – fliegt bei keiner Neuplanung raus */
+  eigen?: boolean
   /** Zeitpunkt des Abspielens (nur im Verlauf) */
   gespieltAm?: number
 }
@@ -75,6 +87,12 @@ export class DJ {
   /** Kandidatenabruf beim Senderstart – das Auffüllen wartet darauf (Schnellstart spielt schon vorher). */
   private kandidatenLauf: Promise<unknown> | null = null
   private seitKandidaten = 0
+  /** Abrufe für diesen Sender: anfangs öfter nachsehen, denn der Server füllt gerade Lücken */
+  private abrufe = 0
+  /** Bands, zu denen etwas im Gedächtnis steht – für sie ist die Zeit als 💎 vorbei */
+  private gehoerteBands(): Set<number> {
+    return new Set([...Object.keys(this.geschmack.bands).map(Number), ...this.verlauf.map((e) => e.titel.maId)])
+  }
   private beobachter = new Set<() => void>()
 
   constructor(private api: DjApi, public sprache: Sprache = "de", private zufall: () => number = Math.random, public zielLaenge = 6) {}
@@ -110,6 +128,8 @@ export class DJ {
     this.warteschlange = []
     this.fehlgeschlagen.clear()
     this.antwort = null
+    this.abrufe = 0
+    this.profil = senderProfil(sender)
     this.bewertet = []
     this.status = "sucht"
     this.ladePhase = "kandidaten"
@@ -202,7 +222,7 @@ export class DJ {
     if (!this.sender) return
     const s = this.sender
     const gen = this.generation
-    const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos(), this.quellen)
+    const a = await this.api.kandidaten(s.seeds.map((b) => b.maId), this.warmeVideos(), this.quellen, this.aktiveSpuren())
     if (gen !== this.generation || s !== this.sender) return // veraltet: anderer Sender läuft schon
     this.antwort = a
     for (const seed of a.seeds) {
@@ -215,14 +235,25 @@ export class DJ {
     const jahre = a.seeds.map((x) => x.jahre.mitte).filter((x): x is number => !!x)
     this.aera = jahre.length ? Math.round(jahre.reduce((x, y) => x + y, 0) / jahre.length) : null
     this.seitKandidaten = 0
+    this.abrufe++
     this.neuBewerten()
+  }
+
+  /** Gelikte Geheimtipps, die zu diesem Sender passen. */
+  private aktiveSpuren(): number[] {
+    const s = this.sender!
+    const seeds = new Set(s.seeds.map((b) => b.maId))
+    const profil = senderProfil(s)
+    return spuren(this.geschmack, (genre, id) => !seeds.has(id) && bandTor(profil, genre, s.treue).passt)
   }
 
   /** Alle Kandidaten neu bewerten (nach Feedback, Sender-Änderung, neuen Daten). */
   neuBewerten(): void {
     if (!this.sender || !this.antwort) return
-    const vortrag = this.aktuell ? stilProfil(this.aktuell.genre) : null
-    const ctx: Kontext = { sender: this.sender, profil: this.profil, aera: this.aera, geschmack: this.geschmack, vortrag }
+    const vortrag = this.aktuell ? stilProfil(this.aktuell.titel.stil || this.aktuell.genre) : null
+    const s = this.sender
+    const szene = this.antwort.kandidaten.filter((k) => bandTor(this.profil, k.genre, s.treue, kernVon(s, k.country)).passt).map((k) => bekanntheit(k)).sort((a, b) => a - b)
+    const ctx: Kontext = { sender: s, profil: this.profil, aera: this.aera, geschmack: this.geschmack, vortrag, szene, gehoert: this.gehoerteBands() }
     this.bewertet = this.antwort.kandidaten
       .filter((k) => !this.fehlgeschlagen.has(k.maId))
       .map((k) => bewerte(k, ctx))
@@ -257,13 +288,22 @@ export class DJ {
   private inPlanung = new Set<number>()
 
   /** Einen noch nicht gespielten, nicht gesperrten Titel einer Band holen. */
-  private async titelVon(maId: number): Promise<Titel | null> {
+  private async titelVon(maId: number, bestesAlbum = false): Promise<Titel | null> {
     const s = this.sender!
     const spanne = jahresSpanne(s)
-    const liste = await this.api.titel(maId, { aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0, eilig: this.warteschlange.length === 0 && this.status !== "bereit", quellen: this.quellen.an })
+    // Die Startband eines Band-Senders darf alles aus ihrer Karriere spielen – sie IST der Stil
+    const frei = !!this.fokus || (s.art === "band" && s.seeds.some((b) => b.maId === maId))
+    const liste = await this.api.titel(maId, { alben: this.letzteAlben(maId), ...(bestesAlbum ? { bestesAlbum } : {}),
+      ...(frei ? {} : { tor: { profil: this.profil, treue: s.treue, ...(s.art === "genre" && s.genreId ? { genreId: s.genreId } : {}) } }), aus: this.ausschlussFuer(maId), gruppen: s.gruppen, von: spanne.von, bis: spanne.bis, n: 4, vorschau: this.warteschlange.length > 0, eilig: this.warteschlange.length === 0 && this.status !== "bereit", quellen: this.quellen.an })
     const songs = this.gespielteSongs()
     return liste.find((t) => !this.geschmack.songSperren[t.videoId] && !this.gespielteVideos[t.videoId] && !songs.has(songKey(t))
       && !this.warteschlange.some((e) => e.titel.videoId === t.videoId || songKey(e.titel) === songKey(t))) ?? null
+  }
+
+  /** Zuletzt gespielte Alben einer Band, damit sie nicht immer von derselben Platte kommt. */
+  private letzteAlben(maId: number): number[] {
+    const alle = [...this.verlauf, ...this.warteschlange].filter((e) => e.titel.maId === maId && e.titel.albumId).map((e) => e.titel.albumId!)
+    return [...new Set(alle.reverse())].slice(0, 4)
   }
 
   private async planeEinen(slot: Slot, extra: Gespielt[]): Promise<Eintrag | null> {
@@ -303,7 +343,7 @@ export class DJ {
       if (!wahl) return null
       this.inPlanung.add(wahl.b.k.maId)
       try {
-        const t = await titelVon(wahl.b.k.maId).catch(() => null)
+        const t = await this.titelVon(wahl.b.k.maId, wahl.slot === "geheim").catch(() => null)
         if (t) return this.eintrag(t, wahl.slot, wahl.b, wahl.b.k.genre, wahl.b.k.country)
         this.fehlgeschlagen.add(wahl.b.k.maId)
       } finally {
@@ -370,7 +410,7 @@ export class DJ {
 
   /** Nächster Titel aus der Warteschlange; plant im Hintergrund nach. */
   async naechster(gehoerteSekunden?: number): Promise<Eintrag | null> {
-    if (this.aktuell && gehoerteSekunden !== undefined) gehoert(this.geschmack, this.aktuell.titel, gehoerteSekunden, this.aktuell.genre)
+    if (this.aktuell && gehoerteSekunden !== undefined) gehoert(this.geschmack, this.aktuell.titel, gehoerteSekunden, this.aktuell.titel.stil || this.aktuell.genre)
     if (this.warteschlange.length === 0) await this.bisErsterTitel()
     const e = this.warteschlange.shift() ?? null
     if (e) {
@@ -381,8 +421,8 @@ export class DJ {
       this.gespielteVideos[e.titel.videoId] = Date.now()
     }
     this.seitKandidaten++
-    // alle 8 Titel Kandidaten auffrischen: der Server hat inzwischen mehr nachgeladen
-    if (this.seitKandidaten >= 8 && this.sender && !this.fokus) void this.holeKandidaten().catch(() => {})
+    // Kandidaten auffrischen: der Server hat inzwischen mehr nachgeladen (anfangs alle 3 Titel, dann alle 8)
+    if (this.seitKandidaten >= (this.abrufe < 4 ? 3 : 8) && this.sender && !this.fokus) void this.holeKandidaten().catch(() => {})
     else this.neuBewerten()
     void this.fuelle()
     this.melde()
@@ -429,7 +469,7 @@ export class DJ {
   /** Titel von außen einreihen (z. B. aus dem Archiv). */
   einreihen(t: Titel, genre: string, country: string, vorne = true): void {
     const e: Eintrag = {
-      id: neueId(), titel: t, slot: "tief", genre, country, geheimtipp: false,
+      id: neueId(), titel: t, slot: "tief", genre, country, geheimtipp: false, eigen: true,
       erklaerung: { slot: "tief", kette: [t.artist], punkte: [this.sprache === "de" ? "Von dir eingereiht." : "Queued by you."], geheimtipp: false },
     }
     if (vorne) this.warteschlange.unshift(e)
@@ -438,9 +478,21 @@ export class DJ {
   }
 
   like(e: Eintrag): void {
-    like(this.geschmack, e.titel, e.genre, e.geheimtipp)
+    like(this.geschmack, e.titel, e.titel.stil || e.genre, e.geheimtipp)
     this.neuBewerten()
     this.melde()
+    if (e.geheimtipp && this.sender && !this.fokus) void this.folgeSpur(e)
+  }
+
+  /** 👍 für einen 💎: seine Nachbarn holen und den hinteren Teil der Warteschlange damit neu planen. */
+  private async folgeSpur(e: Eintrag): Promise<void> {
+    const gen = this.generation
+    if (!this.aktiveSpuren().includes(e.titel.maId)) return
+    try { await this.holeKandidaten() } catch { return }
+    if (gen !== this.generation) return
+    this.warteschlange = this.warteschlange.filter((x, i) => i < 2 || x.eigen)
+    this.melde()
+    void this.fuelle()
   }
 
   likeZurueck(e: Eintrag): void {
@@ -450,7 +502,7 @@ export class DJ {
   }
 
   dislike(e: Eintrag, art: DislikeArt): void {
-    dislike(this.geschmack, e.titel, art, e.genre)
+    dislike(this.geschmack, e.titel, art, e.titel.stil || e.genre)
     if (art !== "song") this.warteschlange = this.warteschlange.filter((x) => x.titel.maId !== e.titel.maId)
     this.neuBewerten()
     void this.fuelle()

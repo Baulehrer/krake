@@ -39,7 +39,7 @@
           <img :src="cover(e)" alt="" loading="lazy" />
           <div>
             <button type="button" class="zeile-band" @click="oeffneArchiv(e.titel.maId)"><b x-text="e.titel.artist"></b></button>
-            <p class="small muted" x-text="stil(e.genre) + ' · ' + e.country"></p>
+            <p class="small muted" x-text="stil(e.titel.stil || e.genre) + ' · ' + e.country"></p>
             <p class="small" x-text="e.titel.title + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></p>
           </div>
           <div class="knopf-reihe">

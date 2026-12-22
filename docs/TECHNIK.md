@@ -26,6 +26,18 @@ Beim Senderstart holt der DJ **gleichzeitig** die Kandidaten und schon einen Tit
 
 Jeder Genre-Sender in `src/shared/sender.ts` hat **feste Startbands** (MA-ID, Genre, Land): Beim Start wird nichts gesucht, also kann dabei auch nichts scheitern. Dazu kommt ein harter **Kern**: Eine Band gehört nur dazu, wenn ihr MA-Genre die Kernstile in ausreichendem Anteil enthält (z. B. Epic Doom: Doom ≥ 30 % *und* Epic ≥ 5 %; Epic & US Metal: Epic ≥ 8 % *oder* US-Band mit ≥ 60 % Heavy/Power). Der Kern gilt auch für „große Namen“: Iron Maiden läuft bei Heavy Metal und NWOBHM, aber nicht bei Epic oder Doom. Prüfen mit `bun run pruefstand -- --genre epicdoom --titel 30`.
 
+### So findet KRAKE Musik (seit 2.5.0)
+
+1. **Quellen** schlagen verwandte Bands vor (siehe „DJ-Quellen“).
+2. **Beziehungsnetz** (`src/server/netz.ts`): Zufallswege ab den Startbands über alle bekannten Verbindungen („Random Walk with Restart“). Das Ergebnis wird durch die allgemeine Vernetzung einer Band geteilt, sonst gewännen immer Iron Maiden und Metallica. So tauchen auch Verwandte auf, die niemand direkt zur Startband empfohlen hat. Ein Durchlauf dauert etwa 20 ms.
+3. **Tiefgang** (`src/server/aufwaermen.ts`): Ohne Diskografie kennt KRAKE keine Wertung. Der Server lädt sie für die aussichtsreichsten Bands eines Senders nach, abwechselnd mit deren eigenen Nachbarn. Hörer haben immer Vorrang, der Abstand zwischen MA-Abrufen bleibt gleich. Stand: `/api/status` → `tiefgang`.
+4. **Stil-Tor mit Phasen** (`src/shared/stil.ts`): „Thrash Metal (early/later); Heavy Metal/Rock (mid)“ wird in Phasen zerlegt. Eine Band ist dabei, wenn eine Phase passt, gespielt werden dann nur Alben aus dieser Zeit. MA nennt zu den Phasen keine Jahre; KRAKE schätzt sie aus der Reihenfolge der Studioalben. In Übergangszeiten sagt „streng“ nein. Angezeigt und gelernt wird der Stil des Albums, nicht der ganzen Band.
+5. **💎-Wert 0–100** (`src/dj/bewertung.ts`): bestes Album (vorsichtig gewertet) × Unbekanntheit (für sich und im Vergleich zur Szene) × Stil × Nähe. Ab 50 ist eine Band ein Geheimtipp, aber nur, solange sie bei dir noch nie lief.
+6. **Rollen** (`src/dj/planer.ts`): „Große Namen“ ab Bekanntheit 0,6 · „Tiefer gegraben“ darunter · 💎 nur Geheimtipps. Geheimtipps stellen sich mit ihrem besten Album vor, die Startband wechselt die Alben durch.
+7. **Spuren**: Ein 👍 für einen 💎 macht ihn zur Nebenstartband (Gewicht 0,35). Seine Nachbarn rücken sofort nach oben, höchstens drei Spuren zugleich und nur, wenn sie zum Sender passen. Selbst eingereihte Songs bleiben dabei stehen.
+
+Bekanntheit kommt von Last.fm, sonst ListenBrainz, sonst Deezer. Passt die Deezer-Zahl nicht zum Rest (gleichnamige Bands!), vergleicht KRAKE die Albumtitel mit Metal Archives.
+
 ### Ansichten und Krake
 
 Das Menüband hat nur noch **Radio · Archiv · Entdeckungen**. Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (📻 Genre · 🎸 Band · 🎯 Nur diese Band). Ein Klick darauf öffnet die Sender-Einstellungen. Im Video sitzt rechts unten ein Vollbild-Knopf. Im Vollbild zeigt eine Leiste Titel, Album, ⏮ ⏯ ⏭ und die Zeit; sie blendet sich nach 2,5 s ohne Mausbewegung aus. Wo der Browser kein Element-Vollbild kann (iPhone), füllt ein Kinomodus per CSS den Bildschirm. Das YouTube-iframe bekommt `pointer-events: none`, damit Klicks bei KRAKE ankommen. Ein einfacher Klick wartet 230 ms, damit ein Doppelklick die Musik nicht kurz anhält. Automatische YouTube-Untertitel werden abgeschaltet. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
@@ -66,6 +78,7 @@ krake.baulehrer.de {
 | `KRAKE_DB_PATH` | `./data/krake-cache.sqlite` | gemeinsamer Cache |
 | `KRAKE_MA_ABSTAND_MS` | `2000` | Mindestabstand zwischen MA-Abrufen |
 | `KRAKE_AUFWAERMEN` | `1` | Aufwärm-Crawler in Leerlaufzeiten (`0` = aus) |
+| `KRAKE_TIEFGANG_PRO_TAG` | `4000` | so viele Abrufe darf der Tiefgang höchstens am Tag machen |
 | `KRAKE_MA_TRANSPORT` | `auto` | Abrufweg zu MA: `auto`, `curl`, `scrapling` oder `fetch` |
 | `KRAKE_MA_RESERVE_MIN` | `30` | so lange bleibt `auto` nach einer curl-Sperre bei Scrapling |
 | `KRAKE_SCRAPLING_URL` | `http://localhost:3100` | Adresse des Scrapling-Dienstes |
@@ -98,6 +111,8 @@ bun run v1-import   # öffentliche Daten aus dem KMR-1-Cache übernehmen
 ```
 
 Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die Titelfolge mit Kennzahlen aus: Stil-Fit, verschiedene Bands, Geheimtipp-Quote, Startband-Anteil und Länder.
+
+`bun scripts/dj-vergleich.ts --server …` misst die Bandauswahl auf 8 festen Sendern in wenigen Sekunden (ohne YouTube, ohne neue MA-Abrufe). Mit `--mass-schreiben`/`--mass` lassen sich zwei Versionen mit denselben Bekanntheitszahlen vergleichen, mit `--antworten datei` wird die Serverantwort gespeichert und später ohne Server wiederverwendet. `dj-pruefstand.ts` spielt echte Folgen und meldet Stars in „Tiefer gegraben“, Songs aus stilfremden Phasen und die Albumwechsel der Startband.
 
 ## Bedienung
 

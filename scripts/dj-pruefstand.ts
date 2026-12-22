@@ -10,10 +10,12 @@
  *   bun scripts/dj-pruefstand.ts --start "Dio" --quellen ma,fe --fest kit   (MA, nur Keep-It-True-Bands)
  */
 import { DJ, STANDARD_WAHL, type DjApi, type Eintrag, type QuellenWahl } from "../src/dj/dj"
+import { titelParameter } from "../src/dj/anfrage"
 import { STANDARD_SENDER, senderProfil, type Sender } from "../src/dj/sender"
 import { GENRE_SENDER } from "../src/shared/sender"
-import { stilEtikett, stilTor, type Treue } from "../src/shared/stil"
-import type { BandRef, KandidatenAntwort, MaTreffer, QuelleId, Titel } from "../src/shared/types"
+import { bekanntheit, GROSS_AB } from "../src/dj/bewertung"
+import { albumPasst, phasen, stilEtikett, stilTor, type Treue } from "../src/shared/stil"
+import type { BandRef, KandidatenAntwort, MaRelease, MaTreffer, QuelleId, Titel } from "../src/shared/types"
 
 const args = process.argv.slice(2)
 const arg = (name: string, vorgabe = "") => {
@@ -44,22 +46,14 @@ async function hole<T>(pfad: string): Promise<T> {
 }
 
 const api: DjApi = {
-  kandidaten: (seeds, warm, wahl) => {
+  kandidaten: (seeds, warm, wahl, spuren) => {
     const p = new URLSearchParams({ seeds: seeds.join(",") })
     if (warm.length) p.set("warm", warm.join(","))
     if (wahl) { p.set("quellen", wahl.an.join(",")); if (wahl.festivals.length) p.set("fest", wahl.festivals.join(",")) }
+    if (spuren?.length) p.set("spuren", spuren.join(","))
     return hole<KandidatenAntwort>(`/api/kandidaten?${p}`)
   },
-  titel: async (maId, q) => {
-    const p = new URLSearchParams({ n: String(q.n) })
-    if (q.aus.length) p.set("aus", q.aus.join(","))
-    if (q.gruppen.length) p.set("gruppen", q.gruppen.join(","))
-    if (q.von) p.set("von", String(q.von))
-    if (q.bis) p.set("bis", String(q.bis))
-    if (q.vorschau) p.set("vorschau", "1")
-    if (q.quellen) p.set("quellen", q.quellen.join(","))
-    return (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${p}`)).titel
-  },
+  titel: async (maId, q) => (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${titelParameter({ ...q, eilig: false })}`)).titel,
 }
 
 async function baueSender(): Promise<Sender> {
@@ -100,18 +94,30 @@ console.error("")
 
 // ---------- Ausgabe ----------
 const seedIds = new Set(sender.seeds.map((s) => s.maId))
+// Wechselt eine Band laut MA den Stil („Thrash (early); Progressive (later)“), zählt die Phase des gespielten Albums, nicht die Band
+const phasenFehler: string[] = []
+let phasenGeprueft = 0
+const stilOk = new Map<Eintrag, boolean>()
+for (const e of gespielt) {
+  if (seedIds.has(e.titel.maId) || phasen(e.genre).length < 2) { stilOk.set(e, stilTor(profil, e.genre, sender.treue).passt); continue }
+  const { disko } = await hole<{ disko: MaRelease[] }>(`/api/band/${e.titel.maId}`)
+  const alben = disko.filter((r) => r.type === "Full-length" && r.year).map((r) => r.year!)
+  const ok = albumPasst(profil, e.genre, sender.treue, e.titel.year, alben)
+  stilOk.set(e, ok)
+  phasenGeprueft++
+  if (!ok) phasenFehler.push(`${e.titel.artist} – ${e.titel.album} (${e.titel.year ?? "?"})`)
+}
 const zeilen = gespielt.map((e, i) => {
-  const tor = stilTor(profil, e.genre, sender.treue)
   return {
     nr: i + 1,
     slot: e.geheimtipp ? "💎" : e.slot === "seed" ? "★" : e.slot === "gross" ? "G" : "T",
     band: e.titel.artist,
     titel: e.titel.title,
     album: `${e.titel.album}${e.titel.year ? ` (${e.titel.year})` : ""}`,
-    stil: stilEtikett(e.genre),
+    stil: stilEtikett(e.titel.stil || e.genre),
     land: e.country,
     wertung: e.titel.albumRating !== null ? `${e.titel.albumRating} %` : "–",
-    passt: tor.passt,
+    passt: stilOk.get(e)!,
     kette: e.erklaerung.kette.join(" → "),
     quellen: (e.quellen ?? []).join(","),
   }
@@ -127,6 +133,10 @@ if (MARKDOWN) {
     console.log(`${String(z.nr).padStart(3)} ${z.slot.padEnd(2)} ${breite(z.band, 22)} ${breite(z.titel, 30)} ${breite(z.album, 34)} ${breite(z.stil + (z.passt ? "" : " ⚠"), 26)} ${breite(z.land, 14)} ${z.wertung.padEnd(5)} ${z.quellen}`)
   }
 }
+
+const tief = gespielt.filter((e) => e.slot === "tief" && !e.geheimtipp)
+const tiefStars = tief.filter((e) => { const k = dj.kandidat(e.titel.maId); return k ? bekanntheit(k) >= GROSS_AB : false })
+const seedTitel = gespielt.filter((e) => seedIds.has(e.titel.maId))
 
 const bands = new Set(gespielt.map((e) => e.titel.maId))
 const gems = gespielt.filter((e) => e.geheimtipp).length
@@ -144,6 +154,10 @@ console.log(`Verschiedene Bands:    ${bands.size}  (Ziel ≥ ${Math.round(ANZAHL
 console.log(`Stil passt:            ${passend}/${gespielt.length} = ${pct(passend)}  (Ziel 100 %)`)
 console.log(`Geheimtipps 💎:        ${gems} = ${pct(gems)}  (Ziel 15–25 %)`)
 console.log(`Startband-Anteil:      ${seeds} = ${pct(seeds)}  (eingestellt ${sender.seedAnteil} %)`)
+console.log(`Alben der Startband:   ${new Set(seedTitel.map((e) => e.titel.albumId)).size} verschiedene bei ${seedTitel.length} Titeln`)
+console.log(`Stars in „Tiefer“:     ${tiefStars.length} von ${tief.length}  (Ziel 0)${tiefStars.length ? `: ${tiefStars.map((e) => e.titel.artist).join(", ")}` : ""}`)
+console.log(`Stilfremde Phase:      ${phasenFehler.length} von ${phasenGeprueft} geprüften  (Ziel 0)${phasenFehler.length ? `: ${phasenFehler.join(", ")}` : ""}`)
+console.log(`💎-Kandidaten im Pool: ${dj.pool().filter((b) => b.geheimtipp).length}`)
 console.log(`Gleiche Band direkt nacheinander: ${maxFolge}×`)
 console.log(`Länder:                ${[...laender].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([l, n]) => `${l} ${n}`).join(", ")}`)
 console.log(`Erster Titel nach:     ${(ersterTitelMs / 1000).toFixed(1)} s · gesamt ${((performance.now() - t0) / 1000).toFixed(1)} s`)

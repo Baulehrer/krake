@@ -54,10 +54,11 @@ export interface Regeln {
 
 export const REGELN: Regeln = { bandSperre: 40, bandAbschlag: 120 }
 
+/** Klare Rollen: 💎 nur echte Geheimtipps, „Große Namen“ nur Große, „Tiefer gegraben“ alles dazwischen. */
 function passtZumSlot(b: Bewertet, slot: Slot): boolean {
   if (slot === "geheim") return b.geheimtipp
-  if (slot === "gross") return b.gross || b.bekanntheit >= 0.5
-  return true
+  if (slot === "gross") return b.gross
+  return !b.gross && !b.geheimtipp
 }
 
 /**
@@ -81,12 +82,14 @@ function waehleMitSperre(pool: Bewertet[], slot: Slot, verlauf: Gespielt[], zufa
   const landSerie = l1 && l2 && l1.country === l2.country ? l1.country : null
   const zweigSerie = l1?.via && l2?.via && l1.via === l2.via ? l1.via : null
 
-  const versuche: Slot[] = slot === "geheim" ? ["geheim", "tief"] : slot === "gross" ? ["gross", "tief"] : ["tief"]
+  // Fehlt eine Rolle, springt eine andere ein – und der Titel trägt dann ehrlich deren Namen
+  const versuche: Slot[] = slot === "geheim" ? ["geheim", "tief", "gross"] : slot === "gross" ? ["gross", "tief", "geheim"] : ["tief", "geheim", "gross"]
   for (const s of versuche) {
     const kandidaten = pool
       .filter((b) => !gesperrt.has(b.k.maId) && passtZumSlot(b, s))
       .map((b) => {
-        let w = b.score
+        // Unter Geheimtipps entscheidet der 💎-Wert, der Rest der Bewertung nur mit
+        let w = s === "geheim" ? (b.gem / 100) ** 2 * Math.sqrt(b.score) : b.score
         if (kuerzlich.has(b.k.maId)) w *= 0.35
         if (landSerie && b.k.country === landSerie) w *= 0.25
         if (zweigSerie && b.k.belege.ma?.via === zweigSerie) w *= 0.4

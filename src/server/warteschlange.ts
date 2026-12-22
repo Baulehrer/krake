@@ -10,7 +10,8 @@ export enum Vorrang {
   Sofort = 0, // Nutzer wartet (Suche, Archiv)
   Wiedergabe = 1, // nächster Titel wird gebraucht
   Vorschau = 2, // Warteschlange auffüllen
-  Hintergrund = 3, // Aufwärm-Crawler
+  Tiefgang = 3, // Wertungen für den laufenden Sender nachladen
+  Hintergrund = 4, // Aufwärm-Crawler, Musiker, Labels, Reviews
 }
 
 export interface Antwort { status: number; body: string }
@@ -36,7 +37,7 @@ export function maStatus() {
     wartend: auftraege.length,
     abstandMs: ABSTAND,
     gesperrtBis: gesperrtBis > Date.now() ? gesperrtBis : 0,
-    nachVorrang: [0, 1, 2, 3].map((v) => auftraege.filter((a) => a.vorrang === v).length),
+    nachVorrang: [0, 1, 2, 3, 4].map((v) => auftraege.filter((a) => a.vorrang === v).length),
   }
 }
 
@@ -65,7 +66,7 @@ async function arbeiten(): Promise<void> {
           // Wer interaktiv wartet, soll nicht eine Minute hängen: sofort mit Cache weitermachen
           for (let i = auftraege.length - 1; i >= 0; i--) {
             const a = auftraege[i]!
-            if (a.vorrang < Vorrang.Hintergrund) { auftraege.splice(i, 1); a.reject(new MaPause()) }
+            if (a.vorrang < Vorrang.Tiefgang) { auftraege.splice(i, 1); a.reject(new MaPause()) }
           }
         }
         auftrag.resolve(antwort)
@@ -83,7 +84,7 @@ export function maAbruf(url: string, vorrang: Vorrang): Promise<Antwort> {
     const a = testAbruf(url)
     return a ? Promise.resolve(a) : Promise.reject(new Error(`Kein Fixture für ${url}`))
   }
-  if (gesperrtBis > Date.now() && vorrang < Vorrang.Hintergrund) return Promise.reject(new MaPause())
+  if (gesperrtBis > Date.now() && vorrang < Vorrang.Tiefgang) return Promise.reject(new MaPause())
   const laeuft = laufend.get(url)
   if (laeuft) {
     // höherer Vorrang zieht wartenden Auftrag nach vorn

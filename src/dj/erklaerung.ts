@@ -12,6 +12,7 @@ export interface Erklaerung {
 
 export type Sprache = "de" | "en"
 
+const stationen = (k: { weg?: string[] }, sonst: string, und: string) => (k.weg?.length ? k.weg.slice(0, 2).join(und) : sonst)
 const fmt = (n: number, sprache: Sprache) => n.toLocaleString(sprache === "de" ? "de-DE" : "en-US")
 
 export function erklaere(b: Bewertet | null, slot: Slot, seeds: BandRef[], namen: (id: number) => string | undefined, sprache: Sprache = "de", seedName?: string): Erklaerung {
@@ -31,7 +32,8 @@ export function erklaere(b: Bewertet | null, slot: Slot, seeds: BandRef[], namen
   if (seedVia) kette.push(seedVia.name)
   else if (via) {
     kette.push(startName)
-    kette.push(namen(via) ?? "…")
+    // Weg durchs Beziehungsnetz, falls bekannt – sonst nur die letzte Station
+    kette.push(...(k.weg?.length ? k.weg : [namen(via) ?? "…"]))
   } else kette.push(startName)
   kette.push(k.name)
 
@@ -39,7 +41,8 @@ export function erklaere(b: Bewertet | null, slot: Slot, seeds: BandRef[], namen
   if (k.belege.ma) {
     punkte.push(k.belege.ma.hops === 1
       ? (de ? `Metal-Archives-Nutzer empfehlen ${k.name} direkt zu ${seedVia?.name ?? startName}.` : `Metal Archives users recommend ${k.name} for ${seedVia?.name ?? startName}.`)
-      : (de ? `Über ${namen(via!) ?? "eine verwandte Band"} verbunden (2 Schritte).` : `Connected via ${namen(via!) ?? "a related band"} (2 steps).`))
+      : (de ? `Über ${stationen(k, namen(via!) ?? "eine verwandte Band", " und ")} verbunden (${k.belege.ma.hops} Schritte).` : `Connected via ${stationen(k, namen(via!) ?? "a related band", " and ")} (${k.belege.ma.hops} steps).`))
+    if ((k.naehe ?? 0) >= 0.5 && k.belege.ma.hops > 1) punkte.push(de ? `Im Beziehungsnetz eng mit ${startName} verwandt, obwohl kaum jemand sie direkt nennt.` : `Closely related to ${startName} in the band network, though hardly anyone names them directly.`)
   }
   const b2 = k.belege
   const seedVon = (id: number | undefined) => seeds.find((x) => x.maId === id)?.name ?? startName
@@ -63,6 +66,6 @@ export function erklaere(b: Bewertet | null, slot: Slot, seeds: BandRef[], namen
   if (k.hoerer) punkte.push(de ? `${fmt(k.hoerer, sprache)} Hörer bei Last.fm${k.kult ? `, ${fmt(k.kult, sprache)} Abspielungen je Hörer` : ""}.` : `${fmt(k.hoerer, sprache)} Last.fm listeners${k.kult ? `, ${fmt(k.kult, sprache)} plays each` : ""}.`)
   else if (k.lbHoerer) punkte.push(de ? `${fmt(k.lbHoerer, sprache)} Hörer bei ListenBrainz${k.kult ? `, ${fmt(k.kult, sprache)} Abspielungen je Hörer` : ""}.` : `${fmt(k.lbHoerer, sprache)} ListenBrainz listeners${k.kult ? `, ${fmt(k.kult, sprache)} plays each` : ""}.`)
   else if (k.fans !== null) punkte.push(de ? `${fmt(k.fans, sprache)} Fans bei Deezer.` : `${fmt(k.fans, sprache)} fans on Deezer.`)
-  if (b.geheimtipp) punkte.push(de ? "💎 Geheimtipp: stark bewertet, aber kaum bekannt." : "💎 Hidden gem: highly rated, barely known.")
+  if (b.geheimtipp) punkte.push(de ? `💎 Geheimtipp (${b.gem} von 100): starkes Album, in dieser Szene kaum bekannt.` : `💎 Hidden gem (${b.gem} of 100): a strong album, barely known in this scene.`)
   return { slot, kette, punkte, geheimtipp: b.geheimtipp }
 }

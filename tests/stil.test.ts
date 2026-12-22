@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { parseAehnlich } from "../src/server/quellen/ma-parser"
-import { familienAbstand, stilAehnlichkeit, stilProfil, stilTor } from "../src/shared/stil"
+import { albumPasst, bandTor, familienAbstand, genreZurZeit, karrierePosition, phasen, stilAehnlichkeit, stilProfil, stilTor } from "../src/shared/stil"
 
 const dio = stilProfil("Heavy Metal")
 
@@ -70,5 +70,53 @@ describe("Genre-Kern", () => {
       const passend = s.seeds.filter((b) => passtZumGenre(s, b.genre, b.country)).length
       if (passend < s.seeds.length / 2) throw new Error(`${s.id}: nur ${passend}/${s.seeds.length} Startbands im Kern`)
     }
+  })
+})
+
+describe("Phasen einer Band", () => {
+  const megadeth = "Thrash Metal (early/later); Heavy Metal/Rock (mid)"
+  const mAlben = [1985, 1986, 1988, 1990, 1992, 1994, 1997, 1999, 2001, 2004, 2007, 2009, 2011, 2013, 2016, 2022]
+  const metallica = "Thrash Metal (early); Hard Rock (mid); Heavy/Thrash Metal (later)"
+  const kAlben = [1983, 1984, 1986, 1988, 1991, 1996, 1997, 2003, 2008, 2016, 2023]
+
+  test("MA-Schreibweisen werden zerlegt", () => {
+    expect(phasen("Heavy Metal")).toHaveLength(1)
+    expect(phasen(megadeth).map((p) => p.namen)).toEqual([["frueh", "spaet"], ["mitte"]])
+    expect(phasen("Doom Metal (early, later); Heavy Metal (mid)")[0]!.namen).toEqual(["frueh", "spaet"])
+  })
+  test("Zeitpunkt in der Karriere", () => {
+    expect(karrierePosition(1985, mAlben)).toBe(0)
+    expect(karrierePosition(2022, mAlben)).toBe(1)
+    expect(karrierePosition(1980, mAlben)).toBe(0)
+    expect(karrierePosition(null, mAlben)).toBeNull()
+  })
+  test("frühe Alben → frühe Phase, Übergang → beide möglich", () => {
+    expect(genreZurZeit(metallica, karrierePosition(1984, kAlben))).toEqual(["Thrash Metal"])
+    expect(genreZurZeit(metallica, karrierePosition(1996, kAlben))).toEqual(["Hard Rock"])
+    expect(genreZurZeit(metallica, karrierePosition(2023, kAlben))).toEqual(["Heavy/Thrash Metal"])
+    expect(genreZurZeit(metallica, karrierePosition(1991, kAlben)).length).toBe(2)
+  })
+  test("Dio-Sender (streng): kein Thrash-Album von Megadeth oder Metallica", () => {
+    for (const jahr of [1985, 1986, 1988, 1990]) expect(albumPasst(dio, megadeth, "streng", jahr, mAlben)).toBe(false)
+    expect(albumPasst(dio, metallica, "streng", 1984, kAlben)).toBe(false)
+    expect(albumPasst(dio, megadeth, "streng", 1999, mAlben)).toBe(true)
+  })
+  test("Thrash-Sender: genau umgekehrt", () => {
+    const thrash = stilProfil("Thrash Metal")
+    expect(albumPasst(thrash, megadeth, "streng", 1986, mAlben)).toBe(true)
+    expect(albumPasst(thrash, megadeth, "streng", 1999, mAlben)).toBe(false)
+  })
+  test("im Zweifel: streng nein, ausgewogen ja", () => {
+    expect(albumPasst(dio, metallica, "streng", 1991, kAlben)).toBe(false)
+    expect(albumPasst(dio, metallica, "ausgewogen", 1991, kAlben)).toBe(true)
+  })
+  test("Bands ohne Phasen sind nicht betroffen", () => {
+    expect(albumPasst(dio, "Heavy Metal, NWOBHM", "streng", null, [])).toBe(true)
+  })
+  test("Band-Tor: eine passende Phase genügt, durchgehend passende Bands stehen besser da", () => {
+    const teils = bandTor(dio, megadeth, "streng"), ganz = bandTor(dio, "Heavy Metal", "streng")
+    expect(teils.passt).toBe(true)
+    expect(ganz.aehnlichkeit).toBeGreaterThan(teils.aehnlichkeit)
+    expect(bandTor(dio, "Death Metal (early); Black Metal (later)", "streng").passt).toBe(false)
   })
 })

@@ -4,7 +4,7 @@
  *  - Deezer (ohne API-Key): verwandte Künstler + Fan-Zahlen als Maß für Bekanntheit
  */
 import { db, metaFrisch, metaSetzen, TAG } from "../cache"
-import { bandKey, decodeEntities, nameKey } from "../../shared/normalize"
+import { bandKey, decodeEntities, nameKey, titleKey } from "../../shared/normalize"
 
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 
@@ -93,6 +93,61 @@ export async function deezerKuenstler(name: string): Promise<DzArtist | null> {
   } catch (err) {
     console.warn(`Deezer „${name}“: ${(err as Error).message}`)
     return c?.dz_id ? c : null
+  }
+}
+
+// ---------- Gleicher Name, andere Band? ----------
+
+/**
+ * Gehört ein Deezer-Künstler wirklich zu dieser MA-Band? Ja, wenn ein Album übereinstimmt.
+ * Titel, die nur den Bandnamen tragen, beweisen nichts (das tun gleichnamige Bands auch).
+ */
+export function albenPassen(dzTitel: string[], maTitel: string[], name: string): boolean {
+  const eigen = bandKey(name)
+  const kern = (t: string) => titleKey(t.replace(/\s*[([].*$/, "")) || titleKey(t) // „Holy Diver (Remastered)“ → „holy diver“
+  const ma = new Set(maTitel.map(kern).filter((t) => t.length >= 3 && bandKey(t) !== eigen))
+  return dzTitel.map(kern).some((t) => ma.has(t))
+}
+
+interface Geprueft { at: number; fans: number | null }
+const pruefKey = (maId: number) => `dz:ma:${maId}`
+
+/** Ergebnis des Albumvergleichs; undefined = noch nicht verglichen, null = kein passender Deezer-Künstler. */
+export function gepruefteFans(maId: number): number | null | undefined {
+  const g = db.query("SELECT value FROM such_cache WHERE key = ?").get(pruefKey(maId)) as { value: string } | null
+  return g ? (JSON.parse(g.value) as Geprueft).fans : undefined
+}
+
+/** Fans dieser MA-Band: nach Albumvergleich, sonst nach Namen. undefined = Zahl ist verdächtig und noch nicht geprüft. */
+export function fansFuer(maId: number, name: string, vergleich: { lbHoerer: number | null; stimmen: number; namensvettern: number }): number | null | undefined {
+  const g = gepruefteFans(maId)
+  if (g !== undefined) return g
+  const fans = fansAusCache(name)
+  return fans !== null && fansVerdaechtig(fans, vergleich) ? undefined : fans
+}
+
+/** Fanzahl, die nicht zu den übrigen Zahlen passt → vermutlich eine gleichnamige andere Band. */
+export function fansVerdaechtig(fans: number, v: { lbHoerer: number | null; stimmen: number; namensvettern: number }): boolean {
+  if (fans < 3000) return false
+  if (v.namensvettern > 1) return true
+  if (v.lbHoerer) return fans > v.lbHoerer * 16
+  return fans >= 20_000 && v.stimmen < 80
+}
+
+/** Vergleicht die Alben der gleichnamigen Deezer-Künstler mit der MA-Diskografie. Ohne Treffer: Bekanntheit unbekannt (null). */
+export async function pruefeFans(maId: number, name: string, maTitel: string[]): Promise<void> {
+  if (maTitel.length === 0) return
+  try {
+    const s = await dz<{ data: Array<{ id: number; name: string; nb_fan: number }> }>(`/search/artist?q=${encodeURIComponent(name)}&limit=15`)
+    const gleich = s.data.filter((a) => bandKey(a.name) === bandKey(name)).sort((a, b) => b.nb_fan - a.nb_fan).slice(0, 4)
+    let fans: number | null = null
+    for (const a of gleich) {
+      const alben = await dz<{ data: Array<{ title: string }> }>(`/artist/${a.id}/albums?limit=100`)
+      if (albenPassen(alben.data.map((x) => x.title), maTitel, name)) { fans = a.nb_fan; break }
+    }
+    db.run("INSERT OR REPLACE INTO such_cache (key, value) VALUES (?, ?)", [pruefKey(maId), JSON.stringify({ at: Date.now(), fans } satisfies Geprueft)])
+  } catch (err) {
+    console.warn(`Deezer-Prüfung „${name}“: ${(err as Error).message}`)
   }
 }
 

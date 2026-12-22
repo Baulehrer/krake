@@ -11,7 +11,7 @@
         </div>
         <span class="zeile-album muted" x-text="e.titel.album + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></span>
         <span class="zeile-land muted" x-text="e.country"></span>
-        <span class="zeile-stil"><span class="tag" x-text="stil(e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark" :title="t('geheimtipp')">💎</span></span>
+        <span class="zeile-stil"><span class="tag" x-text="stil(e.titel.stil || e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark" :title="t('geheimtipp')">💎</span></span>
         <span class="zeile-aktionen">
           <button type="button" class="icon-btn icon-btn-sm" @click="jetztSpielen(e.id)" :title="sprache === 'de' ? 'Jetzt spielen' : 'Play now'"><svg class="icon-sm"><use href="#i-play" /></svg></button>
           <button type="button" class="icon-btn icon-btn-sm" x-show="i > 0" @click="vorziehen(e.id)" :title="sprache === 'de' ? 'Vorziehen' : 'Move up'"><svg class="icon-sm"><use href="#i-up-arrow" /></svg></button>
@@ -32,7 +32,7 @@
         </div>
         <span class="zeile-album muted" x-text="e.titel.album + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></span>
         <span class="zeile-land muted" x-text="e.country"></span>
-        <span class="zeile-stil"><span class="tag" x-text="stil(e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark">💎</span><span x-show="istGemerkt(e)" class="like-mark">👍</span></span>
+        <span class="zeile-stil"><span class="tag" x-text="stil(e.titel.stil || e.genre)"></span><span x-show="e.geheimtipp" class="gem-mark">💎</span><span x-show="istGemerkt(e)" class="like-mark">👍</span></span>
         <span class="zeile-aktionen">
           <button type="button" class="icon-btn icon-btn-sm" @click="spieleTitel(e.titel)" :title="sprache === 'de' ? 'Nochmal spielen' : 'Play again'"><svg class="icon-sm"><use href="#i-play" /></svg></button>
         </span>

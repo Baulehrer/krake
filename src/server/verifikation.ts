@@ -3,7 +3,7 @@
  * YouTube-Kanälen, auf denen mindestens zwei verschiedene MA-Titel dieser Band liegen (Regel aus V1).
  */
 import { db, metaFrisch, metaSetzen, TAG } from "./cache"
-import { bandRef, maDisko, maTracks, tracksAusCache } from "./quellen/ma"
+import { bandRef, maDisko, maTracks, studioJahre, tracksAusCache } from "./quellen/ma"
 import { releaseGruppe } from "./quellen/ma-parser"
 import { istAndereFassung, sucheTitel, type YtVideo } from "./quellen/youtube"
 import { Vorrang } from "./warteschlange"
@@ -12,6 +12,8 @@ import type { MaRelease, MaTrack, QuelleId, ReleaseGruppe, Titel } from "../shar
 import { STANDARD_QUELLEN } from "../shared/types"
 import { analyseAusCache, analysiereAlbum } from "./quellen/rezensionen"
 import { lastfmAktiv, lastfmTopSongs, lfTopAusCache } from "./quellen/lastfm"
+import { passtZumGenre, type GenreSender } from "../shared/sender"
+import { albumPasst, genreZurZeit, karrierePosition, phasen, type StilProfil, type Treue } from "../shared/stil"
 import { lbTopAusCache, lbTopSongs, listenbrainzAktiv, maZuMbid, mbidAusCache } from "./quellen/listenbrainz"
 
 const MIN_BELEGE = 2
@@ -27,7 +29,15 @@ export interface TitelWunsch {
   quellen?: Set<QuelleId>
   /** höchstens so viele Tracklisten neu bei MA holen (Standard 2; erster Titel eines Senders: 1) */
   neueListen?: number
+  /** Stil des Senders: nur Alben aus einer passenden Phase der Band */
+  tor?: AlbumTor
+  /** Alben, aus denen zuletzt gespielt wurde – andere kommen zuerst dran */
+  zuletzt?: Set<number>
+  /** Geheimtipp: mit dem besten Album vorstellen */
+  bestesAlbum?: boolean
 }
+
+export interface AlbumTor { profil: StilProfil; treue: Treue; genre?: Pick<GenreSender, "kern"> }
 
 /** Kein Song, sondern Zwischenspiel? */
 export function istZwischenspiel(t: MaTrack): boolean {
@@ -123,15 +133,28 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   const disko = await maDisko(maId, vorrang)
   const artist = ref?.name ?? ""
   if (!artist || disko.length === 0) return []
+  // „Thrash (early); Hard Rock (mid)“: nur Alben aus der Zeit, die zum Sender passt
+  const alben = studioJahre(disko)
+  const tor = wunsch.tor
+  const imStil = (r: MaRelease) => !tor || !ref?.genre
+    || albumPasst(tor.profil, ref.genre, tor.treue, r.year, alben, (g) => !tor.genre || passtZumGenre(tor.genre, g, ref.country))
+  const wechselt = !!ref?.genre && phasen(ref.genre).length > 1
   const gruppen = new Set(wunsch.gruppen?.length ? wunsch.gruppen : ["studio", "ep", "single"] as ReleaseGruppe[])
   const passend = disko.filter((r) =>
     gruppen.has(releaseGruppe(r.type))
     && (!wunsch.jahrVon || (r.year ?? 0) >= wunsch.jahrVon)
-    && (!wunsch.jahrBis || (r.year ?? 9999) <= wunsch.jahrBis),
+    && (!wunsch.jahrBis || (r.year ?? 9999) <= wunsch.jahrBis)
+    && imStil(r),
   )
   if (passend.length === 0) return []
-  // beste Alben zuerst, leicht gemischt (±6 Punkte Zufall)
-  const reihenfolge = [...passend].sort((a, b) => albumWert(b) + Math.random() * 6 - (albumWert(a) + Math.random() * 6))
+  // beste Alben zuerst, leicht gemischt (±6 Punkte Zufall); zuletzt gespielte Alben ans Ende.
+  // Geheimtipps stellen sich mit ihrem besten Album vor – ohne Zufall.
+  const zuletzt = wunsch.zuletzt ?? new Set<number>()
+  const rang = new Map(passend.map((r) => [r.albumId, albumWert(r) + (wunsch.bestesAlbum ? 0 : Math.random() * 12) - (zuletzt.has(r.albumId) ? 40 : 0)]))
+  const reihenfolge = [...passend].sort((a, b) => rang.get(b.albumId)! - rang.get(a.albumId)!)
+  const erstes = reihenfolge.find((r) => r.type === "Full-length" || r.type === "EP") ?? reihenfolge[0]!
+  /** Alben, aus denen wenigstens ein Titel zur Wahl stehen soll, bevor wir uns mit dem Cache begnügen */
+  const frisch = (albumId: number | null) => albumId !== null && (wunsch.bestesAlbum ? albumId === erstes.albumId : !zuletzt.has(albumId))
 
   // Tracklisten: vorhandene nutzen, höchstens 2 neue holen
   let geholt = 0
@@ -176,6 +199,7 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
       coverUrl: album.coverUrl ?? (db.query("SELECT cover_url FROM ma_release WHERE album_id = ?").get(album.albumId) as { cover_url: string | null } | null)?.cover_url ?? "",
       duration: row.duration, videoId: row.video_id, videoTitle: row.video_title,
       channelId: row.channel_id, channelName: kanalListe.find((k) => k.channel_id === row.channel_id)?.channel_name ?? "",
+      ...(wechselt ? { stil: genreZurZeit(ref!.genre, karrierePosition(album.year, alben), album.year).join(", ") } : {}),
     }
   }
 
@@ -189,10 +213,11 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   const bekannt = new Set(titel.map((t) => titleKey(t.title)))
   // fehlende Titel auf den verifizierten Kanälen nachsuchen (bevorzugt aus den besten Alben)
   const offen = tracks.filter((t) => !bekannt.has(titleKey(t.title)) && !ausTitel.has(titleKey(t.title)))
-    .sort((a, b) => (beliebt.get(titleKey(b.title)) ?? 0) - (beliebt.get(titleKey(a.title)) ?? 0))
+    .sort((a, b) => Number(frisch(b.albumId)) - Number(frisch(a.albumId)) || (beliebt.get(titleKey(b.title)) ?? 0) - (beliebt.get(titleKey(a.title)) ?? 0))
   let suchen = 0
   for (const track of offen) {
-    if (titel.length >= anzahl || suchen >= 3) break
+    const genug = titel.length >= anzahl && (titel.some((t) => frisch(t.albumId)) || !frisch(track.albumId))
+    if (genug || suchen >= 3) break
     suchen++
     const v = (await sucheTitel(artist, track.title, { ausschluss: aus, erwarteterTitel: track.title, erwarteteDauer: track.duration, erlaubteKanaele: erlaubt, liveErlaubt: /live/i.test(albumById.get(track.albumId)?.type ?? "") }).catch(() => []))[0]
     if (!v) continue
@@ -205,7 +230,7 @@ export async function titelFuer(maId: number, wunsch: TitelWunsch = {}, vorrang 
   for (const t of titel) if (!einmalig.has(titleKey(t.title))) einmalig.set(titleKey(t.title), t)
   const wert = (t: Titel) => {
     const r = t.albumId ? albumById.get(t.albumId) : null
-    return (r ? albumWert(r) : 60) + (beliebt.get(titleKey(t.title)) ?? 0) + Math.random() * 10
+    return (r ? albumWert(r) : 60) + (frisch(t.albumId) ? 40 : 0) + (beliebt.get(titleKey(t.title)) ?? 0) + Math.random() * 10
   }
   return [...einmalig.values()].sort((a, b) => wert(b) - wert(a)).slice(0, Math.max(anzahl, 1))
 }

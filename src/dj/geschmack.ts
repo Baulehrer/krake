@@ -124,6 +124,21 @@ export function geschmackFaktor(g: Geschmack, maId: number, genre: string, viaId
   return f * (1 + clamp(stil, -0.6, 0.6) * 0.5)
 }
 
+/**
+ * Spuren: zuletzt gelikte Geheimtipps, die zum laufenden Sender passen. Ihre Nachbarn rücken nach oben –
+ * so führt ein Fund zum nächsten.
+ */
+export function spuren(g: Geschmack, passt: (genre: string, maId: number) => boolean, max = 3): number[] {
+  const out: number[] = []
+  for (const m of Object.values(g.merkliste).filter((m) => m.geheimtipp).sort((a, b) => b.wann - a.wann)) {
+    const id = m.titel.maId, b = g.bands[id]
+    if (out.includes(id) || !b?.genre || b.gesperrt || b.faktor < 1 || !passt(b.genre, id)) continue
+    out.push(id)
+    if (out.length >= max) break
+  }
+  return out
+}
+
 export function istGesperrt(g: Geschmack, maId: number): boolean {
   return !!g.bands[maId]?.gesperrt
 }

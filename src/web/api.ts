@@ -1,5 +1,6 @@
 /** Zugriff auf den KRAKE-Server. Adresse einstellbar – so funktioniert die HTML auch lokal geöffnet. */
 import type { DjApi } from "../dj/dj"
+import { titelParameter } from "../dj/anfrage"
 import type { BandRef, FestivalInfo, KandidatenAntwort, MaAehnlich, MaBand, MaRelease, MaTrack, MaTreffer, QuelleId, Titel } from "../shared/types"
 import type { GenreSender } from "../shared/sender"
 
@@ -51,22 +52,14 @@ export const api = {
 }
 
 export const djApi: DjApi = {
-  kandidaten: (seeds, warm, wahl) => {
+  kandidaten: (seeds, warm, wahl, spuren) => {
     const p = new URLSearchParams({ seeds: seeds.join(",") })
     if (warm.length) p.set("warm", warm.join(","))
     if (wahl) { p.set("quellen", wahl.an.join(",")); if (wahl.festivals.length) p.set("fest", wahl.festivals.join(",")) }
+    if (spuren?.length) p.set("spuren", spuren.join(","))
     return hole<KandidatenAntwort>(`/api/kandidaten?${p}`)
   },
   titel: async (maId, q) => {
-    const p = new URLSearchParams()
-    if (q.aus.length) p.set("aus", q.aus.join(","))
-    if (q.gruppen.length) p.set("gruppen", q.gruppen.join(","))
-    if (q.von) p.set("von", String(q.von))
-    if (q.bis) p.set("bis", String(q.bis))
-    p.set("n", String(q.n))
-    if (q.vorschau) p.set("vorschau", "1")
-    if (q.eilig) p.set("eilig", "1")
-    if (q.quellen) p.set("quellen", q.quellen.join(","))
-    return (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${p}`)).titel
+    return (await hole<{ titel: Titel[] }>(`/api/titel/${maId}?${titelParameter(q)}`)).titel
   },
 }

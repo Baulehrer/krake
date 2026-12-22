@@ -244,18 +244,19 @@ export function bandAusCache(maId: number): MaBand | null {
   }
 }
 
-export async function maBand(maId: number, vorrang = Vorrang.Sofort): Promise<MaBand | null> {
+/** `name` mitgeben, wenn die Band noch nicht im Bestand ist: Ohne den richtigen Namen in der Adresse leitet MA nur um (301). */
+export async function maBand(maId: number, vorrang = Vorrang.Sofort, name?: string): Promise<MaBand | null> {
   const key = `ma:band:${maId}`
   if (metaFrisch(key, 30 * TAG, true) || metaFehler(key, FEHLER_TTL)) return bandAusCache(maId)
   const vorhanden = bandAusCache(maId)
   if (vorhanden?.members.length) { auffrischen(key, () => ladeBand(maId, Vorrang.Hintergrund)); return vorhanden }
-  return ladeBand(maId, vorrang)
+  return ladeBand(maId, vorrang, name)
 }
 
-async function ladeBand(maId: number, vorrang: Vorrang): Promise<MaBand | null> {
+async function ladeBand(maId: number, vorrang: Vorrang, bekannterName?: string): Promise<MaBand | null> {
   const key = `ma:band:${maId}`
   try {
-    const name = bandRef(maId)?.name ?? "_"
+    const name = bandRef(maId)?.name ?? bekannterName ?? "_"
     const a = await maAbruf(P.bandUrl(maId, name), vorrang)
     if (a.status !== 200) throw new Error(`HTTP ${a.status}`)
     const b = P.parseBand(a.body, maId)
@@ -291,6 +292,18 @@ export function qualitaet(releases: MaRelease[]): { wert: number | null; reviews
   if (releases.length === 0) return { wert: null, reviews: 0 }
   return { wert: Math.round((summe + VORWERT * STAERKE) / (n + STAERKE)), reviews: Math.round(n) }
 }
+
+/** Wertung des besten Albums, genauso vorsichtig geglättet – ein Geheimtipp braucht EIN starkes Album, keine makellose Karriere. */
+export function spitzenAlbum(releases: MaRelease[]): number | null {
+  const werte = releases
+    .filter((r) => r.rating !== null && r.reviews > 0 && (r.type === "Full-length" || r.type === "EP"))
+    .map((r) => (r.rating! * r.reviews + 72 * 4) / (r.reviews + 4))
+  return werte.length ? Math.round(Math.max(...werte) * 10) / 10 : null
+}
+
+/** Erscheinungsjahre der Studioalben (für „early/mid/later“). */
+export const studioJahre = (releases: MaRelease[]): number[] =>
+  releases.filter((r) => r.type === "Full-length" && r.year).map((r) => r.year!)
 
 export function jahre(releases: MaRelease[]): { von: number | null; bis: number | null; mitte: number | null } {
   const alben = releases.filter((r) => r.year && (r.type === "Full-length" || r.type === "EP"))
