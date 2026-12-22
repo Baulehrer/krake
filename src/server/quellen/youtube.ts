@@ -63,10 +63,18 @@ function titelMitBy(titel: string, artist: string): boolean {
   return !!t && !!a && ` ${t} `.includes(` by ${a} `)
 }
 
+/** MA schreibt Coverversionen als „Kill the King (Rainbow cover)“ – auf YouTube steht der Zusatz fast nie. */
+const COVER_ZUSATZ = /\s*[([][^()[\]]*\bcover[)\]]/gi
+export const ohneCoverZusatz = (titel: string): string => titel.replace(COVER_ZUSATZ, "").trim() || titel
+
 /** Bewertung wie V1: < 0 = ausgeschlossen, je höher desto besser. */
-export function bewerteVideo(titel: string, kanal: string, artist: string): number {
+export function bewerteVideo(titel: string, kanal: string, artist: string, erwartet = ""): number {
   const lower = `${titel} ${kanal}`.toLowerCase()
-  if (KEINE_MUSIK.some((kw) => enthaeltWort(lower, kw))) return -100
+  // Der Songtitel selbst zählt nicht als Sperrwort: „Don't Talk to Strangers“ ist kein Gespräch, „Run for Cover“ kein Cover
+  const lied = nameKey(ohneCoverZusatz(erwartet))
+  const rest = lied ? ` ${nameKey(titel)} `.replace(` ${lied} `, " ") + " " + nameKey(kanal) : lower
+  const istCover = ohneCoverZusatz(erwartet) !== erwartet
+  if (KEINE_MUSIK.some((kw) => enthaeltWort(rest, kw) && !(istCover && kw === "cover"))) return -100
   const kanalOk = istKuenstlerKanal(kanal, artist)
   const titelOk = titelBeginntMitKuenstler(titel, artist) || titelMitBy(titel, artist)
   const nennung = titelNennung(titel)
@@ -115,7 +123,7 @@ export interface SuchOptionen {
 
 function passtZumTitel(titel: string, dauer: number, o: SuchOptionen): boolean {
   if (o.erwarteterTitel) {
-    const t = nameKey(titel), e = nameKey(o.erwarteterTitel)
+    const t = nameKey(titel), e = nameKey(ohneCoverZusatz(o.erwarteterTitel))
     if (!e || !` ${t} `.includes(` ${e} `)) return false
     if (!o.liveErlaubt && istAndereFassung(titel, o.erwarteterTitel)) return false
   }
@@ -142,7 +150,7 @@ export function ordneVideos(roh: any[], artist: string, o: SuchOptionen = {}): Y
     if (!kanalId || kanalId === "N/A") continue
     if (kanaele && !kanaele.has(kanalId)) continue
     if (!passtZumTitel(titel, dauer, o)) continue
-    const s = bewerteVideo(titel, kanal, artist)
+    const s = bewerteVideo(titel, kanal, artist, o.erwarteterTitel)
     if (s < 0) continue
     out.push({ v: { videoId, title: titel, channelName: kanal, channelId: kanalId, duration: dauer }, s })
   }
@@ -181,7 +189,8 @@ async function suche(query: string): Promise<any[]> {
 }
 
 export async function sucheTitel(artist: string, titel: string, o: SuchOptionen = {}): Promise<YtVideo[]> {
-  const queries = [`${artist} ${titel}`, `${artist} ${titel} official audio`]
+  const lied = ohneCoverZusatz(titel)
+  const queries = [`${artist} ${lied}`, `${artist} ${lied} official audio`]
   const roh: any[] = []
   const ergebnisse = await Promise.allSettled(queries.map(suche))
   for (const e of ergebnisse) if (e.status === "fulfilled") roh.push(...e.value)

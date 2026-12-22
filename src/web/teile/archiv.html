@@ -17,6 +17,7 @@
         </div>
         <div class="knopf-reihe">
           <button type="button" class="btn btn-primary" @click="archivAlsSender()">🤘 <span x-text="t('alsSender')"></span></button>
+          <button type="button" class="btn" :aria-pressed="istBekannt(archiv.id)" @click="kennIch(archiv.id, archiv.daten.band.name)"><svg class="icon-sm" aria-hidden="true"><use href="#i-check" /></svg><span x-text="t('kennIchSchon')"></span></button>
           <button type="button" class="btn" x-show="sender" @click="archivEinreihen()"><svg class="icon-sm" aria-hidden="true"><use href="#i-plus" /></svg><span x-text="t('einreihen')"></span></button>
         </div>
       </div>
@@ -40,7 +41,10 @@
               </button>
               <template x-if="archiv.release?.release.albumId === r.albumId">
                 <div class="release-inhalt">
-                  <img x-show="archiv.release.release.coverUrl" :src="bild(archiv.release.release.coverUrl)" alt="" loading="lazy" />
+                  <div class="release-seite">
+                    <img x-show="archiv.release.release.coverUrl" :src="bild(archiv.release.release.coverUrl)" alt="" loading="lazy" @error="$el.style.display = 'none'" />
+                    <button type="button" class="btn btn-sm" :disabled="!!albumLaedt" @click="spieleAlbum(r.albumId, r.title, archiv.daten.band)"><svg class="icon-sm" aria-hidden="true"><use href="#i-play" /></svg><span x-text="t(albumLaedt === r.albumId ? 'albumSucht' : 'albumHoeren')"></span></button>
+                  </div>
                   <ol class="trackliste">
                     <template x-for="tr in archiv.release.tracks" :key="tr.pos">
                       <li><span x-text="tr.title"></span><span class="muted tabular" x-text="fmt(tr.duration)"></span></li>

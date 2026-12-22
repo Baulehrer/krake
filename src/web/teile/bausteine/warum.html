@@ -9,4 +9,8 @@
   <ul class="punkte">
     <template x-for="(p, i) in aktuell?.erklaerung.punkte ?? []" :key="i"><li x-text="p"></li></template>
   </ul>
+  <div class="knopf-reihe">
+    <button type="button" class="btn btn-sm" x-show="aktuell?.titel.albumId" :aria-pressed="!!albumLauf" :disabled="!!albumLaedt" @click="albumUmschalten()"><svg class="icon-sm" aria-hidden="true"><use href="#i-disc" /></svg><span x-text="t(albumLaedt ? 'albumSucht' : albumLauf ? 'albumBeenden' : 'albumHoeren')"></span></button>
+    <button type="button" class="btn btn-sm" x-show="aktuell && aktuell.slot !== 'seed'" :aria-pressed="istBekannt(aktuell?.titel.maId)" @click="kennIchAktuell()"><svg class="icon-sm" aria-hidden="true"><use href="#i-check" /></svg><span x-text="t('kennIchSchon')"></span></button>
+  </div>
 </section>

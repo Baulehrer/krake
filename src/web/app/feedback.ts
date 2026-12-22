@@ -31,6 +31,15 @@ export const feedback = {
   entsperren(this: App, maId: number): void { entsperreBand(dj.geschmack, maId); dj.neuBewerten(); this.sichereDj() },
   bandFaktor(this: App, maId: number, v: number | string): void { setzeBandFaktor(dj.geschmack, maId, Number(v)); dj.neuBewerten(); this.sichereDj() },
   merkEntfernen(this: App, videoId: string): void { delete dj.geschmack.merkliste[videoId]; this.sichereDj() },
+  istBekannt(this: App, maId: number | undefined): boolean { return maId !== undefined && this.bekannt.includes(maId) },
+  /** „Kenn ich schon“ an/aus: Die Band kommt nie mehr als 💎, und die Krake sucht künftig etwas tiefer. */
+  kennIch(this: App, maId: number, name: string): void {
+    const an = !this.istBekannt(maId)
+    dj.kenneIch({ maId, name }, an)
+    this.sichereDj()
+    this.toast(this.t(!an ? "kenntNicht" : dj.geschmack.kennt[maId]?.ruhm === undefined ? "kenntJetzt" : "kenntTiefer", { name }), "i-check")
+  },
+  kennIchAktuell(this: App): void { if (this.aktuell) this.kennIch(this.aktuell.titel.maId, this.aktuell.titel.artist) },
   fokusUmschalten(this: App): void {
     if (dj.fokus) { dj.setzeFokus(null); return }
     const e = dj.aktuell

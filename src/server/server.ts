@@ -9,7 +9,7 @@ import { sammleKandidaten } from "./kandidaten"
 import { aehnlichAusCache, bandRef, lokaleSuche, jahre, maAehnlich, maBand, maDisko, maSuche, maTracks, ordneTreffer, qualitaet } from "./quellen/ma"
 import { fansAusCache, deezerKuenstler, gepruefteFans } from "./quellen/fremd"
 import { lautheit } from "./quellen/youtube"
-import { titelFuer, type AlbumTor } from "./verifikation"
+import { albumTitel, titelFuer, type AlbumTor } from "./verifikation"
 import { maStatus, Vorrang } from "./warteschlange"
 import { starteAufwaermen, tiefgangStatus } from "./aufwaermen"
 import { bandKey } from "../shared/normalize"
@@ -156,6 +156,15 @@ async function api(url: URL): Promise<Response> {
     const tracks = await maTracks(albumId, bandId, Vorrang.Sofort)
     const release = db.query("SELECT album_id AS albumId, ma_id AS maId, title, type, year, reviews, rating, cover_url AS coverUrl, release_date AS releaseDate, label FROM ma_release WHERE album_id = ?").get(albumId)
     return json({ release, tracks }, 200, 3600)
+  }
+
+  // Ganzes Album zum Anhören, stückweise: ?band=…&ab=0&n=3
+  m = p.match(/^\/api\/album\/(\d+)$/)
+  if (m) {
+    const band = Number(q.get("band"))
+    if (!Number.isInteger(band) || band <= 0) return fehler("band fehlt")
+    const ab = Math.max(0, Math.floor(Number(q.get("ab")) || 0))
+    return json(await albumTitel(band, Number(m[1]), ab, Math.min(6, Math.max(1, Math.floor(Number(q.get("n")) || 4))), ab === 0 ? Vorrang.Sofort : Vorrang.Wiedergabe))
   }
 
   if (p === "/api/aehnlich") {

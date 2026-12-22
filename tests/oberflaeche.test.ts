@@ -93,7 +93,7 @@ test("Alpine findet jede Funktion, die eine Vorlage aufruft", async () => {
   Object.assign(globalThis, { __KRAKE_VERSION__: "test", __KRAKE_STAND__: "" })
   const vorher = globalThis.document
   globalThis.document ??= { documentElement: { dataset: {} } } as unknown as Document
-  const ordner = ["archiv", "daten", "feedback", "grund", "lyrik", "quellen", "sender", "suche", "tasten", "themen", "video", "wiedergabe"]
+  const ordner = ["archiv", "daten", "feedback", "grund", "lyrik", "quellen", "sender", "suche", "tasten", "themen", "video", "wiedergabe", "tauchgang", "album", "stationen"]
   const namen = new Set<string>(Object.keys((await import("../src/web/app/zustand")).zustand()))
   globalThis.document = vorher
   for (const m of ordner) for (const [name, wert] of Object.entries(await import(`../src/web/app/${m}`))) if (name === m) for (const k of Object.keys(wert as object)) {
@@ -103,7 +103,7 @@ test("Alpine findet jede Funktion, die eine Vorlage aufruft", async () => {
   const ausdruecke = [...ohneKommentare.matchAll(/\s(?:x-[\w:.-]+|:[\w-]+|@[\w:.-]+)="([^"]*)"/g)].map((m) => m[1]!.replace(/'[^']*'/g, "''"))
   const rufe = einmalig(ausdruecke.flatMap((a) => [...a.matchAll(/(?<![\w.$])([a-zA-Z_]\w*)\(/g)].map((m) => m[1]!)))
   expect(rufe.length).toBeGreaterThan(50)
-  expect(rufe.filter((r) => !namen.has(r) && !["if", "Boolean", "String"].includes(r))).toEqual([])
+  expect(rufe.filter((r) => !namen.has(r) && !["if"].includes(r))).toEqual([])
 })
 
 describe("Kontrast", () => {

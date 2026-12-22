@@ -53,6 +53,7 @@ export const sender = {
   },
   async starte(this: App, s: Sender, wiederholt = false): Promise<void> {
     await bereit
+    this.geteilt = null
     this.sender = s
     this.gespeicherterSender = s
     void speicher.schreib("sender", s)
@@ -98,15 +99,22 @@ export const sender = {
     this.blattZu()
     if (!e || e.seeds.length === 0) return
     if (e.gruppen.length === 0) e.gruppen = ["studio", "ep"]
+    e.name = e.name.trim() || e.seeds.map((s) => s.name).join(" + ")
+    // anderer Sender (gespeichert oder geteilt) statt nur anderer Einstellungen: richtig neu starten
+    const bands = (s: Sender) => s.seeds.map((b) => b.maId).sort().join()
+    if (!this.sender || this.sender.genreId !== e.genreId || bands(this.sender) !== bands(e)) return this.starte(kopie(e))
     this.sender = kopie(e)
+    this.gespeicherterSender = this.sender
     void speicher.schreib("sender", this.sender)
     await dj.aendereSender(this.sender)
     if (!this.aktuell) await this.weiter()
   },
   seedEntfernen(this: App, maId: number): void {
     if (!this.entwurf || this.entwurf.seeds.length <= 1) return
+    const automatisch = (seeds: BandRef[]) => seeds.map((s) => s.name).join(" + ")
+    const eigenerName = this.entwurf.name !== automatisch(this.entwurf.seeds)
     this.entwurf.seeds = this.entwurf.seeds.filter((s) => s.maId !== maId)
-    this.entwurf.name = this.entwurf.seeds.map((s) => s.name).join(" + ")
+    if (!eigenerName) this.entwurf.name = automatisch(this.entwurf.seeds)
   },
   entdeckerText(this: App, v: number): string {
     return this.t(v < 0.25 ? "stufe1" : v < 0.45 ? "stufe2" : v < 0.65 ? "stufe3" : v < 0.85 ? "stufe4" : "stufe5")
@@ -123,7 +131,7 @@ export const sender = {
   modusText(this: App): string {
     if (this.fokus) return this.t("nurBand", { name: this.fokus.name })
     const s = this.sender
-    return !s ? "" : s.art === "genre" ? s.name : s.seeds.map((b) => b.name).join(" + ")
+    return s ? s.name || s.seeds.map((b) => b.name).join(" + ") : ""
   },
   modusIcon(this: App): string { return this.fokus ? "i-focus" : this.sender?.art === "genre" ? "i-funk" : "i-plektrum" },
 }

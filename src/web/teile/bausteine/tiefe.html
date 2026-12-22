@@ -1,0 +1,10 @@
+<!-- Baustein Tiefenmesser: wie bekannt ist die Band? Dazu der Tauchgang von oben nach unten -->
+<section class="karte tiefenmesser" x-show="sender">
+  <h3 class="abschnitt"><span x-text="t('tiefenmesser')"></span><span class="abschnitt-zahl tabular" x-show="tauch" x-text="t('tauchgang') + ' ' + (tauch?.schritt ?? 0) + ' / ' + (tauch?.von ?? 0)"></span></h3>
+  <p class="tiefe-stand"><b class="tabular" x-text="meterText(tiefe)"></b><span class="muted small" x-text="zonenText()"></span></p>
+  <div class="tiefe-skala" aria-hidden="true">
+    <template x-for="p in tauch?.punkte ?? []" :key="p.schritt"><span class="tiefe-punkt" :class="{ 'ist-war': p.zustand === 'war' }" :style="{ left: p.tiefe * 100 + '%' }"></span></template>
+    <span class="tiefe-zeiger" x-show="tiefe !== null" :style="{ left: (tiefe ?? 0) * 100 + '%' }"></span>
+  </div>
+  <button type="button" class="btn btn-sm btn-block" :aria-pressed="!!tauch" :disabled="!aktuell" @click="tauchen()" :title="t('tauchgangHinweis') + ' (T)'"><svg class="icon-sm" aria-hidden="true"><use href="#i-anker" /></svg><span x-text="t(tauch ? 'auftauchen' : 'tauchgangStart')"></span></button>
+</section>

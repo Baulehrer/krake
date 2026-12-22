@@ -14,6 +14,20 @@ describe("YouTube-Bewertung (aus V1)", () => {
   test("Reaktionen und Cover fliegen raus", () => {
     expect(bewerteVideo("Dio - Holy Diver REACTION", "Some Guy", "Dio")).toBeLessThan(0)
     expect(bewerteVideo("Holy Diver (Dio cover)", "Dio", "Dio")).toBeLessThan(0)
+    expect(bewerteVideo("Holy Diver (cover)", "Dio", "Dio", "Holy Diver")).toBeLessThan(0)
+  })
+  test("Sperrwörter im Songtitel selbst zählen nicht", () => {
+    expect(bewerteVideo("Don't Talk to Strangers", "DIO", "Dio", "Don't Talk to Strangers")).toBeGreaterThan(0)
+    expect(bewerteVideo("Don't Talk to Strangers (reaction)", "DIO", "Dio", "Don't Talk to Strangers")).toBeLessThan(0)
+    expect(bewerteVideo("Run for Cover", "Gary Moore - Topic", "Gary Moore", "Run for Cover")).toBeGreaterThan(0)
+    expect(bewerteVideo("Run for Cover (drum cover)", "Gary Moore", "Gary Moore", "Run for Cover")).toBeLessThan(0)
+  })
+  test("Coverversionen: MA-Zusatz „(… cover)“ muss auf YouTube nicht stehen, darf es aber", () => {
+    const v = (titel: string) => ({ id: "abcdefghijk", title: { text: titel }, author: { name: "Heathens Rage", id: "k" }, duration: { text: "4:30" } })
+    const o = { erwarteterTitel: "Kill the King (Rainbow cover)", erwarteteDauer: 268 }
+    expect(ordneVideos([v("Kill the King")], "Heathens Rage", o)).toHaveLength(1)
+    expect(ordneVideos([v("Kill the King (Rainbow cover)")], "Heathens Rage", o)).toHaveLength(1)
+    expect(ordneVideos([v("Kill the King (live)")], "Heathens Rage", o)).toHaveLength(0)
   })
   test("Offizielles Video schlägt Live", () => {
     expect(bewerteVideo("Dio - Holy Diver (Official Music Video)", "RHINO", "Dio")).toBeGreaterThan(bewerteVideo("DIO - Holy Diver (Live 1993)", "DIO SAVA", "Dio"))

@@ -51,8 +51,9 @@
     <template x-for="b in bandListe" :key="b.maId">
       <div class="bewertung" :class="{ 'ist-gesperrt': b.gesperrt }">
         <button type="button" class="band-link" @click="oeffneArchiv(b.maId)" x-text="b.name"></button>
+        <button type="button" class="icon-btn icon-btn-sm" :aria-pressed="istBekannt(b.maId)" @click="kennIch(b.maId, b.name)" :title="t('kennIchSchon')" :aria-label="t('kennIchSchon') + ': ' + b.name"><svg class="icon-sm"><use href="#i-check" /></svg></button>
         <span class="bewertung-zahlen tabular"><svg class="icon-xs" aria-hidden="true"><use href="#i-up" /></svg><span x-text="b.likes"></span><svg class="icon-xs" aria-hidden="true"><use href="#i-down" /></svg><span x-text="b.dislikes"></span></span>
-        <input type="range" class="range" min="0.1" max="3" step="0.05" x-show="!b.gesperrt" :value="b.faktor" @change="bandFaktor(b.maId, $event.target.value)" :aria-label="b.name" />
+        <input type="range" class="range" min="0.1" max="3" step="0.05" x-show="b.regler" :value="b.faktor" @change="bandFaktor(b.maId, $event.target.value)" :aria-label="b.name" />
         <button type="button" class="btn btn-sm" x-show="b.gesperrt" @click="entsperren(b.maId)"><svg class="icon-sm" aria-hidden="true"><use href="#i-sperre" /></svg><span x-text="t('entsperren')"></span></button>
       </div>
     </template>

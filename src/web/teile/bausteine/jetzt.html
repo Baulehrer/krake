@@ -7,6 +7,8 @@
   <div class="jetzt-tags">
     <span class="tag" x-show="stilVon(aktuell)" x-text="stilVon(aktuell)"></span>
     <span class="tag" x-show="aktuell?.titel.albumRating" :title="aktuell?.titel.albumReviews + ' ' + t('reviews')"><svg class="icon-xs" aria-hidden="true"><use href="#i-stern" /></svg><span x-text="aktuell?.titel.albumRating + ' %'"></span></span>
+    <span class="tag" x-show="tiefe !== null" :title="zonenText()"><svg class="icon-xs" aria-hidden="true"><use href="#i-anker" /></svg><span class="tabular" x-text="meterText(tiefe)"></span></span>
+    <button type="button" class="tag tag-knopf" x-show="aktuell?.erklaerung.geheimtipp" :aria-pressed="istBekannt(aktuell?.titel.maId)" @click="kennIchAktuell()" :title="t('kennIchSchon') + ' (K)'"><svg class="icon-xs" aria-hidden="true"><use href="#i-check" /></svg><span x-text="t('kennIchSchon')"></span></button>
     <button type="button" class="tag tag-knopf ohne-seite" @click="blattAuf('jetzt')"><svg class="icon-xs" aria-hidden="true"><use href="#i-info" /></svg><span x-text="t('warum')"></span></button>
   </div>
 </div>

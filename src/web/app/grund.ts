@@ -8,6 +8,7 @@ import { t, type Sprache, type TextKey } from "../i18n"
 import { Player } from "../player"
 import { spaeter, speicher } from "../speicher"
 import { dj, initFertig, kern } from "./kern"
+import type { Station } from "./stationen"
 import { istRadio, type Ansicht, type App, type Bereich, type RadioAnsicht } from "./zustand"
 
 const GRUPPEN_NAME: Record<ReleaseGruppe, [string, string]> = {
@@ -89,11 +90,14 @@ export const grund = {
     dj.sprache = this.sprache
     dj.laden((await speicher.lies("dj")) ?? {})
     this.gespeicherterSender = (await speicher.lies<Sender>("sender")) ?? null
+    this.stationsListe = (await speicher.lies<Station[]>("stationen")) ?? []
   },
   weiterInit(this: App): void {
     const speichern = spaeter(() => { void speicher.schreib("dj", dj.zustand()) })
     dj.beobachte(() => { this.sync(); speichern() })
     this.sync()
+    this.linkLesen()
+    window.addEventListener("hashchange", () => this.linkLesen())
 
     setInterval(() => this.takt(), 250)
     document.addEventListener("keydown", (ev) => this.taste(ev))
@@ -137,9 +141,15 @@ export const grund = {
     this.fokus = dj.fokus
     const g = dj.geschmack
     this.merkliste = Object.values(g.merkliste).sort((a, b) => b.wann - a.wann)
-    this.bandListe = Object.entries(g.bands)
-      .filter(([, b]) => b.likes || b.dislikes || b.gesperrt || Math.abs(b.faktor - 1) > 0.05)
-      .map(([id, b]) => ({ maId: Number(id), name: b.name, faktor: b.faktor, likes: b.likes, dislikes: b.dislikes, gesperrt: b.gesperrt }))
+    this.bekannt = Object.keys(g.kennt).map(Number)
+    this.syncTauchgang()
+    this.albumLauf = dj.album ? { ...dj.album } : null
+    this.bandListe = [
+      ...Object.entries(g.bands)
+        .filter(([id, b]) => b.likes || b.dislikes || b.gesperrt || Math.abs(b.faktor - 1) > 0.05 || g.kennt[Number(id)])
+        .map(([id, b]) => ({ maId: Number(id), name: b.name, faktor: b.faktor, likes: b.likes, dislikes: b.dislikes, gesperrt: b.gesperrt, regler: !b.gesperrt })),
+      ...Object.entries(g.kennt).filter(([id]) => !g.bands[Number(id)]).map(([id, k]) => ({ maId: Number(id), name: k.name, faktor: 1, likes: 0, dislikes: 0, gesperrt: false, regler: false })),
+    ]
       .sort((a, b) => Number(b.gesperrt) - Number(a.gesperrt) || b.faktor - a.faktor)
     const gems = new Map<number, Eintrag>()
     for (const e of dj.verlauf) if (e.geheimtipp) gems.set(e.titel.maId, e)

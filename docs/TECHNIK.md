@@ -38,6 +38,18 @@ Jeder Genre-Sender in `src/shared/sender.ts` hat **feste Startbands** (MA-ID, Ge
 
 Bekanntheit kommt von Last.fm, sonst ListenBrainz, sonst Deezer. Passt die Deezer-Zahl nicht zum Rest (gleichnamige Bands!), vergleicht KRAKE die Albumtitel mit Metal Archives.
 
+### Neu in 3.0
+
+**Kenn ich schon** (`DJ.kenneIch`, Taste `K`): Die Band kommt nie mehr als 💎, sonst ändert sich für sie nichts (kein Like, kein Dislike). War sie dir als 💎 vorgeschlagen worden, lernt der DJ daraus: Die Bekanntheitsgrenze für Geheimtipps (`gemGrenze` in `src/dj/geschmack.ts`) sinkt vom Startwert 0,52 zum mittleren Ruhm der gemeldeten Bands, nach vier Meldungen um die halbe Strecke, nie unter 0,2. Zurücknehmen geht mit demselben Knopf oder unter Entdeckungen → Bewertungen.
+
+**Tauchgang** (`src/dj/tauchgang.ts`, Taste `T`): zwölf Titel, jeder unbekannter als der vorige. Tiefe = 1 − Ruhm, angezeigt als 0–1000 m; Ruhm ist die Bekanntheit, mindestens aber der Ruf in der Szene (viele MA-Reviews). Der Pool wird in zwölf Tiefenfenster geteilt, die sich nicht überlappen. Deshalb geht es auch dann nur abwärts, wenn mehrere Titel gleichzeitig geplant werden. Im unteren Drittel kommen nur 💎, solange es welche gibt. Findet ein Fenster keinen spielbaren Titel, fällt der Schritt weg. Stil-Tor und Quellen gelten wie sonst. Unter 20 Bands oder ohne Gefälle in der Bekanntheit gibt es keinen Tauchgang. Der Tiefenmesser zeigt die Tiefe auch ohne Tauchgang.
+
+**Sender speichern und teilen** (`src/web/app/stationen.ts`, `src/dj/teilen.ts`): Gespeichert wird im Browser (IndexedDB `stationen`, im Export enthalten). Der Link trägt den ganzen Sender hinter dem `#`; diesen Teil schickt der Browser nie an einen Server. Geschmack und Verlauf stehen nicht darin. Beim Öffnen wird jeder Wert geprüft und begrenzt, Regeln von Genre-Sendern kommen immer aus KRAKE, nie aus dem Link.
+
+**Ganzes Album** (`GET /api/album/<Album-ID>?band=…&ab=0&n=3`): liefert ein Album stückweise in Originalreihenfolge, damit der erste Song sofort läuft. Intros gehören hier dazu. Es gelten dieselben geprüften Kanäle wie sonst; was dort fehlt, wird ausgelassen und gemeldet („8 von 9 Titeln gefunden“). Danach macht der Sender weiter. Lief keiner, startet der Sender dieser Band.
+
+**Sperrwörter:** Wörter wie „talk“, „sleep“ oder „cover“ sortieren Interviews und Fan-Cover aus. Bis 2.6 trafen sie auch echte Songs („Don't Talk to Strangers“) und alle Coverversionen, etwa 3 % der Titel im Bestand. Jetzt zählt der Songtitel selbst nicht mehr mit.
+
 ### Ansichten und Krake
 
 Die Kopfzeile hat **Radio · Archiv · Entdeckungen**, dazu den Knopf **Sender** und das Zahnrad für die **Einstellungen** (am Handy vier Tabs unten). Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (Genre, Band oder „Nur diese Band“). Ein Klick darauf öffnet das Seitenfeld **Sender**. „Warum läuft das?“ und „Als Nächstes“ stehen ab 1200 px in der rechten Spalte, darunter im Seitenfeld **jetzt**. Im Video sitzt rechts unten ein Vollbild-Knopf. Im Vollbild zeigt eine Leiste Titel, Album, ⏮ ⏯ ⏭ und die Zeit; sie blendet sich nach 2,5 s ohne Mausbewegung aus. Wo der Browser kein Element-Vollbild kann (iPhone), füllt ein Kinomodus per CSS den Bildschirm. Das YouTube-iframe bekommt `pointer-events: none`, damit Klicks bei KRAKE ankommen. Ein einfacher Klick wartet 230 ms, damit ein Doppelklick die Musik nicht kurz anhält. Automatische YouTube-Untertitel werden abgeschaltet. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
@@ -52,9 +64,9 @@ Jeder Baustein steht genau einmal im Code. `src/web/html-teile.ts` setzt die Vor
 |---|---|
 | `src/web/main.ts` | setzt nur zusammen: Felder und Module → Alpine-Komponente `krake` |
 | `src/web/app/zustand.ts` | alle reaktiven Felder und der Typ `App` (jede Modulfunktion hat `this: App`) |
-| `src/web/app/*.ts` | `grund` (Start, Helfer) · `themen` · `quellen` · `suche` · `sender` · `wiedergabe` · `video` · `feedback` · `lyrik` · `archiv` · `daten` · `tasten` |
+| `src/web/app/*.ts` | `grund` (Start, Helfer) · `themen` · `quellen` · `suche` · `sender` · `wiedergabe` · `video` · `feedback` · `lyrik` · `archiv` · `daten` · `tasten` · `tauchgang` · `album` · `stationen` |
 | `src/web/teile/*.html` | eine Datei je Ansicht, dazu Kopfzeile, Transport, Tab-Leiste, Seitenfelder (`blaetter.html`) |
-| `src/web/teile/bausteine/` | `titelzeile` · `leer` (leere Ansicht) · `blatt` (Seitenfeld) · `jetzt` · `warum` · `naechste` |
+| `src/web/teile/bausteine/` | `titelzeile` · `leer` (leere Ansicht) · `blatt` (Seitenfeld) · `jetzt` · `warum` · `tiefe` · `naechste` |
 | `src/web/styles/` | `tokens` (feste Größen) → `themes` (Farben) → `base` → `bausteine` → `huelle` (Rahmen) → `ansichten` |
 
 Seitenfelder sind echte `<dialog>`-Elemente: am Rechner rechts, am Handy von unten. Den Fokus und Esc übernimmt der Browser. Schließen geht auch mit Klick daneben und am Handy durch Wischen nach unten.
@@ -65,7 +77,7 @@ Seitenfelder sind echte `<dialog>`-Elemente: am Rechner rechts, am Handy von unt
 
 ```bash
 bun install
-bun run build          # dist/index.html (eine Datei, ~210 kB)
+bun run build          # dist/index.html (eine Datei, ~290 kB)
 bun run start          # http://localhost:3000
 ```
 
@@ -139,6 +151,8 @@ Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die T
 | `N` / → | nächster Titel |
 | `L` | Like (Song merken, Band öfter) |
 | `D` | Dislike-Menü (Song · Band seltener · Band nie) |
+| `K` | „Kenn ich schon“ für die laufende Band an/aus |
+| `T` | Tauchgang starten / auftauchen |
 | `V` | Vinyl ⇄ Video |
 | `F` / Doppelklick ins Video | Video-Vollbild an/aus (Klick ins Video = Play/Pause) |
 | `/` | Suche |

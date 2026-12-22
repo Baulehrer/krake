@@ -13,6 +13,8 @@ export const KUERZEL: Array<{ tasten: string[]; text: TextKey }> = [
   { tasten: ["N", "→"], text: "naechster" },
   { tasten: ["L"], text: "mag" },
   { tasten: ["D"], text: "magNicht" },
+  { tasten: ["K"], text: "kennIchSchon" },
+  { tasten: ["T"], text: "tasteTauchgang" },
   { tasten: ["S"], text: "senderAnpassen" },
   { tasten: ["V"], text: "tasteVideo" },
   { tasten: ["F"], text: "vollbild" },
@@ -36,6 +38,8 @@ export const tasten = {
     else if (k === "n" || k === "arrowright") void this.weiter()
     else if (k === "l") this.like()
     else if (k === "d") this.menue = "dislike"
+    else if (k === "k") this.kennIchAktuell()
+    else if (k === "t") this.tauchen()
     else if (k === "s") this.senderOeffnen()
     else if (k === "v") this.ansicht = this.ansicht === "video" ? "vinyl" : "video"
     else if (k === "f") void this.vollbildUmschalten()

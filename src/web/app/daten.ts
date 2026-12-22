@@ -22,7 +22,7 @@ export const daten = {
     try {
       const d = JSON.parse(await datei.text())
       if (d.app !== "KRAKE") throw new Error(this.t("keineDatei"))
-      for (const k of ["dj", "sender", "einstellungen"]) if (d[k]) await speicher.schreib(k, d[k])
+      for (const k of ["dj", "sender", "stationen", "einstellungen"]) if (d[k]) await speicher.schreib(k, d[k])
       location.reload()
     } catch (err) {
       this.toast(this.t("importFehler", { text: (err as Error).message }), "i-info")

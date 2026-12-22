@@ -64,6 +64,9 @@ export interface Titel {
   stil?: string
 }
 
+/** /api/album: ein Stück eines Albums in Originalreihenfolge (nr ab 1); weiter = Position des nächsten Stücks oder null */
+export interface AlbumStueck { titel: Array<Titel & { nr: number }>; gesamt: number; weiter: number | null }
+
 /**
  * Die DJ-Quellen (Module). Jede kann im Optionsmenü an- und ausgeschaltet werden.
  * Alle schlagen nur vor – gespielt wird nur, was einer MA-Band zugeordnet, auf YouTube

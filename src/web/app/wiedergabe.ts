@@ -11,7 +11,13 @@ export const wiedergabe = {
     const gehoert = this.aktuell ? (automatisch ? this.aktuell.titel.duration : kern.player?.zeit()) : undefined
     this.lyr.versatz = 0
     const e = await dj.naechster(gehoert)
-    if (!e) { this.sync(); return }
+    if (!e) {
+      this.sync()
+      // Album oder Einzeltitel ohne Sender zu Ende: mit dem Sender dieser Band geht es weiter
+      const letzter = this.aktuell
+      if (automatisch && !this.sender && letzter) await this.starteBand({ maId: letzter.titel.maId, name: letzter.titel.artist, genre: letzter.genre, country: letzter.country })
+      return
+    }
     this.spiele(e)
   },
   spiele(this: App, e: Eintrag): void {
@@ -118,6 +124,11 @@ export const wiedergabe = {
   },
   slotText(this: App, e: Eintrag | null): string {
     if (!e) return ""
+    if (e.album) return `${this.t("album")} · ${e.album.nr}/${e.album.von}`
+    const rolle = this.rollenText(e)
+    return e.tauchgang ? `${this.t("tauchgang")} ${e.tauchgang.schritt + 1}/${e.tauchgang.von} · ${rolle}` : rolle
+  },
+  rollenText(this: App, e: Eintrag): string {
     return e.geheimtipp ? `💎 ${this.t("geheimtipp")}` : this.t(e.slot === "seed" ? "startband" : e.slot === "gross" ? "grosseNamen" : "tiefer")
   },
 

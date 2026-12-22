@@ -2,13 +2,13 @@
  * Spielbare Titel einer Band – ausschließlich aus ihrer MA-Diskografie und nur von
  * YouTube-Kanälen, auf denen mindestens zwei verschiedene MA-Titel dieser Band liegen (Regel aus V1).
  */
-import { db, metaFrisch, metaSetzen, TAG } from "./cache"
+import { db, metaFehler, metaFrisch, metaSetzen, TAG } from "./cache"
 import { bandRef, maDisko, maTracks, studioJahre, tracksAusCache } from "./quellen/ma"
 import { releaseGruppe } from "./quellen/ma-parser"
 import { istAndereFassung, sucheTitel, type YtVideo } from "./quellen/youtube"
 import { Vorrang } from "./warteschlange"
 import { titleKey } from "../shared/normalize"
-import type { MaRelease, MaTrack, QuelleId, ReleaseGruppe, Titel } from "../shared/types"
+import type { AlbumStueck, MaRelease, MaTrack, QuelleId, ReleaseGruppe, Titel } from "../shared/types"
 import { STANDARD_QUELLEN } from "../shared/types"
 import { analyseAusCache, analysiereAlbum } from "./quellen/rezensionen"
 import { lastfmAktiv, lastfmTopSongs, lfTopAusCache } from "./quellen/lastfm"
@@ -273,4 +273,55 @@ function songBeliebtheit(maId: number, artist: string, alben: MaRelease[], quell
     for (const [k, rang] of top) plus(k, rang <= 5 ? 8 : rang <= 15 ? 5 : 2)
   }
   return out
+}
+
+/**
+ * Ein ganzes Album in Originalreihenfolge, stückweise (ab Position `ab`, `n` Titel), damit der erste Song sofort laufen kann.
+ * Zwischenspiele gehören hier dazu. Titel, die es auf den geprüften Kanälen nicht gibt, fehlen in der Antwort.
+ */
+export async function albumTitel(maId: number, albumId: number, ab = 0, n = 4, vorrang = Vorrang.Wiedergabe): Promise<AlbumStueck> {
+  const ref = bandRef(maId)
+  const disko = await maDisko(maId, vorrang)
+  const album = disko.find((r) => r.albumId === albumId)
+  const tracks = album ? await maTracks(albumId, maId, vorrang) : []
+  if (!ref?.name || !album || tracks.length === 0) return { titel: [], gesamt: 0, weiter: null }
+  // Kanäle prüft titelFuer() an den besten Alben: Ein seltenes Album allein könnte die Band sonst fälschlich als „nicht auf YouTube“ abstempeln
+  if (!istSpielbar(maId)) await titelFuer(maId, { anzahl: 1 }, vorrang)
+  const kanalListe = kanaele(maId)
+  if (kanalListe.length === 0) return { titel: [], gesamt: tracks.length, weiter: null }
+  const erlaubt = new Map(kanalListe.map((k) => [k.channel_id, k.channel_name]))
+  const live = /live/i.test(album.type)
+  const alben = studioJahre(disko)
+  const stil = phasen(ref.genre).length > 1 ? genreZurZeit(ref.genre, karrierePosition(album.year, alben), album.year).join(", ") : undefined
+  const cover = album.coverUrl ?? (db.query("SELECT cover_url FROM ma_release WHERE album_id = ?").get(albumId) as { cover_url: string | null } | null)?.cover_url ?? ""
+  const zuAlbum = new Map(disko.map((r) => [r.albumId, r]))
+
+  const finde = async (t: MaTrack): Promise<Pick<YtTrackRow, "video_id" | "channel_id" | "video_title" | "duration"> | null> => {
+    const da = (db.query("SELECT * FROM yt_track WHERE ma_id = ? AND title_key = ? AND verified_at >= ? ORDER BY (album_id = ?) DESC").all(maId, titleKey(t.title), Date.now() - GUELTIG, albumId) as YtTrackRow[])
+      // derselbe Song von einer anderen Platte taugt nur, wenn es dieselbe Fassung ist: beide live oder beide Studio, gleiche Länge
+      .find((r) => erlaubt.has(r.channel_id) && (r.album_id === albumId || (/live/i.test(zuAlbum.get(r.album_id ?? 0)?.type ?? "") === live && (!t.duration || Math.abs(r.duration - t.duration) <= 15)))
+        && (live || !istAndereFassung(r.video_title, t.title)))
+    if (da) return da
+    const fehlt = `yt:track:${albumId}:${t.pos}`
+    if (metaFehler(fehlt, 14 * TAG)) return null
+    let v: YtVideo | undefined
+    try {
+      v = (await sucheTitel(ref.name, t.title, { erwarteterTitel: t.title, erwarteteDauer: t.duration, erlaubteKanaele: new Set(erlaubt.keys()), liveErlaubt: live }))[0]
+    } catch { return null } // YouTube gerade nicht erreichbar: nicht als „fehlt“ merken
+    if (!v) { metaSetzen(fehlt, false); return null }
+    speichereTitel(maId, t, v)
+    return { video_id: v.videoId, channel_id: v.channelId, video_title: v.title, duration: v.duration }
+  }
+
+  const stueck = tracks.slice(ab, ab + n)
+  const funde = await Promise.all(stueck.map(finde))
+  const titel = stueck.flatMap((t, i): AlbumStueck["titel"] => {
+    const f = funde[i]
+    return f ? [{
+      nr: ab + i + 1, maId, artist: ref.name, title: t.title, album: album.title, albumId, year: album.year, releaseType: album.type,
+      albumRating: album.rating, albumReviews: album.reviews, coverUrl: cover, duration: f.duration, videoId: f.video_id, videoTitle: f.video_title,
+      channelId: f.channel_id, channelName: erlaubt.get(f.channel_id) ?? "", ...(stil ? { stil } : {}),
+    }] : []
+  })
+  return { titel, gesamt: tracks.length, weiter: ab + n < tracks.length ? ab + n : null }
 }

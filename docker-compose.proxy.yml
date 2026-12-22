@@ -3,7 +3,7 @@
 services:
   krake:
     build: .
-    image: krake:2.6.0
+    image: krake:3.0.0
     container_name: krake
     restart: unless-stopped
     expose:

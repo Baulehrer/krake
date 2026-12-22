@@ -26,6 +26,12 @@
 .genre-name { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 900; letter-spacing: 0.03em; line-height: 1.2; text-transform: uppercase; color: var(--color-text-strong); }
 .genre-bands { padding-right: 40px; font-size: var(--fs-xs); color: var(--color-text-muted); }
 
+.raster-titel { grid-column: 1 / -1; margin: 0; }
+.geteilt { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); width: min(520px, 100%); border-color: var(--color-primary); }
+.geteilt .abschnitt { margin: 0; }
+.geteilt .knopf-reihe { justify-content: center; }
+.geteilt-name { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.15; color: var(--color-text-strong); overflow-wrap: anywhere; }
+
 .tauchen { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
 .tauchen h2 { margin-top: var(--space-4); font-size: var(--fs-xl); letter-spacing: 0.04em; text-transform: uppercase; }
 /* Ladering: Vinyl dreht sich, der Ring darum füllt sich mit dem Fortschritt */
@@ -100,6 +106,25 @@
 .kette-pfeil { color: var(--color-primary-text); }
 .punkte { display: flex; flex-direction: column; gap: var(--space-1); margin-top: var(--space-2); padding-left: 1.1em; font-size: var(--fs-sm); }
 
+.kette + .punkte + .knopf-reihe { margin-top: var(--space-3); }
+
+/* ---------- Tiefenmesser und Tauchgang ---------- */
+.tiefenmesser { background: linear-gradient(var(--color-surface), color-mix(in srgb, var(--gem) 14%, var(--color-surface))); }
+.tiefe-stand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-3); }
+.tiefe-stand b { font-family: var(--font-display); font-size: var(--fs-2xl); line-height: 1.1; color: var(--color-text-strong); }
+/* links Oberfläche, rechts Meeresgrund */
+.tiefe-skala { position: relative; height: 8px; margin: var(--space-4) var(--space-2); border-radius: var(--radius-pill); background: linear-gradient(90deg, color-mix(in srgb, var(--gem) 25%, transparent), color-mix(in srgb, var(--gem) 85%, #001)); }
+.tiefe-punkt, .tiefe-zeiger { position: absolute; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); transition: left 0.9s var(--ease-out); }
+.tiefe-punkt { width: 8px; height: 8px; border: 2px solid var(--color-text-strong); background: var(--color-surface); }
+.tiefe-punkt.ist-war { background: var(--color-text-strong); }
+.tiefe-zeiger { width: 20px; height: 20px; border: 3px solid var(--color-surface); background: var(--color-primary); box-shadow: 0 0 0 1px var(--color-border), 0 2px 8px rgba(0, 0, 0, 0.35); }
+
+/* Lot am linken Rand der Vinyl-Ansicht */
+.lot { position: absolute; z-index: 20; left: calc(var(--buehne-rand) + var(--space-2)); top: 6%; bottom: 6%; width: 2px; border-radius: var(--radius-pill); background: linear-gradient(color-mix(in srgb, var(--gem) 30%, transparent), var(--gem)); pointer-events: none; }
+.lot-punkt { position: absolute; left: 50%; width: 9px; height: 9px; border: 2px solid var(--gem); border-radius: 50%; background: var(--color-bg); transform: translate(-50%, -50%); }
+.lot-punkt.ist-war { background: var(--gem); }
+.lot-stand { position: absolute; left: -9px; display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border: 1px solid var(--gem); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-strong); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; transform: translateY(-50%); transition: top 0.9s var(--ease-out); }
+
 /* ---------- Lyrics ---------- */
 .lyrics-kopf { position: sticky; top: calc(-1 * var(--buehne-oben)); z-index: 2; padding: var(--space-3) 0; background: linear-gradient(var(--color-bg) 70%, transparent); }
 .lyrics-kopf h2 { font-size: var(--fs-xl); text-transform: none; }
@@ -131,8 +156,9 @@
 .release-titel { font-size: var(--fs-md); font-weight: 700; color: var(--color-text-strong); }
 .release-wertung { text-align: right; color: var(--color-text-muted); }
 .release-wertung.ist-hoch { color: var(--gem); font-weight: 750; }
-.release-inhalt { display: grid; grid-template-columns: 120px 1fr; gap: var(--space-4); padding: var(--space-2) var(--space-1) var(--space-4); }
-.release-inhalt img { width: 120px; border-radius: var(--radius-sm); }
+.release-inhalt { display: grid; grid-template-columns: 160px 1fr; gap: var(--space-4); padding: var(--space-2) var(--space-1) var(--space-4); }
+.release-seite { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+.release-inhalt img { width: 160px; border-radius: var(--radius-sm); }
 .trackliste { padding-left: 1.6em; font-size: var(--fs-sm); }
 .trackliste li { padding: 2px 0; }
 .trackliste .muted { float: right; }
@@ -149,9 +175,10 @@ summary { min-height: var(--griff-klein); cursor: pointer; }
 .gem-text { display: flex; flex-direction: column; min-width: 0; }
 .gem-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gem-text .band-link, .bewertung .band-link { font-weight: 700; color: var(--color-text-strong); }
-.bewertung { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(140px, 260px); align-items: center; gap: var(--space-3); min-height: 52px; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-hairline); }
+.bewertung { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(140px, 260px); align-items: center; gap: var(--space-3); min-height: 52px; padding: var(--space-1) var(--space-2); border-bottom: 1px solid var(--color-hairline); }
 .bewertung.ist-gesperrt .band-link { color: var(--color-text-muted); text-decoration: line-through; }
 .bewertung .btn { justify-self: end; }
+.bewertung .icon-btn[aria-pressed="false"] { color: var(--color-text-muted); }
 .bewertung-zahlen { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-sm); color: var(--color-text-muted); }
 .bewertung-zahlen span + .icon-xs { margin-left: var(--space-2); }
 
@@ -200,7 +227,7 @@ summary { min-height: var(--griff-klein); cursor: pointer; }
   .release-typ { display: none; }
   .release-kopf { grid-template-columns: 40px minmax(0, 1fr) 84px; min-height: var(--griff); }
   .release-inhalt { grid-template-columns: minmax(0, 1fr); }
-  .bewertung { grid-template-columns: minmax(0, 1fr) auto; padding: var(--space-2); }
+  .bewertung { grid-template-columns: minmax(0, 1fr) auto auto; padding: var(--space-2); }
   .bewertung .range, .bewertung .btn { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {

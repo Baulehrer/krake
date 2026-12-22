@@ -5,11 +5,12 @@
 import { titleKey } from "../shared/normalize"
 import { bandTor, stilProfil, type StilProfil, type Treue } from "../shared/stil"
 import { STANDARD_QUELLEN, type BandRef, type Kandidat, type KandidatenAntwort, type QuelleId, type Titel } from "../shared/types"
-import { bekanntheit, bewerte, kernVon, type Bewertet, type Kontext } from "./bewertung"
+import { bekanntheit, bekanntheitGemessen, bewerte, kernVon, type Bewertet, type Kontext } from "./bewertung"
 import { erklaere, type Erklaerung, type Sprache } from "./erklaerung"
 import { dislike, gehoert, istGesperrt, LEER, like, likeZurueck, spuren, type DislikeArt, type Geschmack } from "./geschmack"
 import { naechsterSlot, waehle, type Gespielt, type Slot } from "./planer"
 import { jahresSpanne, senderProfil, type Sender } from "./sender"
+import { tauchFenster, waehleTiefe } from "./tauchgang"
 
 /** Welche DJ-Quellen an sind und welche Festivals als Filter gelten (Optionsmenü). */
 export interface QuellenWahl { an: QuelleId[]; festivals: string[] }
@@ -43,9 +44,19 @@ export interface Eintrag {
   quellen?: QuelleId[]
   /** vom Hörer selbst eingereiht – fliegt bei keiner Neuplanung raus */
   eigen?: boolean
+  /** 0 = Weltstar … 1 = völlig unbekannt; fehlt, wenn die Bekanntheit nicht gemessen ist */
+  tiefe?: number
+  /** Teil eines Tauchgangs (schritt ab 0) */
+  tauchgang?: { id: string; schritt: number; von: number }
+  /** Teil eines ganzen Albums (nr ab 1) */
+  album?: { lauf: string; nr: number; von: number }
   /** Zeitpunkt des Abspielens (nur im Verlauf) */
   gespieltAm?: number
 }
+
+export interface Tauchgang { id: string; fenster: number[]; von: number; /** zuletzt gespielter Schritt */ letzter: number; fehlt: Set<number> }
+/** Ein ganzes Album läuft; fertig = alle Titel sind geladen */
+export interface AlbumLauf { lauf: string; albumId: number; name: string; von: number; fertig: boolean }
 
 export interface DjZustand {
   geschmack: Geschmack
@@ -68,6 +79,8 @@ export class DJ {
   /** „Nur diese Band“ */
   fokus: BandRef | null = null
   aktuell: Eintrag | null = null
+  tauchgang: Tauchgang | null = null
+  album: AlbumLauf | null = null
   status: "leer" | "sucht" | "bereit" = "leer"
   /** Für den Ladering: woran der DJ gerade arbeitet, bis der erste Titel bereitsteht. */
   ladePhase: "kandidaten" | "titel" | null = null
@@ -91,7 +104,7 @@ export class DJ {
   private abrufe = 0
   /** Bands, zu denen etwas im Gedächtnis steht – für sie ist die Zeit als 💎 vorbei */
   private gehoerteBands(): Set<number> {
-    return new Set([...Object.keys(this.geschmack.bands).map(Number), ...this.verlauf.map((e) => e.titel.maId)])
+    return new Set([...Object.keys(this.geschmack.kennt).map(Number), ...Object.keys(this.geschmack.bands).map(Number), ...this.verlauf.map((e) => e.titel.maId)])
   }
   private beobachter = new Set<() => void>()
 
@@ -123,6 +136,8 @@ export class DJ {
   async starte(sender: Sender): Promise<boolean> {
     this.sender = sender
     this.fokus = null
+    this.tauchgang = null
+    this.album = null
     this.generation++
     this.fuellt = null // Planung des alten Senders nicht abwarten
     this.warteschlange = []
@@ -359,6 +374,7 @@ export class DJ {
       id: neueId(), titel: t, slot, genre, country, via: b?.k.belege.ma?.via,
       geheimtipp: !!b?.geheimtipp,
       quellen: b ? (Object.keys(b.k.belege) as QuelleId[]) : [],
+      ...(b && bekanntheitGemessen(b.k) ? { tiefe: 1 - b.ruhm } : {}),
       erklaerung: this.fokus
         ? { slot, kette: [t.artist], punkte: [this.sprache === "de" ? `„Nur diese Band“ ist aktiv.` : `"Only this band" is active.`], geheimtipp: false }
         : erklaere(b, slot, s.seeds, (id) => this.namen.get(id), this.sprache, t.artist),
@@ -380,7 +396,9 @@ export class DJ {
         // Slots vorab festlegen, damit parallele Pläne die Rotation einhalten
         const reserviert: Gespielt[] = []
         const plaene: Promise<Eintrag | null>[] = []
-        for (let i = 0; i < anzahl; i++) {
+        const schritte = this.offeneSchritte().slice(0, anzahl)
+        for (const s of schritte) plaene.push(this.planeSchritt(s))
+        for (let i = 0; i < (schritte.length ? 0 : anzahl); i++) {
           const slot = this.fokus ? "seed" : naechsterSlot(this.sender, this.gedaechtnis(reserviert))
           plaene.push(this.planeEinen(slot, [...reserviert]))
           reserviert.push({ maId: -1 - i, country: "", slot, wann: Date.now() })
@@ -390,13 +408,14 @@ export class DJ {
         let neu = 0
         for (const e of ergebnisse) {
           if (!e) continue
-          const doppelt = this.warteschlange.some((x) => x.titel.maId === e.titel.maId && !this.fokus) || this.warteschlange.some((x) => x.titel.videoId === e.titel.videoId)
+          const doppelt = this.warteschlange.some((x) => x.titel.maId === e.titel.maId && !this.fokus && !x.eigen) || this.warteschlange.some((x) => x.titel.videoId === e.titel.videoId)
           if (doppelt) continue
-          this.warteschlange.push(e)
+          this.warteschlange.splice(this.platzFuer(e), 0, e)
           neu++
         }
+
         if (neu) { this.ladePhase = null; this.titelDa() }
-        leereRunden = neu === 0 ? leereRunden + 1 : 0
+        leereRunden = neu === 0 && !schritte.length ? leereRunden + 1 : 0 // ein misslungener Tauchschritt ist abgehakt, kein Zeichen für einen leeren Pool
         this.status = this.warteschlange.length ? "bereit" : "sucht"
         this.melde()
       }
@@ -419,6 +438,10 @@ export class DJ {
       this.verlauf.push(e)
       if (this.verlauf.length > 600) this.verlauf.splice(0, this.verlauf.length - 500)
       this.gespielteVideos[e.titel.videoId] = Date.now()
+      if (this.tauchgang && e.tauchgang?.id === this.tauchgang.id) this.tauchgang.letzter = e.tauchgang.schritt
+      // Wieder an der Oberfläche: ein normaler Titel – oder nach dem letzten Schritt irgendeiner
+      else if (this.tauchgang && this.tauchgang.letzter >= 0 && (!e.eigen || this.offeneSchritte().length + this.warteschlange.filter((x) => x.tauchgang).length === 0)) this.tauchgang = null
+      if (this.album?.fertig && !e.album && !this.warteschlange.some((x) => x.album)) this.album = null
     }
     this.seitKandidaten++
     // Kandidaten auffrischen: der Server hat inzwischen mehr nachgeladen (anfangs alle 3 Titel, dann alle 8)
@@ -450,7 +473,7 @@ export class DJ {
   async geheimtippJetzt(): Promise<Eintrag | null> {
     if (!this.sender || this.fokus) return null
     // bereits geplanten Geheimtipp vorziehen statt neu zu suchen
-    const da = this.warteschlange.findIndex((e) => e.geheimtipp)
+    const da = this.warteschlange.findIndex((e) => e.geheimtipp && !e.tauchgang)
     let e: Eintrag | null
     if (da >= 0) e = this.warteschlange.splice(da, 1)[0]!
     else {
@@ -460,10 +483,127 @@ export class DJ {
     }
     if (!e) return null
     if (!e.geheimtipp) { this.warteschlange.push(e); this.melde(); return null } // kein 💎 im Pool – Titel nicht verschenken
-    e.erklaerung = { ...e.erklaerung, punkte: [this.sprache === "de" ? "🐙 Die Krake ist dafür abgetaucht." : "🐙 The kraken dove for this one.", ...e.erklaerung.punkte] }
+    e.erklaerung = { ...e.erklaerung, punkte: [this.sprache === "de" ? "Die Krake ist dafür abgetaucht." : "The kraken dove for this one.", ...e.erklaerung.punkte] }
+    e.eigen = true // ausdrücklich gewünscht: übersteht Neuplanung und unterbricht keinen Tauchgang
     this.warteschlange.unshift(e)
     this.melde()
     return e
+  }
+
+  // ---------- Tauchgang ----------
+  /** Startet nach dem laufenden Titel. false = der Sender hat dafür zu wenige Bands. */
+  tauche(): boolean {
+    if (!this.sender || this.fokus) return false
+    const fenster = tauchFenster(this.bewertet)
+    if (!fenster) return false
+    this.tauchgang = { id: neueId(), fenster, von: fenster.length - 1, letzter: -1, fehlt: new Set() }
+    this.neuPlanen()
+    return true
+  }
+
+  auftauchen(): void {
+    if (!this.tauchgang) return
+    this.tauchgang = null
+    this.neuPlanen()
+  }
+
+  /** Warteschlange neu planen; vom Hörer eingereihte Titel und ein laufendes Album bleiben. */
+  private neuPlanen(): void {
+    this.generation++
+    this.fuellt = null
+    this.warteschlange = this.warteschlange.filter((e) => e.eigen)
+    this.melde()
+    void this.fuelle()
+  }
+
+  /** Schritte des Tauchgangs, die noch niemand geplant hat. */
+  private offeneSchritte(): number[] {
+    const t = this.tauchgang
+    if (!t) return []
+    const geplant = new Set(this.warteschlange.filter((e) => e.tauchgang?.id === t.id).map((e) => e.tauchgang!.schritt))
+    return Array.from({ length: t.von }, (_, i) => i).filter((i) => i > t.letzter && !geplant.has(i) && !t.fehlt.has(i))
+  }
+
+  private async planeSchritt(schritt: number): Promise<Eintrag | null> {
+    const t = this.tauchgang!
+    for (let versuch = 0; versuch < 5; versuch++) {
+      const gesperrt = new Set([...this.gedaechtnis().slice(-40).map((g) => g.maId), ...this.fehlgeschlagen, ...this.inPlanung])
+      const b = waehleTiefe(this.bewertet, t.fenster, schritt, gesperrt, this.zufall)
+      if (!b) break
+      this.inPlanung.add(b.k.maId)
+      try {
+        const titel = await this.titelVon(b.k.maId, b.geheimtipp).catch(() => null)
+        if (titel) return { ...this.eintrag(titel, b.gross ? "gross" : b.geheimtipp ? "geheim" : "tief", b, b.k.genre, b.k.country), tauchgang: { id: t.id, schritt, von: t.von } }
+        this.fehlgeschlagen.add(b.k.maId)
+      } finally {
+        this.inPlanung.delete(b.k.maId)
+      }
+    }
+    t.fehlt.add(schritt)
+    return null
+  }
+
+  /** Tauchgang-Titel stehen in ihrer Reihenfolge vor den normalen, aber hinter Selbsteingereihtem. */
+  private platzFuer(e: Eintrag): number {
+    if (!e.tauchgang) return this.warteschlange.length
+    const i = this.warteschlange.findIndex((x) => !x.eigen && (!x.tauchgang || x.tauchgang.schritt > e.tauchgang!.schritt))
+    return i < 0 ? this.warteschlange.length : i
+  }
+
+  /** Tiefe einer Band im laufenden Sender (auch der Startbands); null = nicht gemessen. */
+  tiefe(maId: number): number | null {
+    const b = this.bewertet.find((x) => x.k.maId === maId)
+    if (b) return bekanntheitGemessen(b.k) ? 1 - b.ruhm : null
+    const seed = this.antwort?.seeds.find((s) => s.maId === maId)
+    return seed && seed.fans !== null ? 1 - bekanntheit({ fans: seed.fans, belege: {} }) : null
+  }
+
+  // ---------- Kenn ich schon ----------
+  /** Band als bekannt melden (oder zurücknehmen): nie mehr 💎, sonst ändert sich für sie nichts. */
+  kenneIch(band: { maId: number; name: string }, an = true): void {
+    const id = band.maId
+    // Nur ein vorgeschlagener 💎 verrät etwas über das Wissen des Hörers – dass jemand Iron Maiden kennt, nicht
+    const alsGem = this.verlauf.findLast((x) => x.titel.maId === id && x.erklaerung.geheimtipp && x.tiefe !== undefined)
+    if (an) this.geschmack.kennt[id] = { name: band.name, wann: Date.now(), ...(alsGem ? { ruhm: 1 - alsGem.tiefe! } : {}) }
+    else delete this.geschmack.kennt[id]
+    for (const x of [...this.verlauf, ...(this.aktuell ? [this.aktuell] : [])]) if (x.titel.maId === id) x.geheimtipp = !an && x.erklaerung.geheimtipp
+    this.neuBewerten()
+    // geplante 💎, die nach der neuen Grenze keine mehr sind, machen Platz für tiefere
+    const nochGem = new Set(this.bewertet.filter((b) => b.geheimtipp).map((b) => b.k.maId))
+    this.warteschlange = this.warteschlange.filter((x) => x.eigen || !x.geheimtipp || nochGem.has(x.titel.maId))
+    void this.fuelle()
+    this.melde()
+  }
+
+  // ---------- Ganzes Album ----------
+  /** Album ankündigen; die Titel kommen stückweise über reiheAlbum(). */
+  starteAlbum(albumId: number, name: string, von: number): string {
+    this.beendeAlbum()
+    this.album = { lauf: neueId(), albumId, name, von, fertig: false }
+    this.melde()
+    return this.album.lauf
+  }
+
+  /** false = das Album wurde inzwischen beendet. */
+  reiheAlbum(lauf: string, titel: Array<Titel & { nr: number }>, genre: string, country: string, fertig: boolean): boolean {
+    if (this.album?.lauf !== lauf) return false
+    const { von, name } = this.album
+    const neu = titel.map((t): Eintrag => ({
+      id: neueId(), titel: t, slot: "tief", genre, country, geheimtipp: false, eigen: true, album: { lauf, nr: t.nr, von },
+      erklaerung: { slot: "tief", kette: [t.artist], punkte: [this.sprache === "de" ? `Du hörst das ganze Album „${name}“.` : `You are playing the whole album "${name}".`], geheimtipp: false },
+    }))
+    this.warteschlange.splice(this.warteschlange.findLastIndex((e) => e.album?.lauf === lauf) + 1, 0, ...neu)
+    this.album.fertig = fertig
+    if (fertig && !this.warteschlange.some((e) => e.album) && !this.aktuell?.album) this.album = null
+    this.melde()
+    return true
+  }
+
+  beendeAlbum(): void {
+    this.warteschlange = this.warteschlange.filter((e) => !e.album)
+    this.album = null
+    void this.fuelle()
+    this.melde()
   }
 
   /** Titel von außen einreihen (z. B. aus dem Archiv). */
@@ -503,7 +643,10 @@ export class DJ {
 
   dislike(e: Eintrag, art: DislikeArt): void {
     dislike(this.geschmack, e.titel, art, e.titel.stil || e.genre)
-    if (art !== "song") this.warteschlange = this.warteschlange.filter((x) => x.titel.maId !== e.titel.maId)
+    if (art !== "song") {
+      this.warteschlange = this.warteschlange.filter((x) => x.titel.maId !== e.titel.maId)
+      if (e.album) this.album = null
+    }
     this.neuBewerten()
     void this.fuelle()
     this.melde()
@@ -512,6 +655,8 @@ export class DJ {
   /** „Nur diese Band“ an/aus. */
   setzeFokus(band: BandRef | null): void {
     this.fokus = band
+    this.tauchgang = null
+    this.album = null
     this.generation++
     this.fuellt = null
     this.warteschlange = []
@@ -535,9 +680,10 @@ export class DJ {
     if (neueSeeds || !this.antwort) { await this.starte(s); return }
     this.sender = s
     this.profil = senderProfil(s)
+    this.tauchgang = null
     this.generation++
     this.fuellt = null
-    this.warteschlange = []
+    this.warteschlange = this.warteschlange.filter((e) => e.eigen) // Selbsteingereihtes und ein laufendes Album bleiben
     this.neuBewerten()
     this.ladePhase = "titel"
     this.melde()

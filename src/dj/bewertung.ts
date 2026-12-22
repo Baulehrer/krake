@@ -9,7 +9,7 @@ import { clamp } from "../shared/normalize"
 import { bandTor, stilAehnlichkeit, stilProfil, type StilProfil, type StilUrteil } from "../shared/stil"
 import { GENRE_SENDER, passtZumGenre } from "../shared/sender"
 import type { Kandidat } from "../shared/types"
-import { geschmackFaktor, type Geschmack } from "./geschmack"
+import { GEM_GRENZE, gemGrenze, geschmackFaktor, type Geschmack } from "./geschmack"
 import type { Sender } from "./sender"
 
 export interface Kontext {
@@ -33,6 +33,8 @@ export interface Bewertet {
   stil: StilUrteil
   quellen: number
   bekanntheit: number
+  /** Bekanntheit, mindestens aber der Ruf in der Szene (viele Reviews) – Grundlage für Tiefe und 💎 */
+  ruhm: number
   qualitaet: number | null
   geheimtipp: boolean
   /** 0–100: wie sehr die Band ein Geheimtipp ist (0 = Bekanntheit nicht gemessen oder keine Wertung) */
@@ -107,12 +109,12 @@ export function qualitaetsFaktor(q: number | null): number {
  * 💎-Wert (0–100). Alle vier Zutaten müssen stimmen (Produkt), aber keine Grenze ist hart:
  * Eine Band mit zwei begeisterten Reviews kann ebenso auftauchen wie eine mit zwölf guten.
  */
-export function gemWert(k: Kandidat, stil: number, aehnlich: number, bek: number, szene?: number[]): number {
+export function gemWert(k: Kandidat, stil: number, aehnlich: number, bek: number, szene?: number[], grenze = GEM_GRENZE): number {
   if (!bekanntheitGemessen(k) || k.qualitaet === null || k.reviews <= 0) return 0
   // Wertung: bestes Album zählt mehr als der Schnitt; beide sind schon vorsichtig geglättet (72 = weiß nicht)
   const q = clamp((0.65 * (k.spitze ?? k.qualitaet) + 0.35 * k.qualitaet - 73) / 11, 0, 1)
   // Unbekannt: für sich genommen UND im Vergleich zu den anderen Bands dieses Senders
-  const fuerSich = clamp((0.52 - Math.max(bek, szeneRuhm(k.reviews))) / 0.36, 0, 1)
+  const fuerSich = clamp((grenze - Math.max(bek, szeneRuhm(k.reviews))) / 0.36, 0, 1)
   const u = szene && szene.length >= 20 ? 0.6 * fuerSich + 0.4 * (1 - anteilUnter(szene, bek)) * Math.sign(fuerSich) : fuerSich
   const s = clamp((stil - 0.45) / 0.45, 0, 1)
   const n = clamp(aehnlich / 0.6, 0, 1)
@@ -159,7 +161,7 @@ export function bewerte(k: Kandidat, ctx: Kontext): Bewertet | null {
   const e = s.entdecker
   const entdecker = clamp(1 + (e - 0.5) * 2.4 * (0.5 - bek), 0.3, 2.2)
   const score = aehnlich * fit ** 2 * aeraFit(ctx.aera, k) * qf * (1 + kultBonus(k)) * entdecker * g * (k.spielbar ? 1.1 : 1)
-  const gem = gemWert(k, stil.aehnlichkeit, aehnlich, bek, ctx.szene)
+  const gem = gemWert(k, stil.aehnlichkeit, aehnlich, bek, ctx.szene, gemGrenze(ctx.geschmack))
   const geheimtipp = gem >= GEM_AB && !ctx.gehoert?.has(k.maId)
-  return { k, score, aehnlich, stil, quellen, bekanntheit: bek, qualitaet: k.qualitaet, geheimtipp, gem, gross: bek >= GROSS_AB }
+  return { k, score, aehnlich, stil, quellen, bekanntheit: bek, ruhm: Math.max(bek, szeneRuhm(k.reviews)), qualitaet: k.qualitaet, geheimtipp, gem, gross: bek >= GROSS_AB }
 }

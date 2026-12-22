@@ -13,6 +13,11 @@
         </span>
       </button>
     </template>
+    <!-- Lot: nur im Tauchgang, zeigt den Weg nach unten -->
+    <div class="lot" x-show="tauch" aria-hidden="true">
+      <template x-for="p in tauch?.punkte ?? []" :key="p.schritt"><span class="lot-punkt" :class="{ 'ist-war': p.zustand === 'war' }" :style="{ top: p.tiefe * 100 + '%' }"></span></template>
+      <span class="lot-stand tabular" x-show="tiefe !== null" :style="{ top: (tiefe ?? 0) * 100 + '%' }"><svg class="icon-xs"><use href="#i-anker" /></svg><span x-text="meterText(tiefe)"></span></span>
+    </div>
   </div>
   <!-- @teil src/web/teile/bausteine/jetzt.html art="" -->
 </div>

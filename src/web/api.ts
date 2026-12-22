@@ -1,7 +1,7 @@
 /** Zugriff auf den KRAKE-Server. Adresse einstellbar – so funktioniert die HTML auch lokal geöffnet. */
 import type { DjApi } from "../dj/dj"
 import { titelParameter } from "../dj/anfrage"
-import type { BandRef, FestivalInfo, KandidatenAntwort, MaAehnlich, MaBand, MaRelease, MaTrack, MaTreffer, QuelleId, Titel } from "../shared/types"
+import type { AlbumStueck, BandRef, FestivalInfo, KandidatenAntwort, MaAehnlich, MaBand, MaRelease, MaTrack, MaTreffer, QuelleId, Titel } from "../shared/types"
 import type { GenreSender } from "../shared/sender"
 
 let basis = ""
@@ -45,6 +45,7 @@ export const api = {
   genre: (id: string) => hole<{ seeds: BandRef[] }>(`/api/genre/${id}`),
   band: (id: number, signal?: AbortSignal) => hole<{ band: MaBand | null; disko: MaRelease[]; aehnlich: MaAehnlich[]; qualitaet: { wert: number | null; reviews: number }; jahre: { von: number | null; bis: number | null }; fans: number | null }>(`/api/band/${id}`, signal),
   release: (albumId: number, band: number) => hole<{ release: MaRelease & { releaseDate?: string; label?: string }; tracks: MaTrack[] }>(`/api/release/${albumId}?band=${band}`),
+  album: (albumId: number, band: number, ab: number, n: number) => hole<AlbumStueck>(`/api/album/${albumId}?band=${band}&ab=${ab}&n=${n}`),
   lautheit: (videoId: string) => hole<{ db: number | null }>(`/api/lautheit/${videoId}`),
   defekt: (videoId: string) => hole<{ ok: boolean }>(`/api/defekt/${videoId}`).catch(() => null),
   quellen: () => hole<{ verfuegbar: QuelleId[]; festivals: FestivalInfo[] }>(`/api/quellen`),

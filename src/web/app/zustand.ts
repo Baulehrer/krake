@@ -1,11 +1,12 @@
 /** Alle reaktiven Felder der Oberfläche und der gemeinsame Typ `App` für `this` in den Modulen. */
-import { STANDARD_WAHL, type DJ, type Eintrag, type QuellenWahl } from "../../dj/dj"
+import { STANDARD_WAHL, type AlbumLauf, type DJ, type Eintrag, type QuellenWahl } from "../../dj/dj"
 import type { Sender } from "../../dj/sender"
 import { GENRE_SENDER, type GenreSender } from "../../shared/sender"
 import type { BandRef, FestivalInfo, KandidatenAntwort, MaRelease, MaTrack, MaTreffer, QuelleId, ReleaseGruppe, Titel } from "../../shared/types"
 import type { api } from "../api"
 import type { Sprache } from "../i18n"
 import type { Zeile } from "../lyrics"
+import type { album } from "./album"
 import type { archiv } from "./archiv"
 import type { daten } from "./daten"
 import type { feedback } from "./feedback"
@@ -13,8 +14,10 @@ import type { grund } from "./grund"
 import type { lyrik } from "./lyrik"
 import { QUELLEN_INFO, type quellen } from "./quellen"
 import type { sender } from "./sender"
+import type { Station, stationen } from "./stationen"
 import type { suche } from "./suche"
 import type { tasten } from "./tasten"
+import type { TauchStand, tauchgang } from "./tauchgang"
 import { THEMES, type themen } from "./themen"
 import type { video } from "./video"
 import type { wiedergabe } from "./wiedergabe"
@@ -62,6 +65,18 @@ export const zustand = () => ({
   sender: null as Sender | null,
   entwurf: null as Sender | null,
   gespeicherterSender: null as Sender | null,
+  /** eigene Sender (Lesezeichen) und ein per Link geteilter, der noch nicht gestartet wurde */
+  stationsListe: [] as Station[],
+  geteilt: null as Sender | null,
+
+  /** Tiefe des laufenden Titels (0–1), laufender Tauchgang */
+  tiefe: null as number | null,
+  tauch: null as TauchStand | null,
+  albumLauf: null as AlbumLauf | null,
+  /** Album-Nummer, solange die ersten Titel gesucht werden */
+  albumLaedt: 0,
+  /** Bands, die der Hörer als bekannt gemeldet hat */
+  bekannt: [] as number[],
 
   aktuell: null as Eintrag | null,
   warteschlange: [] as Eintrag[],
@@ -78,7 +93,7 @@ export const zustand = () => ({
   quellenListe: QUELLEN_INFO,
   fokus: null as BandRef | null,
   merkliste: [] as Array<{ titel: Titel; wann: number; geheimtipp?: boolean }>,
-  bandListe: [] as Array<{ maId: number; name: string; faktor: number; likes: number; dislikes: number; gesperrt: boolean }>,
+  bandListe: [] as Array<{ maId: number; name: string; faktor: number; likes: number; dislikes: number; gesperrt: boolean; regler: boolean }>,
   geheimListe: [] as Eintrag[],
   entdeckTab: "merkliste" as "merkliste" | "geheim" | "bands",
 
@@ -109,4 +124,7 @@ type T09 = typeof lyrik
 type T10 = typeof archiv
 type T11 = typeof daten
 type T12 = typeof tasten
-export interface App extends Zustand, T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12 {}
+type T13 = typeof tauchgang
+type T14 = typeof album
+type T15 = typeof stationen
+export interface App extends Zustand, T01, T02, T03, T04, T05, T06, T07, T08, T09, T10, T11, T12, T13, T14, T15 {}

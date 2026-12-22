@@ -23,6 +23,15 @@
       <h1 x-text="t('heroTitel')"></h1>
       <p class="hero-text" x-text="t('heroText')"></p>
       <p class="notice" x-show="serverFehler"><svg class="icon-sm" aria-hidden="true"><use href="#i-info" /></svg><span x-text="t('serverWeg')"></span></p>
+      <div class="karte geteilt" x-show="geteilt">
+        <p class="abschnitt" x-text="t('fuerDichGeteilt')"></p>
+        <p class="geteilt-name" x-text="geteilt?.name"></p>
+        <p class="muted small" x-show="geteilt && stationInfo(geteilt) !== geteilt.name" x-text="geteilt ? stationInfo(geteilt) : ''"></p>
+        <div class="knopf-reihe">
+          <button type="button" class="btn btn-primary" @click="starte(geteilt)">🤘 <span x-text="t('uebernehmen')"></span></button>
+          <button type="button" class="btn" :aria-pressed="istGespeichert(geteilt)" @click="stationUmschalten(geteilt)"><svg class="icon-sm" aria-hidden="true"><use href="#i-merken" /></svg><span x-text="t('senderSpeichern')"></span></button>
+        </div>
+      </div>
       <div class="hero-knoepfe">
         <button type="button" class="btn btn-primary btn-lg" x-show="gespeicherterSender" @click="weiterhoeren()"><svg class="icon" aria-hidden="true"><use href="#i-play" /></svg><span x-text="t('weiterhoeren') + ': ' + (gespeicherterSender?.name ?? '')"></span></button>
         <button type="button" class="btn btn-lg" @click="sucheFokus()"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg><span x-text="t('sucheFeld')"></span></button>
@@ -32,6 +41,14 @@
           <button type="button" class="chip" @click="starteBand(b)" x-text="b.name"></button>
         </template>
       </div>
+      <template x-if="stationsListe.length">
+        <div class="genre-raster">
+          <h2 class="abschnitt raster-titel" x-text="t('deineSender')"></h2>
+          <template x-for="s in stationsListe" :key="s.name">
+            <button type="button" class="karte genre-karte" @click="starte(JSON.parse(JSON.stringify(s.sender)))"><span class="genre-name" x-text="s.name"></span><span class="genre-bands" x-text="stationInfo(s.sender)"></span></button>
+          </template>
+        </div>
+      </template>
       <p class="muted" x-text="t('oderGenre')"></p>
       <div class="genre-raster">
         <template x-for="g in genreSender" :key="g.id">

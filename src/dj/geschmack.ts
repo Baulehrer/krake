@@ -31,9 +31,11 @@ export interface Geschmack {
   songSperren: Record<string, { artist: string; title: string; wann: number }>
   /** gelernte Stilvorlieben (−1 … +1) */
   stile: Record<string, number>
+  /** „Kenn ich schon“: nie mehr 💎. ruhm (0–1) nur, wenn die Band als 💎 kam – daran lernt der DJ, wie viel der Hörer kennt */
+  kennt: Record<number, { name: string; wann: number; ruhm?: number }>
 }
 
-export const LEER: Geschmack = { bands: {}, merkliste: {}, songSperren: {}, stile: {} }
+export const LEER: Geschmack = { bands: {}, merkliste: {}, songSperren: {}, stile: {}, kennt: {} }
 
 export const FAKTOR_MIN = 0.1
 export const FAKTOR_MAX = 3
@@ -137,6 +139,20 @@ export function spuren(g: Geschmack, passt: (genre: string, maId: number) => boo
     if (out.length >= max) break
   }
   return out
+}
+
+/** Bekanntheitsgrenze für 💎 bei einem Hörer, der noch nichts als bekannt gemeldet hat */
+export const GEM_GRENZE = 0.52
+
+/**
+ * Wer viele 💎 schon kennt, braucht unbekanntere: Die Grenze sinkt zum mittleren Ruhm der gemeldeten Bands,
+ * anfangs vorsichtig (nach 4 Meldungen die halbe Strecke), nie unter 0,2 – sonst bliebe niemand übrig.
+ */
+export function gemGrenze(g: Geschmack): number {
+  const ruhm = Object.values(g.kennt).map((k) => k.ruhm).filter((r): r is number => r !== undefined)
+  if (ruhm.length === 0) return GEM_GRENZE
+  const mittel = clamp(ruhm.reduce((a, b) => a + b, 0) / ruhm.length, 0.2, GEM_GRENZE)
+  return GEM_GRENZE - (GEM_GRENZE - mittel) * (ruhm.length / (ruhm.length + 4))
 }
 
 export function istGesperrt(g: Geschmack, maId: number): boolean {

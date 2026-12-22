@@ -2,6 +2,22 @@
 <!-- @teil src/web/teile/bausteine/blatt.html name="sender" titel="entwurf?.name ? t('senderVon', { name: entwurf.name }) : t('sender')" : -->
 <template x-if="entwurf">
   <div class="blatt-innen">
+    <div class="feld" x-show="stationsListe.length">
+      <span class="feld-titel" x-text="t('deineSender')"></span>
+      <div class="chips">
+        <template x-for="s in stationsListe" :key="s.name">
+          <button type="button" class="chip" :aria-pressed="istGespeichert(entwurf) && entwurf.name === s.name" @click="stationWaehlen(s)" x-text="s.name"></button>
+        </template>
+      </div>
+    </div>
+    <div class="feld" x-show="entwurf.seeds.length">
+      <label class="feld-titel" for="sender-name" x-text="t('senderName')"></label>
+      <div class="eingabe-reihe">
+        <input class="input" id="sender-name" type="text" maxlength="80" autocomplete="off" x-model="entwurf.name" />
+        <button type="button" class="icon-btn" :aria-pressed="istGespeichert(entwurf)" @click="stationUmschalten(entwurf)" :title="t('senderSpeichern')" :aria-label="t('senderSpeichern')"><svg class="icon"><use href="#i-merken" /></svg></button>
+        <button type="button" class="icon-btn" @click="senderTeilen(entwurf)" :title="t('teilen')" :aria-label="t('teilen')"><svg class="icon"><use href="#i-teilen" /></svg></button>
+      </div>
+    </div>
     <div class="feld" x-show="entwurf.seeds.length > 1">
       <span class="feld-titel" x-text="t('startbands')"></span>
       <div class="chips">
@@ -62,6 +78,7 @@
 <!-- @teil src/web/teile/bausteine/blatt.html name="jetzt" titel="aktuell ? aktuell.titel.artist + ' – ' + aktuell.titel.title : t('alsNaechstes')" : -->
 <div class="blatt-innen">
   <!-- @teil src/web/teile/bausteine/warum.html -->
+  <!-- @teil src/web/teile/bausteine/tiefe.html -->
   <!-- @teil src/web/teile/bausteine/naechste.html -->
 </div>
 <div class="blatt-fuss">

@@ -105,6 +105,7 @@
 .tag:has(.icon-xs) { display: inline-flex; align-items: center; gap: var(--space-1); }
 .tag-knopf { position: relative; overflow: visible; border-color: var(--color-border); color: var(--color-text-strong); }
 .tag-knopf::after { content: ""; position: absolute; inset: -10px 0; } /* für den Finger größer als sichtbar */
+.tag-knopf[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); }
 .tag-knopf:hover { border-color: var(--color-primary); }
 .notice { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-surface-alt); font-size: var(--fs-sm); text-align: left; }
 .notice-fehler { border-color: var(--color-danger); background: var(--color-danger-bg); color: var(--color-text-strong); }
