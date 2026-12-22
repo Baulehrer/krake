@@ -1,0 +1,61 @@
+<header class="band">
+  <!-- @teil src/web/teile/krake.html -->
+
+  <div class="band-mitte">
+    <!-- Sendersuche -->
+    <div class="suchfeld" @click.outside="sucheSchliessen()">
+      <svg class="icon-sm such-lupe" aria-hidden="true"><use href="#i-search" /></svg>
+      <input type="search" x-model="suche.text" @input="sucheEingabe()" @focus="suche.offen = suche.text.trim().length >= 2" @keydown.enter.prevent="sucheStart()"
+        :placeholder="t('sucheFeld')" :aria-label="t('sucheFeld')" autocomplete="off" spellcheck="false" />
+      <span class="lade-kreis such-lade" x-show="suche.laedt" aria-hidden="true"></span>
+      <div class="popover such-pop" x-show="sucheZeigen()" x-transition:enter="pop-enter" x-transition:enter-start="pop-from" x-transition:enter-end="pop-to">
+        <template x-if="suche.genres.length">
+          <div>
+            <h3 class="abschnitt" x-text="t('genres')"></h3>
+            <template x-for="g in suche.genres" :key="g.id">
+              <div class="such-zeile">
+                <button type="button" class="such-haupt" @click="starteGenre(g)">
+                  <span class="such-name" x-text="genreName(g)"></span>
+                  <span class="such-info" x-text="g.seeds.slice(0, 3).map((s) => s.name).join(', ') + ' …'"></span>
+                </button>
+              </div>
+            </template>
+          </div>
+        </template>
+        <template x-if="suche.bands.length">
+          <div>
+            <h3 class="abschnitt" x-text="t('bands')"></h3>
+            <template x-for="b in suche.bands" :key="b.maId">
+              <div class="such-zeile">
+                <button type="button" class="such-haupt" @click="starteBand(b)">
+                  <span class="such-name" x-text="b.name"></span>
+                  <span class="such-info" x-text="trefferInfo(b)"></span>
+                </button>
+                <button type="button" class="icon-btn icon-btn-sm" x-show="sender" @click="bandDazu(b)" :title="t('zumSender')" :aria-label="t('zumSender')"><svg class="icon-sm"><use href="#i-plus" /></svg></button>
+                <button type="button" class="icon-btn icon-btn-sm" @click="sucheSchliessen(); oeffneArchiv(b.maId)" :title="t('archiv')" :aria-label="t('archiv')"><svg class="icon-sm"><use href="#i-book" /></svg></button>
+              </div>
+            </template>
+          </div>
+        </template>
+        <p class="muted small" x-show="!suche.laedt && !suche.bands.length && !suche.genres.length" x-text="suche.fehler || t('keineTreffer')"></p>
+      </div>
+    </div>
+
+    <!-- Bereiche (am Handy in der unteren Leiste) -->
+    <nav class="segmented bereiche" :aria-label="t('ansichten')">
+      <template x-for="[id, icon] in bereiche.slice(0, 3)" :key="id">
+        <button type="button" :aria-current="imBereich(id) ? 'page' : null" @click="zeigeBereich(id)" :title="t(id)">
+          <svg class="icon-sm" aria-hidden="true"><use :href="'#' + icon" /></svg><span class="nur-breit" x-text="t(id)"></span>
+        </button>
+      </template>
+    </nav>
+  </div>
+
+  <div class="band-aktionen">
+    <button type="button" class="btn btn-sm sender-knopf" @click="senderOeffnen()" :title="t('senderAnpassen') + ' (S)'" :aria-label="t('senderAnpassen')" aria-haspopup="dialog">
+      <svg class="icon-sm" aria-hidden="true"><use href="#i-sliders" /></svg><span class="nur-breit" x-text="t('sender')"></span>
+    </button>
+    <button type="button" class="icon-btn nur-tablet" x-show="aktuell" @click="blattAuf('jetzt')" :title="t('alsNaechstes')" :aria-label="t('alsNaechstes')" aria-haspopup="dialog"><svg class="icon"><use href="#i-panel" /></svg></button>
+    <button type="button" class="icon-btn nicht-handy" :aria-pressed="ansicht === 'einstellungen'" @click="ansicht === 'einstellungen' ? zeigeBereich('radio') : zeigeBereich('einstellungen')" :title="t('einstellungen')" :aria-label="t('einstellungen')"><svg class="icon"><use href="#i-settings" /></svg></button>
+  </div>
+</header>

@@ -15,7 +15,7 @@ Type a band (say **Dio**) or a genre, press play, and KRAKE keeps going for hour
 - **Learns from you.** 👍 saves the song and plays the band more often. 👎 lets you skip the song, play the band less, or never play it again.
 - **Strict genre stations.** 17 curated stations, from NWOBHM to Epic Doom. Each one has a hard core rule, so Iron Maiden never shows up on an Epic Doom station. The style is checked per album, so a heavy metal station skips a band's thrash years.
 - **Radio, archive, discoveries.** The radio switches between spinning vinyl, video, synced lyrics and the queue. The archive shows discography and members, and follows the band that is playing.
-- **Desktop, tablet and phone.** Installable as an app (PWA), with 9 metal themes (default: the light "Plattenhülle").
+- **Desktop, tablet and phone.** Same controls everywhere: panels slide in from the side on a computer and from the bottom on a phone. Installable as an app (PWA), with 9 metal themes (default: the light "Plattenhülle").
 - **Private by design.** Likes and history stay in your browser. The server only caches public music data.
 
 | Queue and history | Band archive |
@@ -55,7 +55,7 @@ Music plays through YouTube's embedded player. The first start of a new band tak
 
 ## Keyboard
 
-`Space` play/pause · `N` next · `L` like · `D` dislike · `V` video · `/` search · `1`–`5` views
+`Space` play/pause · `N` next · `L` like · `D` dislike · `S` station · `V` video · `F` fullscreen · `/` search · `1`–`7` views
 
 ## More
 

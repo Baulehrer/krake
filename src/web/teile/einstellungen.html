@@ -1,0 +1,88 @@
+<!-- Einstellungen: eigene Ansicht aus Karten -->
+<div class="ansicht" x-show="ansicht === 'einstellungen'">
+  <div class="ansicht-kopf"><h2 x-text="t('einstellungen')"></h2></div>
+  <div class="karten-spalten">
+    <section class="karte">
+      <h3 class="abschnitt" x-text="t('design')"></h3>
+      <div class="themes" role="radiogroup" :aria-label="t('design')">
+        <template x-for="th in themes" :key="th.id">
+          <button type="button" class="theme-wahl" role="radio" :aria-checked="theme === th.id" @click="setzeTheme(th.id)">
+            <span class="theme-farben" aria-hidden="true"><template x-for="c in th.swatch" :key="c"><span :style="{ background: c }"></span></template></span>
+            <span class="theme-text"><b x-text="th.label"></b><span class="muted" x-text="wort(th.hint)"></span></span>
+          </button>
+        </template>
+      </div>
+    </section>
+
+    <section class="karte">
+      <h3 class="abschnitt" x-text="t('ton')"></h3>
+      <div class="segmented segmented-block" role="group" :aria-label="t('sprache')">
+        <button type="button" :aria-pressed="sprache === 'de'" @click="setzeSprache('de')" lang="de">Deutsch</button>
+        <button type="button" :aria-pressed="sprache === 'en'" @click="setzeSprache('en')" lang="en">English</button>
+      </div>
+      <button type="button" class="schalter" role="switch" :aria-checked="angleichen" @click="angleichen = !angleichen; speichereEinstellungen()">
+        <span class="schalter-spur"></span><span class="schalter-text"><b x-text="t('angleichen')"></b><span class="muted" x-text="t('angleichenHinweis')"></span></span>
+      </button>
+    </section>
+
+    <section class="karte">
+      <h3 class="abschnitt"><span x-text="t('djQuellen')"></span><button type="button" class="btn-link" @click="quellenStandard()" x-text="t('quellenStandard')"></button></h3>
+      <p class="muted small" x-text="t('djQuellenHinweis')"></p>
+      <p class="notice" x-show="sender && statistik.ersatz"><svg class="icon-sm" aria-hidden="true"><use href="#i-info" /></svg><span x-text="t('quellenErsatz')"></span></p>
+      <template x-for="q in quellenListe" :key="q.id">
+        <div class="quelle">
+          <button type="button" class="schalter" role="switch" :aria-checked="quelleAn(q.id) && quelleVerfuegbar(q.id)" :disabled="!quelleVerfuegbar(q.id)" @click="quelleUmschalten(q.id)">
+            <span class="schalter-spur"></span>
+            <span class="schalter-text">
+              <span><b x-text="wort(q.name)"></b> <span class="muted tabular" x-show="beitragVon(q.id)" x-text="'· ' + zahl(beitragVon(q.id)) + ' ' + t('bandsImPool')"></span></span>
+              <span class="muted" x-text="quelleVerfuegbar(q.id) ? wort(q.text) : t('quellenKeinSchluessel')"></span>
+            </span>
+          </button>
+          <button type="button" class="btn-link" x-show="quelleVerfuegbar(q.id)" @click="quellenNur(q.id)" x-text="t('quellenNur')"></button>
+          <div class="chips" x-show="q.id === 'fe' && quelleAn('fe')">
+            <template x-for="f in festivalListe" :key="f.id">
+              <button type="button" class="chip" :aria-pressed="quellen.festivals.includes(f.id)" @click="festivalUmschalten(f.id)" :title="f.ausgaben + ' × · ' + f.zugeordnet + ' ' + t('bandsImPool')" x-text="f.name"></button>
+            </template>
+          </div>
+        </div>
+      </template>
+    </section>
+
+    <section class="karte">
+      <h3 class="abschnitt" x-text="t('daten')"></h3>
+      <p class="muted small" x-text="t('datenHinweis')"></p>
+      <div class="knopf-reihe">
+        <button type="button" class="btn btn-sm" @click="exportieren()" x-text="t('exportieren')"></button>
+        <label class="btn btn-sm"><span x-text="t('importieren')"></span><input type="file" class="sr-only" accept="application/json" @change="importieren($event)" /></label>
+        <button type="button" class="btn btn-sm btn-gefahr" @click="allesLoeschen()" x-text="t(loeschStufe ? 'wirklich' : 'loeschen')"></button>
+      </div>
+    </section>
+
+    <section class="karte">
+      <h3 class="abschnitt" x-text="t('server')"></h3>
+      <label class="feld">
+        <span class="feld-titel" x-text="t('serverAdresse')"></span>
+        <span class="eingabe-reihe">
+          <input class="input" type="url" x-model="serverEingabe" :placeholder="serverUrl()" @keydown.enter="uebernehmeServer()" />
+          <button type="button" class="btn" @click.prevent="uebernehmeServer()" x-text="t('pruefen')"></button>
+        </span>
+      </label>
+      <p class="muted small" x-text="t('serverHinweis')"></p>
+    </section>
+
+    <section class="karte nicht-handy">
+      <h3 class="abschnitt" x-text="t('tasten')"></h3>
+      <dl class="tasten">
+        <template x-for="k in kuerzel" :key="k.text">
+          <div><dt><template x-for="x in k.tasten" :key="x"><kbd x-text="tastenName(x)"></kbd></template></dt><dd x-text="t(k.text)"></dd></div>
+        </template>
+      </dl>
+    </section>
+
+    <section class="karte">
+      <h3 class="abschnitt" x-text="t('ueber')"></h3>
+      <p class="muted small">KRAKE <span x-text="version"></span>. <span x-text="t('ueberText')"></span></p>
+      <p class="muted small"><a href="https://www.metal-archives.com" target="_blank" rel="noopener">Metal Archives</a> · <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a> · <span x-text="t('festivalQuelle')"></span> <a href="https://de.wikipedia.org/wiki/Keep_It_True" target="_blank" rel="noopener">Wikipedia</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>)</p>
+    </section>
+  </div>
+</div>

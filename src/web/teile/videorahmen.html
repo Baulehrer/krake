@@ -1,0 +1,24 @@
+<!-- Der Player ist immer da (Ton); sichtbar nur in der Ansicht „Video“, dort liegt er über dem Platzhalter in der Bühne -->
+<div class="video-rahmen" :class="{ 'video-buehne': ansicht === 'video' && aktuell, 'video-aus': !(ansicht === 'video' && aktuell), 'ist-vollbild': vollbild, 'steuerung-an': steuerungSichtbar }" x-show="!!aktuell"
+  @mousemove="steuerungZeigen()" @touchstart.passive="steuerungZeigen()">
+  <div id="yt-player"></div>
+  <!-- Klickfläche über dem Video: Klick = Play/Pause, Doppelklick = Vollbild (das iframe selbst nimmt keine Klicks an) -->
+  <div class="video-klick" @click="videoKlick()" @dblclick="videoDoppelklick()"></div>
+  <div class="video-leiste" x-show="ansicht === 'video'">
+    <div class="video-leiste-titel" x-show="vollbild">
+      <b x-text="aktuell?.titel.title"></b>
+      <span x-text="[aktuell?.titel.artist, albumText(aktuell?.titel)].filter(Boolean).join(' · ')"></span>
+    </div>
+    <div class="video-leiste-knoepfe">
+      <template x-if="vollbild">
+        <div class="video-leiste-steuer">
+          <button type="button" class="video-knopf" @click="zurueckSpulen()" :aria-label="t('vorheriger')"><svg class="icon"><use href="#i-prev" /></svg></button>
+          <button type="button" class="video-knopf gross" @click="playPause()" :aria-label="t(spielt ? 'pause' : 'wiedergabe')"><svg class="icon"><use :href="spielt ? '#i-pause' : '#i-play'" /></svg></button>
+          <button type="button" class="video-knopf" @click="weiter()" :aria-label="t('naechster')"><svg class="icon"><use href="#i-next" /></svg></button>
+          <span class="zeit tabular" x-text="fmt(zeit) + ' / ' + fmt(dauer)"></span>
+        </div>
+      </template>
+      <button type="button" class="video-knopf" @click="vollbildUmschalten()" :title="t(vollbild ? 'vollbildAus' : 'vollbild') + ' (F)'" :aria-label="t(vollbild ? 'vollbildAus' : 'vollbild')"><svg class="icon"><use :href="vollbild ? '#i-vollbild-aus' : '#i-vollbild'" /></svg></button>
+    </div>
+  </div>
+</div>

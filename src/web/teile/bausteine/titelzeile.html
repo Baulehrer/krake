@@ -1,0 +1,18 @@
+<!-- Baustein Titelzeile: überall gleich (Warteschlange, Verlauf, Merkliste, Als Nächstes). Was nicht passt, blendet die Breite der Liste aus. -->
+<div class="titelzeile" :class="{ 'ist-aktuell': {{aktiv}} }">
+  <img class="cover" :src="titelBild({{titel}})" @error="bildErsatz($event, {{titel}})" alt="" loading="lazy" />
+  <div class="titelzeile-haupt">
+    <span class="titelzeile-song" x-text="{{titel}}.title"></span>
+    <span class="titelzeile-band">
+      <button type="button" class="band-link" @click="oeffneArchiv({{titel}}.maId)" x-text="{{titel}}.artist"></button>
+      <span class="gem" x-show="{{gem}}" :title="t('geheimtipp')">💎</span>
+      <svg class="icon-sm gemerkt" x-show="{{gemerkt}}" aria-hidden="true"><use href="#i-up" /></svg>
+    </span>
+  </div>
+  <span class="titelzeile-album" x-text="albumText({{titel}})"></span>
+  <span class="titelzeile-stil"><span class="tag" x-show="{{stil}}" x-text="{{stil}}"></span></span>
+  <span class="titelzeile-info" x-text="{{info}}"></span>
+  <span class="titelzeile-aktionen">
+    {{inhalt}}
+  </span>
+</div>

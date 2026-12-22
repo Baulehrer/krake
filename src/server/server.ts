@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { db } from "./cache"
 import { maRoh, transportStatus } from "./ma-transport"
 import { sammleKandidaten } from "./kandidaten"
-import { aehnlichAusCache, bandRef, lokaleSuche, jahre, maAehnlich, maBand, maDisko, maSuche, maTracks, qualitaet } from "./quellen/ma"
+import { aehnlichAusCache, bandRef, lokaleSuche, jahre, maAehnlich, maBand, maDisko, maSuche, maTracks, ordneTreffer, qualitaet } from "./quellen/ma"
 import { fansAusCache, deezerKuenstler, gepruefteFans } from "./quellen/fremd"
 import { lautheit } from "./quellen/youtube"
 import { titelFuer, type AlbumTor } from "./verifikation"
@@ -97,8 +97,7 @@ async function api(url: URL): Promise<Response> {
     // Lokaler Bestand ergänzt (und ersetzt, wenn MA nicht erreichbar ist)
     const ids = new Set(exakt.map((b) => b.maId))
     const lokal = lokaleSuche(text).filter((b) => !ids.has(b.maId))
-    const bands = [...exakt, ...lokal].sort((a, b) => Number(bandKey(b.name) === k) - Number(bandKey(a.name) === k))
-    return json({ bands: bands.slice(0, 15), genres })
+    return json({ bands: ordneTreffer([...exakt, ...lokal], text).slice(0, 15), genres })
   }
 
   let m = p.match(/^\/api\/genre\/([a-z]+)$/)

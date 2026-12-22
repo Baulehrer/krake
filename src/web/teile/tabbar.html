@@ -1,8 +1,8 @@
-<!-- Untere Tab-Leiste (nur Handy) -->
-<nav class="tabbar" :aria-label="sprache === 'de' ? 'Ansichten' : 'Views'">
-  <template x-for="[id, icon] in [['radio','i-disc'],['archiv','i-book'],['entdeckungen','i-gem']]" :key="id">
-    <button type="button" :aria-current="(id === 'radio' ? istRadio(ansicht) : ansicht === id) ? 'page' : null" @click="id === 'archiv' ? oeffneArchivAktuell() : (ansicht = id === 'radio' ? radioAnsicht : id)">
-      <svg class="icon"><use :href="'#' + icon" /></svg><span x-text="t(id)"></span>
+<!-- Untere Leiste (nur Handy) -->
+<nav class="tabbar" :aria-label="t('ansichten')">
+  <template x-for="[id, icon] in bereiche" :key="id">
+    <button type="button" :aria-current="imBereich(id) ? 'page' : null" @click="zeigeBereich(id)">
+      <svg class="icon" aria-hidden="true"><use :href="'#' + icon" /></svg><span x-text="t(id)"></span>
     </button>
   </template>
 </nav>

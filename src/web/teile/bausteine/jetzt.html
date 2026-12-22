@@ -1,0 +1,12 @@
+<!-- Baustein „läuft gerade“: Titel, Band, Album (Vinyl und Video) -->
+<div class="jetzt {{art}}">
+  <p class="jetzt-slot" :class="{ 'ist-gem': aktuell?.geheimtipp }" x-text="slotText(aktuell)"></p>
+  <h2 class="jetzt-titel" x-text="aktuell?.titel.title"></h2>
+  <button type="button" class="jetzt-band" @click="oeffneArchiv(aktuell.titel.maId)" x-text="aktuell?.titel.artist"></button>
+  <p class="jetzt-meta" x-text="[aktuell?.titel.album, aktuell?.titel.year, aktuell?.country].filter(Boolean).join(' · ')"></p>
+  <div class="jetzt-tags">
+    <span class="tag" x-show="stilVon(aktuell)" x-text="stilVon(aktuell)"></span>
+    <span class="tag" x-show="aktuell?.titel.albumRating" :title="aktuell?.titel.albumReviews + ' ' + t('reviews')"><svg class="icon-xs" aria-hidden="true"><use href="#i-stern" /></svg><span x-text="aktuell?.titel.albumRating + ' %'"></span></span>
+    <button type="button" class="tag tag-knopf ohne-seite" @click="blattAuf('jetzt')"><svg class="icon-xs" aria-hidden="true"><use href="#i-info" /></svg><span x-text="t('warum')"></span></button>
+  </div>
+</div>

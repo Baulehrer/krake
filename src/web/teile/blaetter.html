@@ -1,0 +1,71 @@
+<!-- Seitenfeld „Sender“ -->
+<!-- @teil src/web/teile/bausteine/blatt.html name="sender" titel="entwurf?.name ? t('senderVon', { name: entwurf.name }) : t('sender')" : -->
+<template x-if="entwurf">
+  <div class="blatt-innen">
+    <div class="feld" x-show="entwurf.seeds.length > 1">
+      <span class="feld-titel" x-text="t('startbands')"></span>
+      <div class="chips">
+        <template x-for="s in entwurf.seeds" :key="s.maId">
+          <button type="button" class="chip" aria-pressed="true" @click="seedEntfernen(s.maId)" :aria-label="t('entfernen') + ': ' + s.name"><span x-text="s.name"></span><svg class="icon-xs" aria-hidden="true"><use href="#i-x" /></svg></button>
+        </template>
+      </div>
+    </div>
+    <div class="feld">
+      <span class="feld-titel" x-text="t('treue')"></span>
+      <div class="segmented segmented-block" role="group" :aria-label="t('treue')">
+        <template x-for="tr in ['streng','ausgewogen','offen']" :key="tr">
+          <button type="button" :aria-pressed="entwurf.treue === tr" @click="entwurf.treue = tr" x-text="t(tr)"></button>
+        </template>
+      </div>
+    </div>
+    <label class="feld">
+      <span class="feld-titel"><span x-text="t('entdecker')"></span> <b x-text="entdeckerText(entwurf.entdecker)"></b></span>
+      <input type="range" class="range" min="0" max="1" step="0.05" x-model.number="entwurf.entdecker" />
+      <span class="range-enden"><span x-text="t('klassiker')"></span><span x-text="t('geheimtipps')"></span></span>
+    </label>
+    <label class="feld" x-show="entwurf.art === 'band'">
+      <span class="feld-titel"><span x-text="t('startanteil')"></span> <b class="tabular" x-text="entwurf.seedAnteil + ' %'"></b></span>
+      <input type="range" class="range" min="0" max="50" step="2" x-model.number="entwurf.seedAnteil" />
+    </label>
+    <div class="feld">
+      <span class="feld-titel"><span x-text="t('jahrzehnte')"></span> <b x-show="!entwurf.jahrzehnte.length" x-text="t('alle')"></b></span>
+      <div class="chips">
+        <template x-for="j in jahrzehnte" :key="j">
+          <button type="button" class="chip" :aria-pressed="entwurf.jahrzehnte.includes(j)" @click="umschalten(entwurf.jahrzehnte, j)" x-text="jahrzehntName(j)"></button>
+        </template>
+      </div>
+    </div>
+    <div class="feld">
+      <span class="feld-titel" x-text="t('releases')"></span>
+      <div class="chips">
+        <template x-for="g in gruppen" :key="g">
+          <button type="button" class="chip" :aria-pressed="entwurf.gruppen.includes(g)" @click="umschalten(entwurf.gruppen, g)" x-text="gruppeName(g)"></button>
+        </template>
+      </div>
+    </div>
+    <div class="feld" x-show="laenderImPool().length">
+      <span class="feld-titel"><span x-text="t('laender')"></span> <b x-show="!entwurf.laender.length" x-text="t('alle')"></b></span>
+      <div class="chips">
+        <template x-for="l in laenderImPool()" :key="l">
+          <button type="button" class="chip" :aria-pressed="entwurf.laender.includes(l)" @click="umschalten(entwurf.laender, l)" x-text="l"></button>
+        </template>
+      </div>
+    </div>
+  </div>
+</template>
+<div class="blatt-fuss">
+  <button type="button" class="btn btn-primary btn-block lets-rock" :disabled="!entwurf?.seeds.length" @click="senderUebernehmen()">🤘 <span x-text="t('uebernehmen')"></span></button>
+</div>
+<!-- /@teil -->
+
+<!-- Seitenfeld „jetzt“: Warum läuft das? + Als Nächstes (Handy und Tablet) -->
+<!-- @teil src/web/teile/bausteine/blatt.html name="jetzt" titel="aktuell ? aktuell.titel.artist + ' – ' + aktuell.titel.title : t('alsNaechstes')" : -->
+<div class="blatt-innen">
+  <!-- @teil src/web/teile/bausteine/warum.html -->
+  <!-- @teil src/web/teile/bausteine/naechste.html -->
+</div>
+<div class="blatt-fuss">
+  <button type="button" class="btn" :aria-pressed="!!fokus" @click="fokusUmschalten()"><svg class="icon-sm" aria-hidden="true"><use href="#i-focus" /></svg><span x-text="t(fokus ? 'wiederAlle' : 'nurDieseBand')"></span></button>
+  <button type="button" class="btn" @click="senderOeffnen()"><svg class="icon-sm" aria-hidden="true"><use href="#i-sliders" /></svg><span x-text="t('senderAnpassen')"></span></button>
+</div>
+<!-- /@teil -->

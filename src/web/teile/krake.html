@@ -1,0 +1,37 @@
+<!-- Marke: Krake mit Kopfhörern, ein Tentakel zeigt die Pommesgabel -->
+<button type="button" class="marke" :class="{ 'ist-muh': muh || taucht, 'spielt': spielt, 'taucht': taucht, 'nein': nein, 'kann-tauchen': !!aktuell }" @click="klickLogo()" :title="logoTitel()" :aria-label="logoTitel()">
+  <span class="krake-zeichen" aria-hidden="true">
+    <span class="tauch-blasen"><span class="blase b1"></span><span class="blase b2"></span><span class="blase b3"></span></span>
+    <svg viewBox="0 0 48 48" width="42" height="42">
+      <g class="krake-tentakel" fill="none" stroke-linecap="round" stroke-width="3.4" style="stroke: var(--krake-koerper)">
+        <path class="t1" d="M14 29c-4 6-3 10 0 12 1.6 1 3 0 2.4-1.4" />
+        <path class="t2" d="M18.5 31.5c-1 5 .5 8.5 3 10.5" />
+        <path class="t3" d="M24 32.5c.3 5-1.8 8-1 10.5" />
+        <path class="t4" d="M29 31.5c1 5 2.6 7.5 5 9" />
+        <path class="t5" d="M33.5 29c3.5 4 3.5 8.5 1.2 11 -1 1.1.4 2.2 1.6 1.2" />
+      </g>
+      <g class="krake-horn" fill="none" stroke-linecap="round" style="stroke: var(--krake-koerper)">
+        <path d="M36 24c5-1 7.5-4.5 7.5-9" stroke-width="3.4" />
+        <path d="M42 15.5 40.8 9.5M44.6 15.8l1.6-5.8" stroke-width="2.4" />
+      </g>
+      <path d="M10 23.5C10 10.5 38 10.5 38 23.5 38 30.5 32 33 24 33s-14-2.5-14-9.5z" style="fill: var(--krake-koerper)" />
+      <path d="M14 19.5c1.5-4.5 5-6.5 8-6.8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".28" />
+      <path d="M8.6 21C8.6 5.5 39.4 5.5 39.4 21" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke: var(--krake-dunkel)" />
+      <rect x="5.8" y="17.5" width="5.6" height="9.5" rx="2.4" style="fill: var(--krake-dunkel)" />
+      <rect x="36.6" y="17.5" width="5.6" height="9.5" rx="2.4" style="fill: var(--krake-dunkel)" />
+      <g class="krake-augen">
+        <circle cx="19" cy="22.5" r="3.5" fill="#fff" />
+        <circle cx="29" cy="22.5" r="3.5" fill="#fff" />
+        <circle cx="19.7" cy="23.1" r="1.9" fill="#14110f" />
+        <circle cx="29.7" cy="23.1" r="1.9" fill="#14110f" />
+        <circle cx="20.3" cy="22.3" r=".7" fill="#fff" />
+        <circle cx="30.3" cy="22.3" r=".7" fill="#fff" />
+      </g>
+      <path d="M21.6 28.3c1.6 1.4 3.2 1.4 4.8 0" fill="none" stroke-width="1.5" stroke-linecap="round" style="stroke: var(--krake-dunkel)" />
+    </svg>
+  </span>
+  <span class="marke-text">
+    <span class="marke-name">KRAKE<span class="marke-ruf" x-text="t(taucht ? 'abtauchen' : 'hoerner')"></span></span>
+    <span class="marke-zusatz" x-html="t('untertitel')"></span>
+  </span>
+</button>

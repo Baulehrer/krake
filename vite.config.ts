@@ -2,16 +2,10 @@ import { defineConfig } from "vite"
 import { viteSingleFile } from "vite-plugin-singlefile"
 import { readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { setzeTeileEin } from "./src/web/html-teile"
 
 const lies = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), "utf8")
 const PAKET = JSON.parse(lies("./package.json"))
-
-/** HTML-Teile: <!-- @teil pfad --> wird beim Bauen eingesetzt (wie in KUH). */
-function htmlTeile(html: string, tiefe = 0): string {
-  if (tiefe > 5) throw new Error("@teil: zu tief verschachtelt")
-  return html.replace(/^([ \t]*)<!-- @teil (\S+) -->[ \t]*$/gm, (_, einr: string, pfad: string) =>
-    htmlTeile(lies(`./${pfad}`), tiefe + 1).replace(/\n$/, "").split("\n").map((z) => (z ? einr + z : z)).join("\n"))
-}
 
 /**
  * Content-Security-Policy: nur der KRAKE-Server, LRCLIB (Lyrics) und der YouTube-Player.
@@ -41,7 +35,7 @@ export default defineConfig({
     __KRAKE_STAND__: JSON.stringify(new Date().toISOString()),
   },
   plugins: [
-    { name: "krake-teile", transformIndexHtml: { order: "pre", handler: (html) => htmlTeile(html) } },
+    { name: "krake-teile", transformIndexHtml: { order: "pre", handler: (html) => setzeTeileEin(html, (pfad) => lies(`./${pfad}`)) } },
     { name: "krake-csp", apply: "build", transformIndexHtml: { order: "post", handler: () => [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }] } },
     viteSingleFile(),
   ],

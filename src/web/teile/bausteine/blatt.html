@@ -1,0 +1,8 @@
+<!-- Baustein Seitenfeld: am Rechner von rechts, am Handy von unten -->
+<dialog class="blatt" id="blatt-{{name}}" aria-labelledby="blatt-{{name}}-titel" @close="blatt = null" @click="$event.target === $el && blattZu()">
+  <div class="blatt-kopf" @touchstart.passive="$el._y = $event.touches[0].clientY" @touchend.passive="blattWisch($el._y, $event.changedTouches[0].clientY)">
+    <h2 id="blatt-{{name}}-titel" tabindex="-1" autofocus x-text="{{titel}}"></h2>
+    <button type="button" class="icon-btn" @click="blattZu()" :title="t('schliessen')" :aria-label="t('schliessen')"><svg class="icon"><use href="#i-x" /></svg></button>
+  </div>
+  {{inhalt}}
+</dialog>

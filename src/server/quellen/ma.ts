@@ -68,6 +68,18 @@ export function lokaleSuche(text: string, max = 12): MaTreffer[] {
   return out.slice(0, max)
 }
 
+/**
+ * Suchtreffer ordnen: exakter Name zuerst, bei Namensvettern die bekanntere Band.
+ * Maßstab sind die Stimmen im MA-Netz (wer oft als ähnlich genannt wird, den kennen viele) – es gibt
+ * z. B. zwei „Slayer“, und gemeint ist fast immer die aus Kalifornien.
+ */
+export function ordneTreffer<T extends { maId: number; name: string }>(bands: T[], text: string): T[] {
+  const k = bandKey(text)
+  const stimmen = db.query("SELECT COALESCE(SUM(score), 0) AS n FROM ma_similar WHERE similar_id = ?1 OR ma_id = ?1")
+  const rang = new Map(bands.map((b) => [b.maId, bandKey(b.name) === k ? 1 + (stimmen.get(b.maId) as { n: number }).n : 0]))
+  return [...bands].sort((a, b) => rang.get(b.maId)! - rang.get(a.maId)!)
+}
+
 export function bandRef(maId: number): BandRef | null {
   const band = db.query("SELECT ma_id, name, genre, country, formed_in FROM ma_band WHERE ma_id = ?").get(maId) as NameRow | null
   if (band?.genre) return zuRef(band)

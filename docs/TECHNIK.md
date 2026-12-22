@@ -40,9 +40,26 @@ Bekanntheit kommt von Last.fm, sonst ListenBrainz, sonst Deezer. Passt die Deeze
 
 ### Ansichten und Krake
 
-Das Menüband hat nur noch **Radio · Archiv · Entdeckungen**. Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (📻 Genre · 🎸 Band · 🎯 Nur diese Band). Ein Klick darauf öffnet die Sender-Einstellungen. Im Video sitzt rechts unten ein Vollbild-Knopf. Im Vollbild zeigt eine Leiste Titel, Album, ⏮ ⏯ ⏭ und die Zeit; sie blendet sich nach 2,5 s ohne Mausbewegung aus. Wo der Browser kein Element-Vollbild kann (iPhone), füllt ein Kinomodus per CSS den Bildschirm. Das YouTube-iframe bekommt `pointer-events: none`, damit Klicks bei KRAKE ankommen. Ein einfacher Klick wartet 230 ms, damit ein Doppelklick die Musik nicht kurz anhält. Automatische YouTube-Untertitel werden abgeschaltet. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
+Die Kopfzeile hat **Radio · Archiv · Entdeckungen**, dazu den Knopf **Sender** und das Zahnrad für die **Einstellungen** (am Handy vier Tabs unten). Im Radio schaltet ein Umschalter oben in der Bühne zwischen **Vinyl · Video · Lyrics · Liste**. Das Video ist eine normale Ansicht: Der YouTube-Player liegt fest positioniert über dem Platzhalter `.video-platz`, denn ein iframe lädt neu, sobald man es im DOM verschiebt. In der Transportleiste steht, welcher Sender läuft (Genre, Band oder „Nur diese Band“). Ein Klick darauf öffnet das Seitenfeld **Sender**. „Warum läuft das?“ und „Als Nächstes“ stehen ab 1200 px in der rechten Spalte, darunter im Seitenfeld **jetzt**. Im Video sitzt rechts unten ein Vollbild-Knopf. Im Vollbild zeigt eine Leiste Titel, Album, ⏮ ⏯ ⏭ und die Zeit; sie blendet sich nach 2,5 s ohne Mausbewegung aus. Wo der Browser kein Element-Vollbild kann (iPhone), füllt ein Kinomodus per CSS den Bildschirm. Das YouTube-iframe bekommt `pointer-events: none`, damit Klicks bei KRAKE ankommen. Ein einfacher Klick wartet 230 ms, damit ein Doppelklick die Musik nicht kurz anhält. Automatische YouTube-Untertitel werden abgeschaltet. Ein Klick auf die **Krake** lässt sie abtauchen (`DJ.geheimtippJetzt()`): Der nächste Titel ist ein 💎 Geheimtipp.
 
 Das **Archiv folgt dem Radio**: Läuft eine neue Band, zeigt das offene Archiv sie automatisch. Wer selbst eine andere Band öffnet (Suche, ähnliche Band), löst es vom Radio. „Läuft gerade: …“ holt es zurück.
+
+### Aufbau der Oberfläche (seit 2.6.0)
+
+Jeder Baustein steht genau einmal im Code. `src/web/html-teile.ts` setzt die Vorlagen beim Bauen zusammen: `<!-- @teil pfad name="wert" -->` ersetzt `{{name}}`, die Form mit ` : -->` und `<!-- /@teil -->` füllt zusätzlich `{{inhalt}}`. Fehlende oder unbekannte Parameter brechen den Bau ab.
+
+| Ort | Inhalt |
+|---|---|
+| `src/web/main.ts` | setzt nur zusammen: Felder und Module → Alpine-Komponente `krake` |
+| `src/web/app/zustand.ts` | alle reaktiven Felder und der Typ `App` (jede Modulfunktion hat `this: App`) |
+| `src/web/app/*.ts` | `grund` (Start, Helfer) · `themen` · `quellen` · `suche` · `sender` · `wiedergabe` · `video` · `feedback` · `lyrik` · `archiv` · `daten` · `tasten` |
+| `src/web/teile/*.html` | eine Datei je Ansicht, dazu Kopfzeile, Transport, Tab-Leiste, Seitenfelder (`blaetter.html`) |
+| `src/web/teile/bausteine/` | `titelzeile` · `leer` (leere Ansicht) · `blatt` (Seitenfeld) · `jetzt` · `warum` · `naechste` |
+| `src/web/styles/` | `tokens` (feste Größen) → `themes` (Farben) → `base` → `bausteine` → `huelle` (Rahmen) → `ansichten` |
+
+Seitenfelder sind echte `<dialog>`-Elemente: am Rechner rechts, am Handy von unten. Den Fokus und Esc übernimmt der Browser. Schließen geht auch mit Klick daneben und am Handy durch Wischen nach unten.
+
+`tests/oberflaeche.test.ts` hält das so: Schriftgrößen nur aus `tokens.css`, keine ungenutzten Klassen, Texte, Symbole oder Variablen, als Emoji nur 🤘 und 💎, jede in einer Vorlage aufgerufene Funktion existiert, und in allen 9 Designs erreicht die Schrift einen Kontrast von 4,5 : 1.
 
 ## Starten
 
@@ -103,7 +120,7 @@ Getestet am 04.12.2026: curl und Chrome-Fingerabdruck erreichen MA vom Rechner u
 ## Entwickeln & prüfen
 
 ```bash
-bun run test        # Parser, Stil-Tore, YouTube-Bewertung, DJ-Regeln
+bun run test        # Parser, Stil-Tore, YouTube-Bewertung, DJ-Regeln, Oberfläche
 bun run typecheck
 bun run pruefstand -- --start "Dio" --titel 50 --server http://localhost:3000
 bun run pruefstand -- --genre doom --titel 40 --entdecker 0.7 --md
@@ -126,10 +143,13 @@ Der **DJ-Prüfstand** spielt den echten DJ ohne Oberfläche durch und gibt die T
 | `F` / Doppelklick ins Video | Video-Vollbild an/aus (Klick ins Video = Play/Pause) |
 | `/` | Suche |
 | `1`–`4` | Radio-Ansicht: Vinyl · Video · Lyrics · Liste |
-| `5` / `6` | Archiv · Entdeckungen |
+| `5` / `6` / `7` | Archiv · Entdeckungen · Einstellungen |
+| `S` | Seitenfeld „Sender“ (Esc schließt) |
+| ← / → auf dem Fortschrittsbalken | 5 s zurück / vor |
+| Wischen auf der Platte (Handy) | links = weiter, rechts = zurück |
 | Klick auf die Krake | Krake taucht ab: nächster Titel ist ein 💎 Geheimtipp aus dem Pool |
 
-## DJ-Quellen (Optionsmenü ⚙ → „DJ-Quellen“)
+## DJ-Quellen (Einstellungen → „DJ-Quellen“)
 
 Jede Quelle schlägt verwandte Bands vor und lässt sich einzeln an- und ausschalten („nur diese“ schaltet alle anderen aus).
 Die Sicherheitstore bleiben immer an: Jede Band wird einer MA-ID zugeordnet, muss zum Stil passen und wird nur von YouTube-Kanälen

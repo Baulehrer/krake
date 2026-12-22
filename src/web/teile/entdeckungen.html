@@ -1,71 +1,60 @@
 <!-- Entdeckungen: Merkliste, Geheimtipps, Band-Bewertungen -->
-<div class="entdeck-ansicht" x-show="ansicht === 'entdeckungen'">
-  <div class="segmented">
-    <button type="button" :aria-pressed="entdeckTab === 'merkliste'" @click="entdeckTab = 'merkliste'">👍 <span x-text="t('merkliste') + ' (' + merkliste.length + ')'"></span></button>
-    <button type="button" :aria-pressed="entdeckTab === 'geheim'" @click="entdeckTab = 'geheim'">💎 <span x-text="t('geheimtipps') + ' (' + geheimListe.length + ')'"></span></button>
-    <button type="button" :aria-pressed="entdeckTab === 'bands'" @click="entdeckTab = 'bands'">⚖ <span x-text="t('bewertungen')"></span></button>
+<div class="ansicht" x-show="ansicht === 'entdeckungen'">
+  <div class="ansicht-kopf">
+    <h2 x-text="t('entdeckungen')"></h2>
+    <div class="segmented" role="group" :aria-label="t('entdeckungen')">
+      <template x-for="[id, icon, text, zahl] in [['merkliste','i-up',t('merkliste'),merkliste.length],['geheim','i-gem',t('geheimtipps'),geheimListe.length],['bands','i-waage',t('bewertungen'),bandListe.length]]" :key="id">
+        <button type="button" :aria-pressed="entdeckTab === id" @click="entdeckTab = id"><svg class="icon-sm" aria-hidden="true"><use :href="'#' + icon" /></svg><span x-text="text"></span><span class="zahl tabular" x-show="zahl" x-text="zahl"></span></button>
+      </template>
+    </div>
   </div>
 
   <div x-show="entdeckTab === 'merkliste'">
+    <!-- @teil src/web/teile/bausteine/leer.html wenn="!merkliste.length" icon="i-up" text="t('leerMerkliste')" -->
     <div class="knopf-reihe" x-show="merkliste.length">
-      <a class="btn btn-sm" :href="ytPlaylistUrl()" target="_blank" rel="noopener"><svg class="icon-sm"><use href="#i-external" /></svg> <span x-text="t('ytPlaylist')"></span></a>
-      <button type="button" class="btn btn-sm" @click="exportCsv()">CSV</button>
+      <a class="btn btn-sm" :href="ytPlaylistUrl()" target="_blank" rel="noopener"><svg class="icon-sm" aria-hidden="true"><use href="#i-external" /></svg><span x-text="t('ytPlaylist')"></span></a>
+      <button type="button" class="btn btn-sm" @click="exportCsv()" x-text="t('csv')"></button>
     </div>
-    <p class="muted" x-show="!merkliste.length" x-text="t('leerMerkliste')"></p>
-    <div class="titel-tabelle">
+    <div class="titelliste">
       <template x-for="m in merkliste" :key="m.titel.videoId">
-        <div class="titel-zeile">
-          <img class="zeile-cover" :src="m.titel.coverUrl ? bild(m.titel.coverUrl) : 'https://i.ytimg.com/vi/' + m.titel.videoId + '/mqdefault.jpg'" alt="" loading="lazy" />
-          <div class="zeile-haupt">
-            <span class="zeile-titel" x-text="m.titel.title"></span>
-            <button type="button" class="zeile-band" @click="oeffneArchiv(m.titel.maId)" x-text="m.titel.artist"></button>
-          </div>
-          <span class="zeile-album muted" x-text="m.titel.album + (m.titel.year ? ' (' + m.titel.year + ')' : '')"></span>
-          <span class="zeile-stil"><span x-show="m.geheimtipp" class="gem-mark">💎</span><span class="muted small" x-text="new Date(m.wann).toLocaleDateString(sprache)"></span></span>
-          <span class="zeile-aktionen">
-            <button type="button" class="icon-btn icon-btn-sm" @click="spieleTitel(m.titel)"><svg class="icon-sm"><use href="#i-play" /></svg></button>
-            <button type="button" class="icon-btn icon-btn-sm" @click="merkEntfernen(m.titel.videoId)"><svg class="icon-sm"><use href="#i-x" /></svg></button>
-          </span>
-        </div>
+        <!-- @teil src/web/teile/bausteine/titelzeile.html titel="m.titel" gem="m.geheimtipp" gemerkt="false" aktiv="aktuell?.titel.videoId === m.titel.videoId" stil="m.titel.stil ? stil(m.titel.stil) : ''" info="datum(m.wann)" : -->
+        <button type="button" class="icon-btn icon-btn-sm" @click="spieleTitel(m.titel)" :title="t('jetztSpielen')" :aria-label="t('jetztSpielen')"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+        <button type="button" class="icon-btn icon-btn-sm" @click="merkEntfernen(m.titel.videoId)" :title="t('entfernen')" :aria-label="t('entfernen')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+        <!-- /@teil -->
       </template>
     </div>
   </div>
 
   <div x-show="entdeckTab === 'geheim'">
-    <p class="muted" x-show="!geheimListe.length" x-text="t('leerGeheim')"></p>
+    <!-- @teil src/web/teile/bausteine/leer.html wenn="!geheimListe.length" icon="i-gem" text="t('leerGeheim')" -->
     <div class="gem-raster">
       <template x-for="e in geheimListe" :key="e.id">
-        <div class="karte gem-karte">
-          <img :src="cover(e)" alt="" loading="lazy" />
-          <div>
-            <button type="button" class="zeile-band" @click="oeffneArchiv(e.titel.maId)"><b x-text="e.titel.artist"></b></button>
-            <p class="small muted" x-text="stil(e.titel.stil || e.genre) + ' · ' + e.country"></p>
-            <p class="small" x-text="e.titel.title + (e.titel.year ? ' (' + e.titel.year + ')' : '')"></p>
+        <article class="karte gem-karte">
+          <img class="cover" :src="titelBild(e.titel)" @error="bildErsatz($event, e.titel)" alt="" loading="lazy" />
+          <div class="gem-text">
+            <button type="button" class="band-link" @click="oeffneArchiv(e.titel.maId)" x-text="e.titel.artist"></button>
+            <span class="small" x-text="e.titel.title"></span>
+            <span class="small muted" x-text="stilVon(e) + ' · ' + e.country"></span>
           </div>
           <div class="knopf-reihe">
-            <button type="button" class="btn btn-sm" @click="spieleTitel(e.titel)"><svg class="icon-sm"><use href="#i-play" /></svg></button>
-            <button type="button" class="btn btn-sm" @click="starteBand({ maId: e.titel.maId, name: e.titel.artist, genre: e.genre, country: e.country })">🤘</button>
+            <button type="button" class="btn btn-sm" @click="spieleTitel(e.titel)"><svg class="icon-sm" aria-hidden="true"><use href="#i-play" /></svg><span x-text="t('wiedergabe')"></span></button>
+            <button type="button" class="btn btn-sm" @click="starteBand({ maId: e.titel.maId, name: e.titel.artist, genre: e.genre, country: e.country })">🤘 <span x-text="t('alsSender')"></span></button>
           </div>
-        </div>
+        </article>
       </template>
     </div>
   </div>
 
   <div x-show="entdeckTab === 'bands'">
-    <p class="muted small" x-text="sprache === 'de' ? 'Regler nach rechts = öfter, nach links = seltener. Gesperrte Bands kommen nie.' : 'Slide right = more often, left = less. Blocked bands never play.'"></p>
-    <div class="band-bewertungen">
-      <template x-for="b in bandListe" :key="b.maId">
-        <div class="band-bewertung" :class="{ gesperrt: b.gesperrt }">
-          <button type="button" class="zeile-band" @click="oeffneArchiv(b.maId)" x-text="b.name"></button>
-          <span class="small muted" x-text="'👍 ' + b.likes + ' · 👎 ' + b.dislikes"></span>
-          <template x-if="!b.gesperrt">
-            <input type="range" class="range" min="0.1" max="3" step="0.05" :value="b.faktor" @change="bandFaktor(b.maId, $event.target.value)" :aria-label="b.name" />
-          </template>
-          <template x-if="b.gesperrt">
-            <button type="button" class="btn btn-sm" @click="entsperren(b.maId)">🚫 <span x-text="t('entsperren')"></span></button>
-          </template>
-        </div>
-      </template>
-    </div>
+    <!-- @teil src/web/teile/bausteine/leer.html wenn="!bandListe.length" icon="i-waage" text="t('leerBewertungen')" -->
+    <p class="muted small" x-show="bandListe.length" x-text="t('bewertungHinweis')"></p>
+    <template x-for="b in bandListe" :key="b.maId">
+      <div class="bewertung" :class="{ 'ist-gesperrt': b.gesperrt }">
+        <button type="button" class="band-link" @click="oeffneArchiv(b.maId)" x-text="b.name"></button>
+        <span class="bewertung-zahlen tabular"><svg class="icon-xs" aria-hidden="true"><use href="#i-up" /></svg><span x-text="b.likes"></span><svg class="icon-xs" aria-hidden="true"><use href="#i-down" /></svg><span x-text="b.dislikes"></span></span>
+        <input type="range" class="range" min="0.1" max="3" step="0.05" x-show="!b.gesperrt" :value="b.faktor" @change="bandFaktor(b.maId, $event.target.value)" :aria-label="b.name" />
+        <button type="button" class="btn btn-sm" x-show="b.gesperrt" @click="entsperren(b.maId)"><svg class="icon-sm" aria-hidden="true"><use href="#i-sperre" /></svg><span x-text="t('entsperren')"></span></button>
+      </div>
+    </template>
   </div>
 </div>

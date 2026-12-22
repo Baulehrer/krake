@@ -22,7 +22,6 @@ const T = {
   oderGenre: ["… oder starte einen Genre-Sender:", "… or start a genre station:"],
   weiterhoeren: ["Weiterhören", "Resume"],
   taucht: ["Krake taucht ab …", "Kraken is diving …"],
-  tauchtText: ["Sucht passende Bands und prüft jeden Titel bei Metal Archives.", "Looking for matching bands and verifying every track on Metal Archives."],
   alsNaechstes: ["Als Nächstes", "Up next"],
   warum: ["Warum läuft das?", "Why this track?"],
   nurDieseBand: ["Nur diese Band", "Only this band"],
@@ -30,8 +29,7 @@ const T = {
   warteschlange: ["Warteschlange", "Queue"],
   merkliste: ["Merkliste", "Saved"],
   geheimtipps: ["Geheimtipps", "Hidden gems"],
-  bewertungen: ["Band-Bewertungen", "Band ratings"],
-  gesperrt: ["gesperrt", "blocked"],
+  bewertungen: ["Bewertungen", "Ratings"],
   entsperren: ["Entsperren", "Unblock"],
   nurSong: ["Nur diesen Song nicht", "Not this song"],
   seltener: ["Band seltener", "Band less often"],
@@ -56,7 +54,7 @@ const T = {
   quellenStandard: ["Standard", "Default"],
   quellenNur: ["nur diese", "only this"],
   quellenMindestens: ["Mindestens eine Quelle muss an bleiben.", "Keep at least one source on."],
-  quellenNeu: ["🐙 Quellen geändert – Programm wird neu geplant", "🐙 Sources changed – re-planning"],
+  quellenNeu: ["Quellen geändert – Programm wird neu geplant", "Sources changed – re-planning"],
   quellenKeinSchluessel: ["Kein Schlüssel auf dem Server (Last.fm verlangt ein Pro-Abo)", "No key on the server (Last.fm requires a Pro subscription)"],
   bandsImPool: ["Bands", "bands"],
   quellenErsatz: ["Die gewählten Quellen finden für diesen Sender zu wenig – Metal Archives hilft aus.", "The chosen sources find too little for this station – Metal Archives helps out."],
@@ -77,7 +75,7 @@ const T = {
   keineLyrics: ["Für diesen Titel gibt es keinen Songtext.", "No lyrics for this track."],
   ladeLyrics: ["Songtext wird geladen …", "Loading lyrics …"],
   ytPlaylist: ["Als YouTube-Playlist öffnen", "Open as YouTube playlist"],
-  leerMerkliste: ["Noch nichts gemerkt. Drück 👍 bei einem Song, der dir gefällt.", "Nothing saved yet. Hit 👍 on a song you like."],
+  leerMerkliste: ["Noch nichts gemerkt. Gib einem Song, der dir gefällt, einen Daumen hoch.", "Nothing saved yet. Give a song you like a thumbs up."],
   leerGeheim: ["Noch keine Geheimtipps entdeckt – einfach weiterhören.", "No hidden gems yet – keep listening."],
   serverWeg: ["Der KRAKE-Server antwortet nicht.", "The KRAKE server does not respond."],
   nichtsGefunden: ["Für diesen Sender gerade nichts Spielbares gefunden. Lockere die Filter oder versuche es gleich noch einmal.", "Nothing playable found for this station. Loosen the filters or try again shortly."],
@@ -87,10 +85,109 @@ const T = {
   zurueck: ["Zurück", "Back"],
   fans: ["Fans", "fans"],
   reviews: ["Reviews", "reviews"],
+  // Grundlagen
+  ansichten: ["Ansichten", "Views"],
+  schliessen: ["Schließen", "Close"],
+  wiedergabe: ["Wiedergabe", "Play"],
+  pause: ["Pause", "Pause"],
+  vorheriger: ["Zurück", "Previous"],
+  naechster: ["Nächster Titel", "Next track"],
+  position: ["Position im Titel", "Track position"],
+  lautstaerke: ["Lautstärke", "Volume"],
+  jetztSpielen: ["Jetzt spielen", "Play now"],
+  nochmal: ["Nochmal spielen", "Play again"],
+  vorziehen: ["Als Nächstes spielen", "Play next"],
+  entfernen: ["Entfernen", "Remove"],
+  mag: ["Mag ich", "Like"],
+  magNicht: ["Mag ich nicht", "Dislike"],
+  vollbild: ["Vollbild", "Fullscreen"],
+  vollbildAus: ["Vollbild beenden", "Exit fullscreen"],
+  erneut: ["Erneut versuchen", "Try again"],
+  fehler: ["Fehler: {text}", "Error: {text}"],
+
+  // Krake
+  abtauchen: ["Abtauchen! 💎", "Diving! 💎"],
+  krakeTaucht: ["Krake taucht nach einem Geheimtipp 💎", "Kraken dives for a hidden gem 💎"],
+  tauchtNicht: ["Bei „Nur diese Band“ taucht die Krake nicht.", "No diving in “only this band” mode."],
+  keineGems: ["Keine Geheimtipps in diesem Sender – stell die Entdeckerlaune höher.", "No hidden gems in this station – turn discovery up."],
+
+  // Sender
+  senderVon: ["Sender: {name}", "Station: {name}"],
+  senderAnpassen: ["Sender anpassen", "Adjust station"],
+  nurBand: ["Nur {name}", "Only {name}"],
+  wiederAlle: ["Wieder alle Bands", "All bands again"],
+  zumSender: ["Zum Sender hinzufügen", "Add to station"],
+  startbands: ["Startbands", "Starting bands"],
+  stufe1: ["Klassiker", "Classics"],
+  stufe2: ["Eher bekannt", "Mostly known"],
+  stufe3: ["Gute Mischung", "Good mix"],
+  stufe4: ["Eher Untergrund", "Mostly underground"],
+  stufe5: ["Geheimtipps!", "Hidden gems!"],
+  grosseNamen: ["Große Namen", "Big names"],
+  tiefer: ["Tiefer gegraben", "Deep cut"],
+  maBremst: ["Metal Archives bremst gerade – bitte gleich noch einmal versuchen.", "Metal Archives is throttling right now – please try again in a moment."],
+
+  // Laden
+  ladeBands: ["Sucht passende Bands …", "Looking for matching bands …"],
+  ladeTitel: ["Prüft Titel bei Metal Archives …", "Verifying tracks on Metal Archives …"],
+  ladePlatte: ["Legt die Platte auf …", "Dropping the needle …"],
+
+  // Rückmeldungen
+  gemocht: ["{name} kommt öfter – Song gemerkt", "More {name} – song saved"],
+  bandGesperrt: ["{name} ist gesperrt", "{name} blocked"],
+  bandSeltener: ["{name} kommt seltener", "Less {name}"],
+  songGesperrt: ["Song gesperrt", "Song blocked"],
+  videoWeg: ["Video nicht verfügbar – nächster Titel", "Video unavailable – next track"],
+  kommtAlsNaechstes: ["{name} kommt als Nächstes", "{name} plays next"],
+
+  // Archiv
+  leerArchiv: ["Such eine Band oder klick auf einen Bandnamen.", "Search a band or click a band name."],
+  archivLaedt: ["Lädt aus Metal Archives …", "Loading from Metal Archives …"],
+  archivStumm: ["Metal Archives antwortet gerade nicht.", "Metal Archives is not responding right now."],
+  releaseFehler: ["Release konnte nicht geladen werden", "Could not load release"],
+  laeuftGerade: ["Läuft gerade: {name}", "Now playing: {name}"],
+  herkunft: ["Herkunft", "Origin"],
+  gegruendet: ["Gegründet", "Formed"],
+  status: ["Status", "Status"],
+  aktiv: ["Aktiv", "Active"],
+  themen: ["Themen", "Themes"],
+  label: ["Label", "Label"],
+  wertung: ["Wertung", "Rating"],
+  ehemalige: ["Ehemalige", "Past members"],
+
+  // Lyrics
+  textFrueh: ["Text kommt zu früh", "Lyrics too early"],
+  textSpaet: ["Text kommt zu spät", "Lyrics too late"],
+  textQuelle: ["Songtext: LRCLIB", "Lyrics: LRCLIB"],
+
+  // Entdeckungen
+  leerBewertungen: ["Noch keine Band bewertet. Gib Songs einen Daumen, dann kannst du hier nachregeln.", "No bands rated yet. Give songs a thumb, then fine-tune here."],
+  bewertungHinweis: ["Regler nach rechts = öfter, nach links = seltener. Gesperrte Bands kommen nie.", "Slide right = more often, left = less. Blocked bands never play."],
+  csv: ["Als Tabelle (CSV)", "As table (CSV)"],
+
+  // Einstellungen
+  ton: ["Sprache und Ton", "Language and sound"],
+  angleichenHinweis: ["Laute und leise Aufnahmen klingen ungefähr gleich laut.", "Loud and quiet recordings play at about the same level."],
+  server: ["Server", "Server"],
+  pruefen: ["Prüfen", "Check"],
+  serverDa: ["Server erreichbar", "Server reachable"],
+  importFehler: ["Import fehlgeschlagen: {text}", "Import failed: {text}"],
+  keineDatei: ["Das ist keine KRAKE-Datei.", "This is not a KRAKE file."],
+  tasten: ["Tastenkürzel", "Shortcuts"],
+  tasteLeer: ["Leertaste", "Space"],
+  tasteSuche: ["Suche", "Search"],
+  tasteVideo: ["Video an/aus", "Video on/off"],
+  ueber: ["Über KRAKE", "About KRAKE"],
+  ueberText: ["Musikdaten von Metal Archives, Songtexte von LRCLIB, Wiedergabe über YouTube.", "Music data from Metal Archives, lyrics from LRCLIB, playback via YouTube."],
 } as const
 
 export type TextKey = keyof typeof T
 
-export function t(key: TextKey, sprache: Sprache): string {
-  return T[key][sprache === "de" ? 0 : 1]
+/** Text in der gewählten Sprache; {name} wird durch werte.name ersetzt. */
+export function t(key: TextKey, sprache: Sprache, werte?: Record<string, string | number>): string {
+  const text: string = T[key][sprache === "de" ? 0 : 1]
+  return werte ? text.replace(/\{(\w+)\}/g, (ganz, name: string) => String(werte[name] ?? ganz)) : text
 }
+
+/** Alle Schlüssel – für den Test, der die Vorlagen prüft. */
+export const TEXT_SCHLUESSEL = Object.keys(T) as TextKey[]

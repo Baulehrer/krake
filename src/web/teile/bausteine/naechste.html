@@ -1,0 +1,13 @@
+<!-- Baustein „Als Nächstes“ -->
+<section>
+  <h3 class="abschnitt"><span x-text="t('alsNaechstes')"></span> <span class="abschnitt-zahl tabular" x-show="statistik.passend" x-text="zahl(statistik.passend) + ' ' + t('bandsPassen')"></span></h3>
+  <div class="titelliste">
+    <template x-for="e in warteschlange" :key="e.id">
+      <!-- @teil src/web/teile/bausteine/titelzeile.html titel="e.titel" gem="e.geheimtipp" gemerkt="false" aktiv="false" stil="''" info="''" : -->
+      <button type="button" class="icon-btn icon-btn-sm" @click="jetztSpielen(e.id)" :title="t('jetztSpielen')" :aria-label="t('jetztSpielen')"><svg class="icon-sm"><use href="#i-play" /></svg></button>
+      <button type="button" class="icon-btn icon-btn-sm" @click="eintragDislike(e)" :title="t('nurSong')" :aria-label="t('nurSong')"><svg class="icon-sm"><use href="#i-x" /></svg></button>
+      <!-- /@teil -->
+    </template>
+    <p class="lade-zeile" x-show="warteschlange.length < 3"><span class="lade-kreis" aria-hidden="true"></span><span x-text="t('taucht')"></span></p>
+  </div>
+</section>
